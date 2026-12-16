@@ -1,0 +1,15 @@
+# On n'envoie que le jeu : sources, reglages Unity et notes
+/*
+!/.gitignore
+!/.gitattributes
+!/CLAUDE.md
+!/Assets/
+!/Packages/
+!/ProjectSettings/
+!/Notes/
+/Assets/_Recovery/
+/Assets/_Recovery.meta
+/Notes/.obsidian/workspace*
+*.keystore
+*.jks
+.env

@@ -1,0 +1,29 @@
+# Village des Esprits
+
+Coffre de notes du jeu. Ouvre ce dossier (`C:\Users\lerat\anime\Notes`) dans Obsidian avec **Ouvrir un dossier comme coffre**.
+
+## Sommaire
+- [[Concept du jeu]]
+- [[Personnage principal]]
+- [[Feuille de route]]
+- [[Esprits et villageois]]
+- [[Combat et yokai]]
+- [[Coop en ligne]]
+- [[Monde des esprits]] (ancienne version)
+- [[Refonte du village]]
+- [[Idées en suspens]]
+- [[Compte rendu]]
+- [[Graphismes]]
+- [[Commandes]]
+- [[Idées de jeux notées]]
+
+## Infos techniques
+- Moteur : Unity 6 (6000.7), URP avec renderer 2D
+- Style : pixel art, vue de dessus, tuiles de 16×16 px, résolution virtuelle 320×180
+- Plateformes : PC et mobile
+- Code du jeu : `Assets/Village/Scripts`
+- Recréer la scène : menu **Village → Créer la scène Village**
+- [[Grande histoire]] : actes IV à VII, personnages
+- [[Télécharger le jeu]]
+- [[Métiers]] : les huit métiers, leurs pouvoirs, les commandes du jour
+- [[Autres mondes]] : montagne, Néo-Kaze, mer, mine, volcan, tour, arène, donjons, créatures, quêtes secondaires

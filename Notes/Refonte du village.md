@@ -1,0 +1,216 @@
+# Refonte du village de base (décidée le 14/12/2026)
+
+Retour à l'[[Accueil]] · [[Feuille de route]]
+
+## Pourquoi
+Avis du joueur après test : « les PNJ sont inutiles, la récolte de ressources est ennuyante, ça donne pas envie de rester ».
+- Les PNJ ne font que vendre ou déposer des objets le matin : ce sont des distributeurs, pas des personnages.
+- Récolter = taper 5 fois un arbre, attendre, recommencer. Ni surprise ni choix.
+- Pas d'objectif clair, rien qui donne envie de faire « encore un petit truc ».
+
+Les autres mondes ([[Monde des esprits]], Kagetsuki) sont **mis de côté** : on se concentre sur le monde de base.
+
+## Direction choisie : les deux mélangés
+- **Le jour, un village vivant** : les PNJ ont un caractère, des demandes et de l'amitié ; ils travaillent pour toi.
+- **La nuit et en forêt, ta bande** : tu recrutes des villageois comme coéquipiers, ils te suivent et se battent contre les yokai.
+
+## Fait le 14/12/2026 : l'arrivée dans la tempête + les quêtes (pas encore testé dans Unity)
+- **Nouvelle partie → cinématique** (après la création du perso, ~25 s, bouton « Passer ▶ » ou Échap/Espace) :
+  écran noir, on arrive à pied sous la pluie avec des éclairs, la caméra montre les maisons effondrées,
+  les décombres, le torii brisé, puis le perso dit qu'il va tout reconstruire.
+- **Village en ruine** au début : 2 maisons effondrées, 4 tas de décombres, le torii du sanctuaire cassé.
+  Kurama se cache tant que le torii n'est pas réparé. Il pleut jusqu'à ce qu'on ait réparé la première maison.
+- Une maison réparée devient une vraie maison : un villageois peut venir y habiter.
+- **Suivi de quête** en haut à droite (✔ quand un objectif est atteint). Récompense + annonce de la quête suivante.
+- Les quêtes :
+  1. Un abri contre la tempête : 6 bois, 2 pierres, réparer la vieille maison → 15 pièces + 4 graines de radis, fin de la pluie.
+  2. Dégager le village : déblayer les 4 décombres (chacun donne 2 bois + 1 pierre) → 20 pièces.
+  3. Le premier potager : 3 parcelles + récolter un radis → 15 pièces + 2 graines de lune.
+  4. Le sanctuaire brisé : réparer le torii (10 bois, 5 pierres) + offrir un radis à Kurama → 30 pièces.
+  5. Rallumer les lanternes : 2 lanternes → 25 pièces.
+  6. La nuit des yokai : chasser 3 yokai → 40 pièces + 1 âme de yokai.
+  7. Un village qui revit : réparer la maison près du chemin (12 bois, 6 pierres) + 2 villageois → 60 pièces.
+- Code : `Assets/Village/Scripts/Story/` (`StoryManager` = cinématique + quêtes + suivi, `StoryWorld` = ruines, décombres, pluie).
+- Vieille sauvegarde : pas de cinématique, les quêtes commencent au début, les ruines sous un bâtiment déjà construit disparaissent.
+- Coop : l'histoire ne se joue que chez l'hôte pour l'instant.
+
+## Fait le 14/12/2026 (suite) : les actes II et III, la grotte, le Transporteur
+- **Le village ressemble à un village** : des chemins de terre et une place pavée sont dessinés au sol (carrefour au centre). Les arbres et rochers qui gênaient sont retirés.
+- **Nouvelles constructions** (menu Construire à onglets Ferme / Maisons / Village / Déco, avec un outil Démolir qui rend la moitié du prix) :
+  - 6 maisons ; une échoppe de ramen (8 pièces = soin complet) ; une auberge (dormir la nuit, 5 pièces) ; puits (arrose les parcelles voisines chaque matin) ; étal (pièces chaque matin selon les habitants).
+  - Chemins, dalles, bancs, charrettes, linge, épouvantail, bannière, tonneau, lanternes de papier, 4 statues.
+  - Une note de **beauté du village**.
+  - Certaines constructions se débloquent avec l'histoire.
+- **Nouveaux objets** : minerai de fer, lingot de fer, cristal d'esprit.
+- **Les sites en ruine** (à réparer à la bonne quête) : vieille maison, maison près du chemin, puits de la place, étal du marché, maison effondrée (nord-ouest), maison au toit percé (nord-est), la forge, et le Transporteur.
+- **Les quêtes 8 à 20** :
+  - **Acte II, le cœur du village**
+    8. La place du village : réparer le puits et lire le tableau.
+    9. Tracer les chemins : 10 chemins ou dalles, 3 massifs de fleurs.
+    10. Le marché : réparer l'étal, avoir 3 villageois.
+    11. De nouveaux voisins : réparer 2 maisons, avoir 5 villageois.
+    12. Un village fleuri : beauté de 50 et une statue.
+    13. La forge de Genzo : réparer la forge, parler à Genzo le forgeron.
+  - **Acte III, le secret du gardien**
+    14. La tombe du gardien, la nuit : on y trouve le journal qui parle du Transporteur.
+    15. Le temple de la forêt (sud-ouest) : dégager l'escalier effondré avec 8 bois.
+    16. Sous le temple : descendre dans la grotte, miner 6 minerais, ouvrir le sceau avec l'énigme des 3 braseros (ordre : est, nord, ouest).
+    17. Le cœur de la grotte : vaincre les 3 gardiens samouraïs, ouvrir le coffre (les plans), récolter 3 cristaux.
+    18. La forge rallumée : 5 lingots, puis une hache ou une pioche de fer (outils plus rapides ; la pioche donne parfois du minerai).
+    19. Le Transporteur : reconstruire l'arche devant le vieux temple (20 pierres, 5 lingots, 3 cristaux).
+    20. Réveiller le Transporteur : lui offrir 5 âmes de yokai, puis le réveiller la nuit. Le passage vers le monde des esprits est « bientôt ».
+- **La flèche de quête** montre où aller, même pour entrer dans la grotte ou en sortir.
+- Code : `Story/StoryQuests.cs` (la liste des quêtes), `Story/CaveDungeon.cs` (la grotte), `Building/VillageBuildings.cs` (ce que font les constructions).
+- **À faire plus tard** : brancher le Transporteur réveillé sur le vrai portail (`RealmManager.Enabled`) ; la grotte n'est pas jouable en coop.
+## Fait le 14/12/2026 (soir) : intérieurs, meubles, dormir
+- **On entre dans les bâtiments** (maisons, échoppe de ramen, auberge) : bouton Action devant la porte. On ressort en franchissant la porte vers le bas.
+  - Chaque bâtiment a sa propre pièce, construite loin de la carte (`Interiors/InteriorManager.cs`).
+  - Le temps continue de passer dedans, avec une lumière douce et chaude.
+- **Les pièces** : tatamis, murs avec poutres et fenêtres shoji, paillasson.
+  - Maison : un futon déjà installé.
+  - Échoppe : comptoir à ramen (8 pièces pour tous les cœurs), cuisinier, marmite.
+  - Auberge : 3 lits à 5 pièces, une aubergiste.
+- **Meubles** (menu Construire → onglet Meubles, seulement à l'intérieur) : 26 meubles du pack (dossier `Resources/NinjaPack/Meubles`, découpés par `DecoupeConstructions.ps1 -Jeu meubles`).
+  - Lits : on dort.
+  - Marmite : on cuisine une soupe de radis (3 cœurs) ou un ragoût de l'esprit (tous les cœurs).
+  - Bibliothèques : on lit des livres (histoire du village, astuces).
+  - Autel des ancêtres : une prière par jour = un cadeau.
+  - Lampe andon : de la lumière.
+  - Chaque meuble ajoute du **confort**.
+- **Dormir** dans un lit, à partir de 17 h : fondu au noir, les yokai partent, le matin arrive, tous les cœurs reviennent.
+  - Confort 10 : graines au réveil.
+  - Confort 20 : + 15 pièces.
+  - Confort 35 : + une graine de fleur de lune de Kurama.
+- Démolir une maison meublée est refusé tant qu'il reste des meubles dedans.
+## Fait le 15/12/2026 : Rimuru, la vie du village, Kurama qui grandit
+- **Quêtes du début plus rapides** : « Le premier potager » (donnée par Rimuru) demande de construire, planter et arroser 3 parcelles, le jour même. Plus besoin d'attendre la récolte. Rimuru donne 3 radis pour Kurama.
+- **Rimuru, le premier habitant** (l'ancien « Aoi », image `Resources/NinjaPack/Villageois/Rimuru.png`, faite par `Outils/PixelArt/Villageois_Rimuru.ps1`).
+  - Il arrive à la fin de la première quête et vit dans la vieille maison. Il ne prend pas de place aux autres villageois ; il compte comme habitant dans les quêtes.
+  - Amitié de 0 à 10 cœurs : on lui parle une fois par jour et on lui offre un cadeau par jour. Il adore les sushis, les koïs et le ragoût.
+  - Ce que l'amitié débloque :
+    - 2 cœurs : il se balade avec toi (« Viens, on se balade ! »), il te suit partout, même dans les maisons et la grotte ;
+    - 4 cœurs : il combat les yokai ;
+    - 5 cœurs : il reste dehors la nuit avec toi ;
+    - 6 cœurs : un cadeau chaque matin ;
+    - 8 cœurs : il t'aide à récolter ;
+    - 10 cœurs : meilleurs amis, avec un gros cadeau.
+  - La nuit, il dort chez lui : on le voit dans sa pièce.
+  - Code : `Life/RimuruNpc.cs`.
+- **Villageois vivants** (`Villagers/Villager.cs`) : chacun a une journée.
+  - Matin : au travail, on le voit faire. La marchande tient l'étal, le jardinier arrose vraiment les parcelles, le bûcheron et le tailleur travaillent près des arbres et des rochers.
+  - Après-midi : il se promène près de chez lui.
+  - Soir : il va sur la place.
+  - Nuit : il est chez lui, à côté du lit.
+  - Amitié 0–10 : discuter, offrir (chacun a son plat préféré).
+  - Demandes du jour (bulle « ! ») : pièces et amitié.
+  - À 5 cœurs : meilleurs prix et plus de bois ou de pierre. À 8 cœurs : petits cadeaux.
+  - Nouveautés aux échoppes : la marchande achète poissons et sushis ; le bûcheron vend des planches, le tailleur des briques.
+- **Kurama grandit : de 1 à 9 queues** (`Spirits/KitsuPowers.cs`).
+  - Il gagne de l'« esprit » quand on le caresse (1 fois par jour), qu'on le nourrit, qu'on bat des yokai près de lui et qu'on termine des quêtes. Parler à Kurama ouvre son menu.
+  - Les pouvoirs, par nombre de queues :
+    - 2 : sa lueur fait fuir les yokai ;
+    - 3 : récolte bénie ;
+    - 4 : tu marches plus vite ;
+    - 5 : il lance des kitsunebi sur les yokai ;
+    - 6 : il arrose les parcelles chaque matin ;
+    - 7 : il annule un coup par jour ;
+    - 8 : un cœur de plus ;
+    - 9 : il te ramène d'un bond au sanctuaire, avec une aura dorée.
+  - **L'apparence est séparée** (`KitsuTailsVisual`) : pour les nouvelles images de Kurama, mettre `KitsuPowers.ShowTailSprites = false` ou supprimer ce composant. Les pouvoirs restent.
+- **Saisons, fêtes, météo** (`Life/LifeManager.cs`).
+  - Les saisons durent 7 jours : printemps (pétales), été, automne (feuilles rousses, +1 à chaque récolte), hiver (neige, sol bleuté).
+  - La saison et la météo s'affichent sous l'horloge.
+  - Météo du jour :
+    - pluie : elle arrose toutes les cultures ;
+    - orage : éclairs et plus de yokai la nuit ;
+    - neige.
+  - Une fête le 4e jour de chaque saison, sur la place décorée de lanternes :
+    - Hanami : pique-nique sous le cerisier ;
+    - Tanabata : un vœu au choix ; la nuit, des lanternes s'envolent ;
+    - Tsukimi : la marchande paie double ;
+    - Nouvel an : on sonne la cloche.
+- **Onsen** (Construire → Village, après « La place du village ») : un bain par jour rend tous les cœurs et adoucit les coups jusqu'au lendemain matin.
+- **Établi** (dès le début) : on fabrique des planches, des briques, du papier et une canne à pêche (2 planches + 1 papier).
+- **Pêche** :
+  - Il y a un étang naturel à l'est du village, et on peut construire des étangs.
+  - Avec la canne, on attend que le bouchon plonge, puis on ferre vite.
+  - On attrape des poissons, ou des koïs dorés, plus fréquents sous la pluie et la nuit.
+  - Recette de sushi à la marmite : poisson + radis.
+  - **Aquarium** (meuble) : il coûte un koï.
+- **Coffre de rangement** : tous les coffres partagent le même contenu. Une fenêtre en deux colonnes, sac et coffre, et un bouton « Tout ranger ». Quand le sac est plein, ce qu'on reçoit va dans le coffre.
+- Sauvegarde : tout cela est dans `SaveData.life` (LifeState).
+- **Non testé dans Unity** : le code compile. À vérifier en jeu :
+  - la place de l'étang naturel (13,-7) ;
+  - les tailles de la vapeur de l'onsen et des queues de Kurama ;
+  - les couleurs des saisons.
+## Grande mise à jour : idées 29 à 56 (15 décembre 2026)
+Le code est dans `Assets/Village/Scripts/Plus/`. Les idées mises de côté sont dans [[Idées en suspens]].
+
+- **Combat** : arc, bâton, éventail et ofuda de feu, avec un coup spécial chacun. Expérience et compétences (Journal → Compétences).
+- **Défense** : tour de garde, piège ofuda, clochette, brasero. **Nuit rouge** la dernière nuit de chaque saison (jour 7) : les yokai attaquent en nombre, on défend ensemble.
+- **Exploration** : forêt profonde à l'ouest du village, avec trois obstacles (rocher, rivière, brume) et trois donjons (mine, temple englouti, tour des yokai). Coffres cachés et carte au trésor en quatre indices.
+- **Rimuru** : une histoire en chapitres, des niveaux, un duel final au sommet enneigé.
+- **Villageois** : scènes d'amitié, mariages, enfants, ami invité dans une maison vide, tableau des demandes, rumeurs, lettres.
+- **Fêtes** : quatre mini-jeux, feux d'artifice, boules de neige et bonhommes en hiver, calendrier et anniversaires.
+- **Confort** : journal, carte, musée, mode photo, sac plus grand (vendu par la marchande), outils d'esprit chez Genzo, bouton Action intelligent sur mobile, musiques et bruits selon la saison et l'heure, « ✔ sauvegardé » chaque matin.
+- **Coop** : rôles, défi d'équipe, cadeaux et petits mots. Les zones (forêt, donjons, sommet) se jouent en solo pour l'instant.
+
+### Ce qui a été vérifié
+- Parcours automatique dans Unity, sur une copie du projet : constructions, scènes, armes, donjons, trésor, fêtes, sauvegarde puis rechargement.
+- Corrigé grâce à ce parcours : la pluie de la tempête tombait sous terre, les poissons rouges étaient marron, une bulle de dialogue restait derrière les scènes.
+- **Pas vérifié** : la coop à deux, l'écran tactile, la manette, le son, et l'équilibrage (difficulté, prix).
+## Grand embellissement et lieux à visiter (15 décembre 2026)
+- **On entre partout, même quand c'est vide** : 11 lieux abandonnés (4 maisons du village, 3 du hameau de l'est, la ferme et la grange du sud, l'ancien temple, le temple de la montagne).
+  - Chaque lieu a un mot à lire et un vieux coffre à fouiller une seule fois.
+  - On entre avec Action, ou en marchant tout droit vers la porte. Devant une ruine à réparer, on choisit entre réparer et visiter.
+  - On ne peut pas meubler un lieu abandonné.
+  - Le **musée** se visite : la conservatrice et les vitrines sont à l'intérieur.
+- **Village** : maisons japonaises redessinées, chemins arrondis, place pavée avec une fleur de cerisier, ombres au sol, fumée des cheminées.
+- **Décor vivant**, qui s'enrichit à chaque ruine réparée : lanternes de pierre, parterres, guirlandes de lampions, banc à ombrelle, porte du village.
+  - Il s'efface là où on construit. Il n'est pas dans la sauvegarde.
+  - Les grands arbres changent avec les saisons.
+  - Deux chats, un chien et des poules à caresser ; papillons le jour, lucioles la nuit.
+- **Interfaces** : cadres de bois et d'or, icônes pour les menus, horloge avec soleil ou lune, écran titre animé.
+- Code : `Interiors/RuinRooms.cs`, `Interiors/InteriorDecor.cs`, `Decor/`, `Core/HouseArt.cs`, `UI/UIArt.cs`, `UI/TitleScreen.cs`.
+- **Vérifié** dans Unity, sur une copie : entrer et sortir de chaque lieu, coffre, sauvegarde puis rechargement, images des menus, du jour, de la nuit et des saisons.
+- **Pas vérifié** : la coop, l'écran tactile, la manette, et la fluidité sur téléphone.
+
+## Nouvelle carte, et Kitsu devient Kurama (15 décembre 2026)
+- **Carte (M)** : dessinée comme une vieille carte illustrée, selon l'état du village et la saison.
+  - Zoom ×1 à ×3, déplacement en glissant, bouton « Où suis-je ? ».
+  - On voit les habitants, Rimuru, Kurama et les amis avec leur vraie image. Quatre boutons cachent ou montrent les icônes.
+  - Un clic pose un **repère** ; une flèche rose y mène dans le village. Le repère n'est pas dans la sauvegarde.
+- **Kurama** est le nouveau nom de Kitsu, partout dans le jeu. Dans le code et la sauvegarde, les anciens noms restent (`KitsuPowers`, `kitsuXp`) pour que les parties en cours marchent toujours.
+  - Quatre apparences au choix en lui parlant : Braise, Gardien blanc, Minuit, Grand Ancien. Le petit renard d'origine reste dans la liste.
+  - Ses queues (1 à 9) font partie du dessin.
+- Code : `Plus/MapUI.cs`, `Spirits/KuramaArt.cs`, `LifeState.kuramaLook` (0 = renard d'origine, 1 à 4 = les nouvelles apparences).
+- **Vérifié** dans Unity, sur une copie : zoom, repère, les quatre apparences, sauvegarde puis rechargement.
+- **Pas vérifié** : la molette et le glisser avec une vraie souris, l'écran tactile, la coop (l'apparence n'est pas envoyée aux amis).
+
+## Construction améliorée et transformations de Kurama (15 décembre 2026)
+- **Construire** : le fantôme suit la souris, avec une grille. En gardant le clic, on trace chemins, haies, clôtures et ruisseaux, qui se raccordent tout seuls.
+  - Outils : Déplacer (gratuit ; une maison garde ses meubles et son habitant), Copier, Démolir (rend la moitié), Annuler (rend tout).
+  - Retourner et changer de couleur. Les matériaux du coffre comptent aussi.
+  - Les maisons de l'histoire ne se déplacent pas. En coop, on ne peut ni déplacer, ni démolir, ni annuler.
+- **31 nouvelles constructions**, deux nouveaux onglets : Nature et Loisirs.
+  - À utiliser : balançoire, tambour, feu de camp, fontaine, arbre à vœux, canon à confettis, moulin (2 planches par matin), bornes du renard (voyage rapide).
+- **9 défis de bâtisseur** avec récompenses (bouton Défis).
+- **Kurama** commence en Braise et débloque cinq formes par des événements : voir [[Esprits et villageois]]. Deux nouvelles formes : Sakura et Givre.
+- Code : `Building/BuildMode.cs`, `Building/BuildArt.cs` (dessins), `Building/FunBuildings.cs` (objets à utiliser, défis), `Spirits/KitsuPowers.cs` (formes). `kuramaLook` : 0 = Braise, -1 = petit renard d'origine, 1 à 6 = les formes.
+- **Vérifié** dans Unity, sur une copie : pose, tracé, annulation, déplacement d'une maison habitée et meublée, copie, formes, défis, sauvegarde puis rechargement.
+- **Pas vérifié** : une vraie souris, la manette, l'écran tactile, la coop, une ancienne sauvegarde, et les cœurs rendus par le feu de camp et la balançoire.
+
+## Plan proposé (par petites étapes)
+### Phase 1 : des PNJ qui comptent + moins de corvée
+- Chaque villageois a un nom, un caractère, des cœurs d'amitié et une **demande** du moment (« apporte-moi 3 radis » → récompense + amitié).
+- Tu lui donnes un **travail** (bûcheron, mineur, jardinier) : on le **voit** aller couper, miner ou arroser. Ce qu'il récolte va dans le coffre du village.
+- La récolte à la main devient plus rapide et plus vivante (moins de coups, bonus surprise).
+- Un **tableau des projets du village** : des objectifs clairs (restaurer le sanctuaire, ouvrir la forge, construire le dojo…) qui débloquent des choses.
+- Désactiver la touche G et le bouton Grotte (le code reste, au cas où).
+
+### Phase 2 : la bande
+- Un villageois avec assez d'amitié peut te **suivre** (2 au maximum au début) : il combat les yokai avec toi et gagne des niveaux.
+- Chaque coéquipier a un talent (archer, garde, soigneur, ninja…).
+
+### Phase 3 : l'aventure de nuit
+- La forêt devient le terrain d'exploration : coffres, rencontres, yokai plus forts plus loin. Les bonnes ressources viennent de là.
