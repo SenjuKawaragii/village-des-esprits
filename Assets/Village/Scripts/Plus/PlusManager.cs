@@ -46,6 +46,8 @@ namespace Village.Plus
             go.AddComponent<Interiors.RuinDoors>();
             go.AddComponent<Decor.VillageDecor>();
             go.AddComponent<Decor.LandLife>();
+            go.AddComponent<Decor.Biomes>();
+            go.AddComponent<WorldEvents>();
             go.AddComponent<VillageLife>();
             go.AddComponent<RimuruStory>();
             go.AddComponent<FestivalStands>();
@@ -114,6 +116,8 @@ namespace Village.Plus
             Treasure.Refresh();
             VillageLife.Refresh();
             Surprises.Refresh();
+            WorldEvents.Refresh();
+            Decor.Biomes.Refresh();
             Villagers.Friends.Refresh();
             Villagers.VillageNews.Reset();
             Spirits.KitsuPowers.Apply();
@@ -185,7 +189,7 @@ namespace Village.Plus
         static void OnYokaiGone(Yokai y, bool defeated)
         {
             if (!defeated || !P.Started) return;
-            if (RedMoon.Active && y.transform.position.x < 100f) PlusNet.RedKill();
+            if (RedMoon.Active && P.Game.InsideMap(y.transform.position)) PlusNet.RedKill();
             if (NetSession.IsHost) PlusNet.Contribute(TeamGoal.Yokai);
         }
 

@@ -205,6 +205,30 @@ namespace Village.Realms
             new Giver { id = "ryota", name = "Ryota", role = "forgeron ambulant", world = "terres", sheet = "Villager6", tint = Hex("ffdcc8"), spot = new Vector2(0f, 0f),
                 hello = "« Une lame émoussée, c'est une cuillère. Fais voir ton équipement. Ryota, forgeron des chemins ! »",
                 lines = new[] { "« Mon enclume pèse cent kilos. Je la porte. Non, je n'ai plus de dos. »", "« Les yokai évitent ton village. Par ici, ils évitent surtout mes marteaux. »" } },
+            new Giver { id = "minato", name = "Minato", role = "gardien du port", world = "terres", sheet = "Villager2", tint = Hex("d0ecff"), spot = new Vector2(109f, 5.6f),
+                hello = "« Bienvenue au port ! Il n'y a plus de bateau. Enfin, il y en a un, j'habite dedans. Minato. »",
+                lines = new[] { "« La mer, c'est un lac qui a de l'ambition. »", "« Les mouettes m'ont volé mon déjeuner. On a négocié. J'ai perdu. »", "« Le corail s'échoue après les tempêtes. Sers-toi, mais laisse-en un peu. »" } },
+            new Giver { id = "kaede", name = "Kaede", role = "balayeuse de feuilles", world = "terres", sheet = "Woman", tint = Hex("ffd0b0"), spot = new Vector2(107.6f, 102.4f),
+                hello = "« Attention, je viens de balayer ! … Voilà, c'est à refaire. C'est toujours à refaire. Je suis Kaede. »",
+                lines = new[] { "« Une feuille tombe, j'en balaie une. On est à égalité depuis douze ans. »", "« Rouge, orange, jaune. Le vert, ici, c'est une rumeur. »" } },
+            new Giver { id = "yukio", name = "Yukio", role = "gardien du refuge", world = "terres", sheet = "OldMan2", tint = Hex("e8f4ff"), spot = new Vector2(-4f, 112.2f),
+                hello = "« Ferme la porte ! … On est dehors ? Ah oui. Alors tant pis. Yukio. Il fait frais, non ? »",
+                lines = new[] { "« J'ai un bonhomme de neige pour ami. On s'entend bien jusqu'en avril. »", "« Ici, en avril, il neige aussi. C'est une belle amitié. »" } },
+            new Giver { id = "kinoko", name = "Kinoko", role = "cueilleuse de champignons", world = "terres", sheet = "Villager5", tint = Hex("f0d8ff"), spot = new Vector2(-104.4f, 102.4f),
+                hello = "« Ne mange pas le rouge. Ni le bleu. Le violet, on ne sait pas, il refuse de répondre. Moi c'est Kinoko ! »",
+                lines = new[] { "« La nuit, ils s'allument. Je n'ai jamais payé de lampe. »", "« J'ai dormi sous un champignon. Je me suis réveillée sur un champignon. »" } },
+            new Giver { id = "numa", name = "Numa", role = "ami des grenouilles", world = "terres", sheet = "OldMan3", tint = Hex("d8f0c0"), spot = new Vector2(-114.2f, 7.4f),
+                hello = "« Chut. Elles dorment. … Non, celle-là réfléchit. Je suis Numa. Pose tes pieds où je pose les miens. »",
+                lines = new[] { "« Le marais n'est pas sale. Il est généreux. »", "« J'ai perdu une botte en hiver. Elle est revenue au printemps, avec un locataire. »" } },
+            new Giver { id = "rei", name = "Rei", role = "exploratrice", world = "terres", sheet = "Hunter", tint = Hex("d0ffe0"), spot = new Vector2(-92f, -97.8f),
+                hello = "« Ne bouge pas. … C'est bon, c'était une feuille. Rei, exploratrice ! Je cherche l'entrée du temple. Depuis deux ans. »",
+                lines = new[] { "« J'ai une carte du temple. Elle montre une porte. Pas où. »", "« Dans la jungle, tout a des yeux. Même certaines fleurs. Sois poli. »" } },
+            new Giver { id = "sunao", name = "Sunao", role = "marchande du désert", world = "terres", sheet = "Villager6", tint = Hex("ffe8b8"), spot = new Vector2(0.4f, -110f),
+                hello = "« De l'ombre ! De l'eau ! Des prix ! Dans cet ordre. Sunao, marchande. Assieds-toi avant de tomber. »",
+                lines = new[] { "« Le désert, c'est une plage qui attend encore la mer. »", "« J'ai vu un mirage, hier. Il m'a acheté deux tapis. »" } },
+            new Giver { id = "enji", name = "Enji", role = "dernier forgeron des cendres", world = "terres", sheet = "Samurai", tint = Hex("ffc8a8"), spot = new Vector2(103f, -97.6f),
+                hello = "« Elle ronfle, hein ? Cette forge, c'est ma grand-mère qui l'a allumée. Personne n'a osé l'éteindre. Enji. »",
+                lines = new[] { "« La cendre, c'est le souvenir du feu. Le feu, lui, n'a aucune mémoire. »", "« Ne marche pas sur l'orange. C'est le seul conseil que je donne. Il est très bon. »" } },
         };
 
         // ------------------------------------------------------------------ Les terres autour du village
@@ -488,6 +512,40 @@ namespace Village.Realms
                 ask = "« Six minerais de fer. Je forge en marchant. C'est mauvais pour les pieds, excellent pour les lames. »", done = "« Du bon fer ! Tiens, j'ai déjà fini. Je t'avais dit : en marchant. »" },
             new SideQuest { id = "ryota2", giver = "ryota", title = "L'essai des lames", kind = QuestKind.Yokai, amount = 12, coins = 200, armor = 0,
                 ask = "« Une lame, ça s'essaie dehors, la nuit. Douze yokai. Reviens me dire si ça coupe. S'il te manque un bras, je le saurai. »", done = "« Douze, et tes deux bras. C'est de la belle ouvrage. La tienne, pas la mienne. »" },
+
+            // Les biomes
+            new SideQuest { id = "minato1", giver = "minato", title = "Le corail de la tempête", kind = QuestKind.Apporter, item = ItemId.Corail, amount = 4, coins = 90, extra = ItemId.Sushi, extraAmount = 3,
+                ask = "« Quatre coraux. C'est pour réparer la coque. Oui, avec du corail. Non, je ne suis pas charpentier. »", done = "« Magnifique ! Elle fuit toujours, mais maintenant elle fuit en rouge. »" },
+            new SideQuest { id = "minato2", giver = "minato", title = "Du sel pour le désert", kind = QuestKind.Livrer, amount = 1, target = "sunao", coins = 130, extra = ItemId.Perle, extraAmount = 3,
+                mid = "« Du sel de mer ! Enfin ! Le désert, c'est beau, mais c'est fade. »", ask = "« Sunao, à l'oasis, tout au sud, m'a demandé du sel de mer. Elle dit que le désert manque de goût. Tu lui portes ? »", done = "« Elle a salé quoi ? … Le thé. Oh là là. »" },
+            new SideQuest { id = "kaede1", giver = "kaede", title = "Un manche tout neuf", kind = QuestKind.Apporter, item = ItemId.Planche, amount = 10, coins = 70, extra = ItemId.Papier, extraAmount = 8,
+                ask = "« Mon balai a rendu l'âme. Dix planches, et j'en fais un pour chaque jour de la semaine. Et trois pour dimanche. »", done = "« Dix ! Les feuilles n'ont qu'à bien se tenir. Elles ne se tiennent jamais. »" },
+            new SideQuest { id = "kaede2", giver = "kaede", title = "Une feuille pour l'hiver", kind = QuestKind.Livrer, amount = 1, target = "yukio", coins = 120, extra = ItemId.RuneVent, extraAmount = 1,
+                mid = "« Du rouge ! Regarde, sur mon bonhomme de neige, ça lui fait un chapeau. Dis-lui qu'il pleure. De joie. Ou il fond. »", ask = "« Yukio, au refuge des neiges, n'a jamais vu l'automne. Apporte-lui cette feuille rouge. Choisis bien tes poches, elle est fragile. »", done = "« Il l'a mise où ? Sur le bonhomme de neige ? … C'est parfait. »" },
+            new SideQuest { id = "yukio1", giver = "yukio", title = "La bouilloire du refuge", kind = QuestKind.Apporter, item = ItemId.GlaceEternelle, amount = 5, coins = 110, extra = ItemId.Fourrure, extraAmount = 3,
+                ask = "« Cinq morceaux de glace éternelle. Pour le thé glacé. Non, je ne plaisante jamais avec le thé. »", done = "« Glacé pour toujours ! Il faut le boire en 400 ans. J'ai commencé. »" },
+            new SideQuest { id = "yukio2", giver = "yukio", title = "Les pas dans la neige", kind = QuestKind.Yokai, amount = 10, coins = 180, extra = ItemId.RuneGlace, extraAmount = 1,
+                ask = "« La nuit, quelque chose marche autour du chalet. Dix paires de pieds, je dirais. Va leur dire qu'on est complet. »", done = "« Plus un bruit. J'ai gardé une trace de pas en souvenir. Elle est mignonne. »" },
+            new SideQuest { id = "kinoko1", giver = "kinoko", title = "Le bouillon du soir", kind = QuestKind.Apporter, item = ItemId.Soupe, amount = 3, coins = 90, extra = ItemId.ElixirLune, extraAmount = 2,
+                ask = "« Trois soupes, et je te montre mon secret. C'est un champignon. Tous mes secrets sont des champignons. »", done = "« Voilà mon secret. … Oui, c'est un champignon. Tu t'attendais à quoi ? »" },
+            new SideQuest { id = "kinoko2", giver = "kinoko", title = "Une spore voyageuse", kind = QuestKind.Livrer, amount = 1, target = "numa", coins = 130, extra = ItemId.Cristal, extraAmount = 2,
+                mid = "« Oh, une petite spore ! Pose-la là. … Elle a poussé. Elle m'a pris ma place. Je l'adore. »", ask = "« Cette spore veut voir du pays. Porte-la à Numa, dans les marais. Elle adore l'humidité. Ne lui parle pas trop, elle pousse. »", done = "« Elle est déjà plus haute que lui ? Je suis si fière. »" },
+            new SideQuest { id = "numa1", giver = "numa", title = "Le toit des grenouilles", kind = QuestKind.Apporter, item = ItemId.Bois, amount = 30, coins = 80, extra = ItemId.Minerai, extraAmount = 6,
+                ask = "« Elles veulent un toit. Trente bûches. Je leur ai dit qu'elles étaient des grenouilles. Elles ont dit « coâ ». J'ai cédé. »", done = "« Elles ont voté. Tu es grenouille d'honneur. Ne ris pas, il y a une cérémonie. »" },
+            new SideQuest { id = "numa2", giver = "numa", title = "Un mot pour l'exploratrice", kind = QuestKind.Livrer, amount = 1, target = "rei", coins = 120, extra = ItemId.RuneGarde, extraAmount = 1,
+                mid = "« MON CARNET ! Deux ans de notes ! … Il y a une fleur page 40. Je la garde. »", ask = "« Rei campe dans la jungle, au sud. J'ai retrouvé son carnet dans la vase. Il est un peu mou. Les pages du milieu ont germé. »", done = "« Il était important, ce carnet ? Elle a pleuré ? De joie ? Ah. Bien. »" },
+            new SideQuest { id = "rei1", giver = "rei", title = "Les offrandes du temple", kind = QuestKind.Apporter, item = ItemId.FleurDeLune, amount = 3, coins = 140, extra = ItemId.RuneForce, extraAmount = 1,
+                ask = "« Le temple aime les fleurs de lune, c'est gravé partout. Trois. S'il ne s'ouvre pas, au moins, il sentira bon. »", done = "« Il a fait « clac » ! … C'était ma tente. Mais quand même, il a FAILLI. »" },
+            new SideQuest { id = "rei2", giver = "rei", title = "La grande carte", kind = QuestKind.Explorer, amount = 16, coins = 350, gear = ItemId.SabreNeon,
+                ask = "« Seize lieux. Voilà ce qu'il y a à voir, du village jusqu'au bout du monde. Moi, j'en ai fait un. Prouve-moi que c'est possible. »", done = "« SEIZE ?! Assieds-toi. Non, raconte debout. Non, assieds-toi. Oh, prends ça, je n'en suis plus digne. »" },
+            new SideQuest { id = "sunao1", giver = "sunao", title = "Un peu d'or dans le sable", kind = QuestKind.Apporter, item = ItemId.MineraiOr, amount = 4, coins = 150, extra = ItemId.Diamant, extraAmount = 1,
+                ask = "« Quatre minerais d'or. Les rochers dorés, là-bas, ils en sont pleins. Moi, je ne tape pas sur les cailloux, j'ai des bagues. »", done = "« Joli ! Ça me fera une bague de plus. Pour ne pas taper sur les cailloux. »" },
+            new SideQuest { id = "sunao2", giver = "sunao", title = "Le thé qui traverse tout", kind = QuestKind.Livrer, amount = 1, target = "kaede", coins = 160, extra = ItemId.RuneFoudre, extraAmount = 1,
+                mid = "« Du thé du désert ? Gloup. … OH. Oh là là. Recule, je vais balayer TOUTE la forêt. »", ask = "« Kaede, aux érables, tout au nord-est, n'a jamais goûté mon thé. C'est à l'autre bout du monde. C'est pour ça que c'est toi qui y vas. »", done = "« Elle l'a bu ? Elle a aimé ? Elle a… balayé plus vite. Oui, il est un peu fort. »" },
+            new SideQuest { id = "enji1", giver = "enji", title = "Nourrir grand-mère", kind = QuestKind.Apporter, item = ItemId.Charbon, amount = 15, coins = 110, extra = ItemId.Lingot, extraAmount = 4,
+                ask = "« Grand-mère, c'est la forge. Elle mange du charbon. Quinze morceaux. Et dis-lui bonjour en arrivant, sinon elle boude. »", done = "« Tu as entendu ce ronflement ? C'est un merci. C'est même un deuxième merci. »" },
+            new SideQuest { id = "enji2", giver = "enji", title = "Le feu et la cendre", kind = QuestKind.Apporter, item = ItemId.PierreFeu, amount = 3, coins = 220, extra = ItemId.RuneFeu, extraAmount = 1,
+                ask = "« Trois pierres de feu. Avec ça, elle brûlera encore cent ans. Après, ce sera le problème de quelqu'un d'autre. »", done = "« Cent ans de plus. Tiens, c'est une rune qu'elle a crachée en 1702. Elle est encore chaude. »" },
         };
 
         static QuestSave Save(string id) => P.S.sideQuests.Find(q => q.id == id);
@@ -799,6 +857,51 @@ namespace Village.Realms
                 case "itsuki":
                     e.Add(Trade(ItemId.Cristal, 2, ItemId.EclatPortail, 1));
                     e.Add(Buy(ItemId.Fumigene, 1, 35));
+                    break;
+                case "minato":
+                    e.Add(Buy(ItemId.Corail, 2, 34));
+                    e.Add(Buy(ItemId.Sushi, 2, 56));
+                    e.Add(Sell(ItemId.Perle, 20));
+                    e.Add(Sell(ItemId.Corail, 11));
+                    e.Add(Sell(ItemId.Poisson, 10));
+                    break;
+                case "kaede":
+                    e.Add(Buy(ItemId.Papier, 5, 40));
+                    e.Add(Buy(ItemId.Planche, 5, 38));
+                    e.Add(Trade(ItemId.Papier, 8, ItemId.Cristal, 1));
+                    break;
+                case "yukio":
+                    e.Add(Meal("Yukio", "« Du chocolat brûlant. Souffle. Non, plus fort. » (Tous tes cœurs sont revenus)"));
+                    e.Add(Buy(ItemId.Fourrure, 1, 30));
+                    e.Add(Sell(ItemId.GlaceEternelle, 13));
+                    e.Add(Sell(ItemId.FerCeleste, 17));
+                    break;
+                case "kinoko":
+                    e.Add(Buy(ItemId.Soupe, 2, 34));
+                    e.Add(Buy(ItemId.Ragout, 1, 28));
+                    e.Add(Buy(ItemId.ElixirLune, 1, 70));
+                    break;
+                case "numa":
+                    e.Add(Buy(ItemId.Minerai, 3, 36));
+                    e.Add(Buy(ItemId.GraineLune, 3, 26));
+                    e.Add(Trade(ItemId.Minerai, 6, ItemId.Lingot, 2));
+                    break;
+                case "rei":
+                    e.Add(Buy(ItemId.Talisman, 5, 45));
+                    e.Add(Buy(ItemId.Fumigene, 1, 32));
+                    e.Add(Trade(ItemId.EclatPortail, 3, ItemId.Cristal, 2));
+                    break;
+                case "sunao":
+                    e.Add(Buy(ItemId.OfudaFeu, 3, 32));
+                    e.Add(Buy(ItemId.Dango, 3, 28));
+                    e.Add(Sell(ItemId.MineraiOr, 14));
+                    e.Add(Sell(ItemId.Diamant, 55));
+                    e.Add(Sell(ItemId.AmeYokai, 16));
+                    break;
+                case "enji":
+                    Arsenal.AddEntries(e);
+                    e.Add(Buy(ItemId.Charbon, 4, 26));
+                    e.Add(Sell(ItemId.PierreFeu, 15));
                     break;
                 case "ryota":
                     Arsenal.AddEntries(e);

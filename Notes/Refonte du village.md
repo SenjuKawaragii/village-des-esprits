@@ -220,7 +220,25 @@ Le code est dans `Assets/Village/Scripts/Plus/`. Les idées mises de côté sont
 - **Huit lieux à découvrir** (`Decor/Lands.cs`) : grand lac (pêche), bambouseraie, verger des cerisiers, cercle des gardiens, source chaude cachée (elle soigne), grand champ de fleurs, camp des voyageurs, clairière des torii. Un cadeau et 40 pièces à la première visite.
 - **Des habitants dans ces lieux** (17/12/2026, pas encore testé en jeu) : 14 bâtiments, 10 habitants (Daichi, Shizu, Takeo, Haruko, Seiran, Kinu, Hanae, Bunta, Ran, Itsuki) avec leurs boutiques et leurs quêtes. Frapper à la porte = parler à l'habitant ; on n'entre pas dans ces maisons.
 - **Trois voyageurs** changent de lieu chaque jour : Momo (messagère), Fumio (conteur), Ryota (forgeron). Et un passant par lieu, de 6 h à 21 h.
-- **Panneaux** au camp et à la porte sud du village : trois missions du jour (un colis, une chasse ou un tour, une demande d'objets ; les trois = 1 cristal), et la liste des lieux avec une flèche qui guide. La flèche suit aussi le repère posé sur la carte.
+- **Panneaux** au camp et à la porte sud du village : trois missions du jour (un colis, une chasse ou un tour, une demande d'objets ; les trois = 1 cristal), et la liste des lieux avec une flèche qui guide.
 - **Une trouvaille par lieu et par jour.** Code : `Decor/LandLife.cs`, bâtiments dans `Core/BigMap.cs`, quêtes dans `Realms/SideQuests.cs` (monde « terres »).
 - La fenêtre de la carte (M) est plus grande. Un lieu pas encore vu s'affiche « ? ? ? ».
 - **Joystick flottant** (`UI/FloatingStick.cs`) : il vient sous le doigt, dans tout le coin en bas à gauche.
+
+## Le grand monde : huit biomes (17 décembre 2026)
+Pas encore testé en jeu : seulement relu et compilé.
+- La carte passe à **300 × 300 cases**. Le village et ses terres (120 × 120) ne bougent pas, tout le neuf est autour.
+- **Huit biomes**, comme une horloge : la côte (est), la forêt d'érables (nord-est), les terres de neige (nord), la forêt aux champignons (nord-ouest), les marais (ouest), la jungle (sud-ouest), le désert (sud), les terres de cendres (sud-est). Un chemin part des terres du village vers chacun.
+- **Un grand lieu par biome** : Port des mouettes, Sanctuaire des érables, Refuge des neiges, Hameau des champignons, Cabanes du marais, Temple de la jungle, Oasis, Camp des cendres. 16 lieux à découvrir en tout.
+- **Une borne du renard** apparaît dans chaque grand lieu découvert : on y revient d'un coup avec Kurama.
+- **8 habitants** (Minato, Kaede, Yukio, Kinoko, Numa, Rei, Sunao, Enji), avec boutique et deux quêtes chacun. « La grande carte » de Rei : voir les 16 lieux.
+- **8 coffres anciens**, un par biome, loin du chemin : trois gardiens à battre, puis 150 pièces, une rune et 2 cristaux. Les huit = 5 diamants. Ils s'affichent sur la carte quand le lieu du biome est découvert.
+- **Ressources du pays** : corail et perles (côte), glace et fer céleste (neige), or (désert), charbon et pierres de feu (cendres), fer (marais), cristal (érables, champignons). Le précieux repousse en 15 minutes. On pêche dans la mer, les rivières et la vase ; la lave bloque le passage, elle ne brûle pas.
+- La nuit, chaque biome a ses yokai habituels.
+- **Téléphone** : la carte est découpée en carrés de 20 cases, construits quand on approche et endormis quand on s'éloigne.
+- Code : `Decor/BiomeMap.cs` (le plan), `Decor/BiomeArt.cs` (dessins), `Decor/Biomes.cs` (sol, plantes, coffres, bornes).
+
+## Les événements du monde (17 décembre 2026)
+Pas encore testé en jeu. Toutes les 2 ou 3 minutes environ, quand on est dehors, il se passe quelque chose pas loin. Un seul à la fois, marqué sur la carte, avec la flèche du repère (`Plus/WorldEvents.cs`).
+- Pluie d'étoiles et lucioles (la nuit), bulles d'esprit (le jour), champignons pressés, course des fanions, pierres qui chantent, convoi attaqué, oni géant (dès le jour 4), caravane lointaine, feu follet vers un trésor.
+- Tous les 10 événements réussis : 2 diamants. En coop, les combats d'événement n'arrivent que chez l'hôte.

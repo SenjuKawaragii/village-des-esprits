@@ -21,18 +21,24 @@ namespace Village
         public Vector2 at;     // le milieu du bas
         public int style;
         public bool smoke = true;
+        public string look;    // un autre dessin que celui du bâtiment : refuge, tente, epave, forge
         public string who, name, text;
     }
 
     /// <summary>
-    /// Agrandit le village au lancement : la scène fait 80 × 80 cases, la carte en fait maintenant 120 × 120.
+    /// Agrandit le village au lancement : la scène fait 80 × 80 cases, ses terres 120 × 120, et la carte entière 300 × 300.
+    /// Au-delà des terres, ce sont les huit biomes (Decor/BiomeMap et Decor/Biomes).
     /// Rien ne bouge dans l'ancienne partie (les sauvegardes restent bonnes) : on recule les bords, on prolonge l'herbe,
     /// et on plante des arbres, des rochers et des buissons, toujours aux mêmes places (important pour la coop).
     /// Le décor des lieux est dans Decor/Lands.
     /// </summary>
     public static class BigMap
     {
-        public const float Half = 60f;
+        public const float Half = 150f;
+        /// <summary>Les terres du village s'arrêtent là ; ensuite, les biomes.</summary>
+        const float Ring = 60f;
+        /// <summary>À partir de ce numéro, les lieux de « Lands » sont dans les biomes (un par biome, dans le même ordre).</summary>
+        public const int FirstFar = 8;
 
         public static readonly RectInt Lake = new RectInt(38, 40, 16, 9);
 
@@ -46,6 +52,15 @@ namespace Village
             new Land { name = "Grand champ de fleurs", center = new Vector2(-8f, 51f), radius = 10f, arrive = new Vector2(0f, -2.5f), gift = ItemId.GraineRadis, count = 8, text = "Des fleurs à perte de vue. Le vent y fait des vagues." },
             new Land { name = "Camp des voyageurs", center = new Vector2(8f, -50f), radius = 8f, arrive = new Vector2(0f, 0.8f), gift = ItemId.Onigiri, count = 4, text = "Un banc, des caisses, un chariot. Les voyageurs s'arrêtent ici avant d'entrer au village." },
             new Land { name = "Clairière des torii", center = new Vector2(51f, -2f), radius = 9f, arrive = new Vector2(0f, -1.4f), gift = ItemId.Pierre, count = 20, text = "Des portes rouges se suivent, l'une derrière l'autre. Elles ne mènent nulle part… enfin, on ne voit pas où." },
+            // Un grand lieu par biome (toujours à la fin : la sauvegarde garde les numéros)
+            new Land { name = "Port des mouettes", center = Decor.BiomeMap.Centers[0], radius = 11f, gift = ItemId.Perle, count = 2, text = "Une épave dort sur le sable, et quelqu'un en a fait sa maison. Les mouettes donnent leur avis sur tout." },
+            new Land { name = "Sanctuaire des érables", center = Decor.BiomeMap.Centers[1], radius = 11f, gift = ItemId.Papier, count = 6, text = "Ici, c'est toujours l'automne. Les feuilles tombent, et il en reste toujours autant." },
+            new Land { name = "Refuge des neiges", center = Decor.BiomeMap.Centers[2], radius = 11f, gift = ItemId.Fourrure, count = 2, text = "Deux chalets se tiennent chaud. Une bouilloire siffle quelque part." },
+            new Land { name = "Hameau des champignons", center = Decor.BiomeMap.Centers[3], radius = 11f, gift = ItemId.GraineLune, count = 5, text = "Les champignons sont plus grands que les maisons. La nuit, ils s'allument." },
+            new Land { name = "Cabanes du marais", center = Decor.BiomeMap.Centers[4], radius = 11f, gift = ItemId.Minerai, count = 4, text = "Ça glougloute, ça clapote, ça coasse. Quelqu'un vit ici, et il a l'air ravi." },
+            new Land { name = "Temple de la jungle", center = Decor.BiomeMap.Centers[5], radius = 11f, gift = ItemId.FleurDeLune, count = 2, text = "Un temple oublié, presque avalé par les feuilles. Une exploratrice y a planté sa tente." },
+            new Land { name = "Oasis", center = Decor.BiomeMap.Centers[6], radius = 11f, gift = ItemId.MineraiOr, count = 2, text = "De l'eau ! De la vraie ! Trois tentes, un peu d'ombre, et le silence du désert." },
+            new Land { name = "Camp des cendres", center = Decor.BiomeMap.Centers[7], radius = 11f, gift = ItemId.Charbon, count = 8, text = "Une vieille forge gronde encore, toute seule, au milieu de la cendre chaude." },
         };
 
         public static readonly LandHouse[] Houses =
@@ -64,6 +79,23 @@ namespace Village
             new LandHouse { id = BuildingId.GrandeMaison, at = new Vector2(15.5f, -46f), who = "bunta", name = "Comptoir du camp" },
             new LandHouse { id = BuildingId.MaisonPierre, at = new Vector2(45f, 1f), who = "itsuki", name = "Maison du gardien des portes" },
             new LandHouse { id = BuildingId.Pagode, at = new Vector2(51f, 7f), name = "Pagode rouge", smoke = false, text = "Tout en haut, une cloche. Elle ne sonne que quand personne n'écoute." },
+            // Les biomes
+            new LandHouse { id = BuildingId.MaisonBois, look = "epave", at = new Vector2(112f, 8f), who = "minato", name = "L'épave habitée", smoke = false },
+            new LandHouse { id = BuildingId.Etal, at = new Vector2(100f, 9f), who = "minato", name = "Étal de la plage", smoke = false },
+            new LandHouse { id = BuildingId.Pagode, at = new Vector2(94f, 105f), name = "Pagode des érables", smoke = false, text = "Une feuille rouge est coincée dans la porte. Elle y est depuis toujours." },
+            new LandHouse { id = BuildingId.MaisonRouge, at = new Vector2(106f, 104f), who = "kaede", name = "Maison de Kaede" },
+            new LandHouse { id = BuildingId.MaisonBois, look = "refuge", at = new Vector2(-6f, 114f), who = "yukio", name = "Chalet de Yukio" },
+            new LandHouse { id = BuildingId.MaisonBois, look = "refuge", at = new Vector2(6f, 115f), name = "Chalet des voyageurs", text = "Des lits, une cheminée, et un mot : « Laissez les chaussettes dehors. »" },
+            new LandHouse { id = BuildingId.MaisonOrange, at = new Vector2(-106f, 104f), who = "kinoko", name = "Maison de Kinoko" },
+            new LandHouse { id = BuildingId.Etal, at = new Vector2(-94f, 105f), who = "kinoko", name = "Étal à champignons", smoke = false },
+            new LandHouse { id = BuildingId.MaisonBois, at = new Vector2(-116f, 9f), who = "numa", name = "Cabane de Numa" },
+            new LandHouse { id = BuildingId.MaisonPierre, at = new Vector2(-104f, 10f), name = "Maison aux grenouilles", text = "Coâ. … Coâ ? … COÂ. La réunion a l'air importante." },
+            new LandHouse { id = BuildingId.Pagode, at = new Vector2(-106f, -95f), name = "Temple oublié", smoke = false, text = "Les lianes ont fermé la porte à clé. Elles ne savent plus où elles ont mis la clé." },
+            new LandHouse { id = BuildingId.MaisonBois, look = "tente", at = new Vector2(-94f, -96f), who = "rei", name = "Tente de Rei", smoke = false },
+            new LandHouse { id = BuildingId.MaisonBois, look = "tente", at = new Vector2(-2f, -108f), who = "sunao", name = "Grande tente", smoke = false },
+            new LandHouse { id = BuildingId.Etal, at = new Vector2(11f, -107f), who = "sunao", name = "Étal de l'oasis", smoke = false },
+            new LandHouse { id = BuildingId.MaisonBois, look = "forge", at = new Vector2(106f, -95f), who = "enji", name = "Vieille forge", smoke = false },
+            new LandHouse { id = BuildingId.MaisonBois, look = "tente", at = new Vector2(93f, -96f), name = "Tente noircie", smoke = false, text = "Elle a brûlé trois fois. Elle a gagné les trois fois." },
         };
 
         /// <summary>Appelé par VillageGame, avant que les autres scripts ne démarrent.</summary>
@@ -132,7 +164,7 @@ namespace Village
             });
             for (int made = 0, tries = 0; made < count && tries < count * 60; tries++)
             {
-                var p = new Vector2(Mathf.Round(((float)rnd.NextDouble() * 2f - 1f) * (Half - 2f)), Mathf.Round(((float)rnd.NextDouble() * 2f - 1f) * (Half - 2f)));
+                var p = new Vector2(Mathf.Round(((float)rnd.NextDouble() * 2f - 1f) * (Ring - 2f)), Mathf.Round(((float)rnd.NextDouble() * 2f - 1f) * (Ring - 2f)));
                 int pick = rnd.Next(models.Count);
                 if (Mathf.Abs(p.x) < old && Mathf.Abs(p.y) < old) continue; // l'ancien village ne change pas
                 if (!Free(p, spacing, used)) continue;

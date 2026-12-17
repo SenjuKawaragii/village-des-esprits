@@ -353,7 +353,7 @@ namespace Village.Building
             if (fox == null || !fox.Befriended) { P.Say("Borne du renard", "Un renard est gravé dans la pierre. Il a l'air d'attendre son ami…", 4f); return true; }
             var entries = new List<ShopUI.Entry> { Line("Le sanctuaire de Kurama", fox.homePosition + new Vector2(0f, -0.6f)) };
             foreach (var s in All)
-                if (s != this && s != null && entries.Count < 10) entries.Add(Line(Where(s), s.Front));
+                if (s != this && s != null && entries.Count < 18) entries.Add(Line(Where(s), s.Front));
             ShopUI.Instance?.Open(entries.Count > 1 ? "Où veux-tu aller ?" : "Pose d'autres bornes !", entries);
             return true;
         }
@@ -362,6 +362,7 @@ namespace Village.Building
         {
             string near = null;
             float best = 7f;
+            foreach (var l in BigMap.Lands) if (Vector2.Distance(l.center, s.transform.position) < l.radius) near = l.name;
             if (VillageManager.Instance != null)
                 foreach (var v in VillageManager.Instance.Residents)
                     if (v != null && Vector2.Distance(v.door, s.transform.position) < best) { best = Vector2.Distance(v.door, s.transform.position); near = "Près de chez " + v.villagerName; }

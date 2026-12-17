@@ -238,6 +238,9 @@ namespace Village.Life
             RefreshFestival();
         }
 
+        /// <summary>L'air d'un biome, à la place de la météo du village (voir Decor/Biomes).</summary>
+        public void Air(WeatherFX.Kind k, float amount) => fx?.Set(k, amount);
+
         // ------------------------------------------------------------------ Couleurs des saisons
 
         static Color GroundTint(Season s) =>
@@ -258,7 +261,7 @@ namespace Village.Life
                 else if (n.StartsWith("Grand arbre") || n.StartsWith("Buisson")) sr.color = TreeTint(s);
             }
             foreach (var h in Harvestable.All)
-                if (h != null && h.drop == ItemId.Bois)
+                if (h != null && h.drop == ItemId.Bois && !h.ownColor)
                 {
                     var sr = h.GetComponent<SpriteRenderer>();
                     if (sr != null) sr.color = TreeTint(s);

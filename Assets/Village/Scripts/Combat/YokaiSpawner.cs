@@ -55,13 +55,23 @@ namespace Village.Combat
 
             if (TryFindSpot(out var pos))
             {
-                Create(Pick(cycle.Day), pos);
+                Create(Pick(cycle.Day, Decor.BiomeMap.At(pos)), pos);
             }
         }
 
         /// <summary>Qui sort cette nuit ? De nouvelles créatures arrivent au fil des jours.</summary>
-        static YokaiKind Pick(int day)
+        static YokaiKind Pick(int day, Decor.Biome biome)
         {
+            // Chaque biome a ses habitués
+            if (biome != Decor.Biome.Village && Random.value < 0.5f)
+                switch (biome)
+                {
+                    case Decor.Biome.Cote: case Decor.Biome.Marais: return YokaiKind.Kappa;
+                    case Decor.Biome.Jungle: case Decor.Biome.Neiges: return YokaiKind.Tengu;
+                    case Decor.Biome.Cendres: return Random.value < 0.5f ? YokaiKind.Onibi : YokaiKind.Lanterne;
+                    case Decor.Biome.Desert: return Random.value < 0.5f ? YokaiKind.Samourai : YokaiKind.Lanterne;
+                    case Decor.Biome.Erables: return YokaiKind.Parapluie;
+                }
             if (day >= 5 && Random.value < 0.12f)
             {
                 bool one = false; // un seul oni à la fois

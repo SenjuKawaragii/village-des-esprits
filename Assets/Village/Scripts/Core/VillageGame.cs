@@ -42,7 +42,7 @@ namespace Village
         {
             Instance = this;
             blockers.Clear();
-            BigMap.Grow(this); // 120 × 120 cases, avant que le reste démarre
+            BigMap.Grow(this); // 300 × 300 cases, avant que le reste démarre
         }
 
         /// <summary>Crée un objet avec un sprite, prêt pour la vue de dessus (tri par la position des pieds, lumières 2D).</summary>

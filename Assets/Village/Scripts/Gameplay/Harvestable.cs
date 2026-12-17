@@ -56,7 +56,15 @@ namespace Village
         /// <summary>Toutes les ressources de la carte (pour la sauvegarde).</summary>
         public static readonly System.Collections.Generic.List<Harvestable> All = new System.Collections.Generic.List<Harvestable>();
 
-        void OnEnable() { if (!All.Contains(this)) All.Add(this); }
+        /// <summary>Garde sa couleur toute l'année (ce qui pousse dans les biomes).</summary>
+        [System.NonSerialized] public bool ownColor;
+        float readyAt;
+
+        void OnEnable()
+        {
+            if (!All.Contains(this)) All.Add(this);
+            if (depleted && respawnSeconds > 0f) StartCoroutine(Respawn()); // endormi avec son carré de carte : il reprend où il en était
+        }
         void OnDestroy() => All.Remove(this);
 
         /// <summary>La ressource posée à cet endroit (sauvegarde, coop).</summary>
@@ -144,12 +152,13 @@ namespace Village
                 sr.enabled = false;
                 if (col != null) col.enabled = false;
             }
-            if (respawnSeconds > 0f) StartCoroutine(Respawn());
+            readyAt = Time.time + respawnSeconds;
+            if (respawnSeconds > 0f && isActiveAndEnabled) StartCoroutine(Respawn());
         }
 
         IEnumerator Respawn()
         {
-            yield return new WaitForSeconds(respawnSeconds);
+            yield return new WaitForSeconds(Mathf.Max(0.1f, readyAt - Time.time));
 
             // On attend que personne ne soit dessus, sinon le joueur se retrouverait coincé.
             while (SomeoneInTheWay())
