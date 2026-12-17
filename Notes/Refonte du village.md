@@ -218,5 +218,9 @@ Le code est dans `Assets/Village/Scripts/Plus/`. Les idées mises de côté sont
 ## Le village agrandi (17 décembre 2026)
 - La carte passe de 80 × 80 à **120 × 120 cases**. L'ancien village ne bouge pas, les sauvegardes restent bonnes (`Core/BigMap.cs`).
 - **Huit lieux à découvrir** (`Decor/Lands.cs`) : grand lac (pêche), bambouseraie, verger des cerisiers, cercle des gardiens, source chaude cachée (elle soigne), grand champ de fleurs, camp des voyageurs, clairière des torii. Un cadeau et 40 pièces à la première visite.
+- **Des habitants dans ces lieux** (17/12/2026, pas encore testé en jeu) : 14 bâtiments, 10 habitants (Daichi, Shizu, Takeo, Haruko, Seiran, Kinu, Hanae, Bunta, Ran, Itsuki) avec leurs boutiques et leurs quêtes. Frapper à la porte = parler à l'habitant ; on n'entre pas dans ces maisons.
+- **Trois voyageurs** changent de lieu chaque jour : Momo (messagère), Fumio (conteur), Ryota (forgeron). Et un passant par lieu, de 6 h à 21 h.
+- **Panneaux** au camp et à la porte sud du village : trois missions du jour (un colis, une chasse ou un tour, une demande d'objets ; les trois = 1 cristal), et la liste des lieux avec une flèche qui guide. La flèche suit aussi le repère posé sur la carte.
+- **Une trouvaille par lieu et par jour.** Code : `Decor/LandLife.cs`, bâtiments dans `Core/BigMap.cs`, quêtes dans `Realms/SideQuests.cs` (monde « terres »).
 - La fenêtre de la carte (M) est plus grande. Un lieu pas encore vu s'affiche « ? ? ? ».
 - **Joystick flottant** (`UI/FloatingStick.cs`) : il vient sous le doigt, dans tout le coin en bas à gauche.

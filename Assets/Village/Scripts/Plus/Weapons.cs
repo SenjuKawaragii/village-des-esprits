@@ -482,7 +482,7 @@ namespace Village.Plus
             {
                 announcedDay = day;
                 Killed = 0;
-                P.Say("La lune se lève… rouge", $"Cette nuit, les yokai attaquent en nombre ! Vaincs-en {Target} avant l'aube. Tours, pièges et lanternes t'aideront.", 8f);
+                P.Say("La lune se lève… rouge", $"Cette nuit, les yokai encerclent le village ! Ils ne peuvent pas entrer : sors, et vaincs-en {Target} avant l'aube.", 8f);
             }
         }
 

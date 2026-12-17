@@ -38,6 +38,6 @@ Retour à l'[[Accueil]]
 
 Dans l'éditeur Unity : **Shift+Espace** sur la fenêtre Game, ou **Play Maximized**.
 
-Sur la carte : molette ou boutons + et - pour zoomer, glisser pour se déplacer, cliquer pour poser un repère (recliquer dessus l'enlève).
+Sur la carte : molette ou boutons + et - pour zoomer, glisser pour se déplacer, cliquer pour poser un repère (recliquer dessus l'enlève). Une petite flèche autour du joueur montre le repère.
 
 Le petit carré montre la case visée. Il suit la souris sur PC et le doigt sur téléphone, sans dépasser la portée du perso. Il devient doré quand il y a quelque chose à faire. Dès qu'on marche sans toucher la souris ou l'écran, il revient devant le perso.

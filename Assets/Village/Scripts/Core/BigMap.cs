@@ -9,8 +9,19 @@ namespace Village
         public string name, text;
         public Vector2 center;
         public float radius;   // la place gardée libre, et la distance de découverte
+        public Vector2 arrive; // où mène la flèche, depuis le centre (qui peut être dans l'eau ou sous un arbre)
         public ItemId gift;
         public int count;
+    }
+
+    /// <summary>Un bâtiment des nouvelles terres, et qui y habite (voir Realms/SideQuests ; null = personne).</summary>
+    public class LandHouse
+    {
+        public BuildingId id;
+        public Vector2 at;     // le milieu du bas
+        public int style;
+        public bool smoke = true;
+        public string who, name, text;
     }
 
     /// <summary>
@@ -27,14 +38,32 @@ namespace Village
 
         public static readonly Land[] Lands =
         {
-            new Land { name = "Grand lac", center = new Vector2(46f, 44f), radius = 11f, gift = ItemId.Poisson, count = 3, text = "L'eau s'étend si loin qu'on dirait le ciel posé par terre. Ici, on peut pêcher tranquille." },
+            new Land { name = "Grand lac", center = new Vector2(46f, 44f), radius = 11f, arrive = new Vector2(1.5f, -7.5f), gift = ItemId.Poisson, count = 3, text = "L'eau s'étend si loin qu'on dirait le ciel posé par terre. Ici, on peut pêcher tranquille." },
             new Land { name = "Bambouseraie", center = new Vector2(-46f, 45f), radius = 10f, gift = ItemId.Bois, count = 20, text = "Les bambous craquent doucement. Au milieu, une petite clairière garde le silence." },
-            new Land { name = "Verger des cerisiers", center = new Vector2(46f, -45f), radius = 11f, gift = ItemId.GraineLune, count = 3, text = "Quelqu'un a planté ces arbres en rangs, il y a longtemps. Ils fleurissent encore, sans personne pour les voir." },
-            new Land { name = "Cercle des gardiens", center = new Vector2(-46f, -47f), radius = 9f, gift = ItemId.Cristal, count = 2, text = "Des statues forment un cercle. Elles regardent toutes au centre, comme si elles attendaient quelqu'un." },
-            new Land { name = "Source chaude cachée", center = new Vector2(-51f, -10f), radius = 8f, gift = ItemId.FleurDeLune, count = 1, text = "De la vapeur monte entre les arbres. L'eau est parfaite : un bain ici soigne tout." },
-            new Land { name = "Grand champ de fleurs", center = new Vector2(-8f, 51f), radius = 10f, gift = ItemId.GraineRadis, count = 8, text = "Des fleurs à perte de vue. Le vent y fait des vagues." },
-            new Land { name = "Camp des voyageurs", center = new Vector2(8f, -50f), radius = 8f, gift = ItemId.Onigiri, count = 4, text = "Un banc, des caisses, un chariot. Les voyageurs s'arrêtent ici avant d'entrer au village." },
-            new Land { name = "Clairière des torii", center = new Vector2(51f, -2f), radius = 9f, gift = ItemId.Pierre, count = 20, text = "Des portes rouges se suivent, l'une derrière l'autre. Elles ne mènent nulle part… enfin, on ne voit pas où." },
+            new Land { name = "Verger des cerisiers", center = new Vector2(46f, -45f), radius = 11f, arrive = new Vector2(0f, -2.6f), gift = ItemId.GraineLune, count = 3, text = "Quelqu'un a planté ces arbres en rangs, il y a longtemps. Ils fleurissent encore, sans personne pour les voir." },
+            new Land { name = "Cercle des gardiens", center = new Vector2(-46f, -47f), radius = 9f, arrive = new Vector2(0f, -2f), gift = ItemId.Cristal, count = 2, text = "Des statues forment un cercle. Elles regardent toutes au centre, comme si elles attendaient quelqu'un." },
+            new Land { name = "Source chaude cachée", center = new Vector2(-51f, -10f), radius = 8f, arrive = new Vector2(0f, -3.2f), gift = ItemId.FleurDeLune, count = 1, text = "De la vapeur monte entre les arbres. L'eau est parfaite : un bain ici soigne tout." },
+            new Land { name = "Grand champ de fleurs", center = new Vector2(-8f, 51f), radius = 10f, arrive = new Vector2(0f, -2.5f), gift = ItemId.GraineRadis, count = 8, text = "Des fleurs à perte de vue. Le vent y fait des vagues." },
+            new Land { name = "Camp des voyageurs", center = new Vector2(8f, -50f), radius = 8f, arrive = new Vector2(0f, 0.8f), gift = ItemId.Onigiri, count = 4, text = "Un banc, des caisses, un chariot. Les voyageurs s'arrêtent ici avant d'entrer au village." },
+            new Land { name = "Clairière des torii", center = new Vector2(51f, -2f), radius = 9f, arrive = new Vector2(0f, -1.4f), gift = ItemId.Pierre, count = 20, text = "Des portes rouges se suivent, l'une derrière l'autre. Elles ne mènent nulle part… enfin, on ne voit pas où." },
+        };
+
+        public static readonly LandHouse[] Houses =
+        {
+            new LandHouse { id = BuildingId.MaisonBois, at = new Vector2(40f, 33f), who = "daichi", name = "Cabane du pêcheur" },
+            new LandHouse { id = BuildingId.Auberge, at = new Vector2(52f, 33f), who = "shizu", name = "Auberge du lac" },
+            new LandHouse { id = BuildingId.MaisonPierre, at = new Vector2(-41f, 34f), who = "takeo", name = "Atelier du bambou" },
+            new LandHouse { id = BuildingId.MaisonOrange, at = new Vector2(43f, -36f), who = "haruko", name = "Maison du verger" },
+            new LandHouse { id = BuildingId.Etal, at = new Vector2(48f, -36f), who = "haruko", name = "Étal du verger", smoke = false },
+            new LandHouse { id = BuildingId.Pagode, at = new Vector2(-46f, -38.6f), name = "Pagode des gardiens", smoke = false, text = "La porte est fermée depuis cent ans. Quelqu'un balaie quand même les marches." },
+            new LandHouse { id = BuildingId.MaisonPierre, at = new Vector2(-54.5f, -41f), who = "seiran", name = "Ermitage" },
+            new LandHouse { id = BuildingId.GrandeMaison, at = new Vector2(-51f, -18.4f), who = "kinu", name = "Maison des bains" },
+            new LandHouse { id = BuildingId.MaisonRouge, at = new Vector2(-16f, 42.4f), who = "hanae", name = "Maison des fleurs" },
+            new LandHouse { id = BuildingId.Etal, at = new Vector2(-1f, 42.4f), who = "hanae", name = "Étal de fleurs", smoke = false },
+            new LandHouse { id = BuildingId.Echoppe, at = new Vector2(1f, -46f), who = "ran", name = "Cuisine du camp" },
+            new LandHouse { id = BuildingId.GrandeMaison, at = new Vector2(15.5f, -46f), who = "bunta", name = "Comptoir du camp" },
+            new LandHouse { id = BuildingId.MaisonPierre, at = new Vector2(45f, 1f), who = "itsuki", name = "Maison du gardien des portes" },
+            new LandHouse { id = BuildingId.Pagode, at = new Vector2(51f, 7f), name = "Pagode rouge", smoke = false, text = "Tout en haut, une cloche. Elle ne sonne que quand personne n'écoute." },
         };
 
         /// <summary>Appelé par VillageGame, avant que les autres scripts ne démarrent.</summary>
@@ -116,6 +145,8 @@ namespace Village
         static bool Free(Vector2 p, float spacing, List<Vector2> used)
         {
             foreach (var l in Lands) if (Vector2.Distance(p, l.center) < l.radius) return false;
+            foreach (var h in Houses) if (Vector2.Distance(p, h.at) < 4.2f) return false; // devant et derrière les maisons
+            if (p.x > 36f && p.x < 55f && p.y > 28.5f && p.y < 34f) return false; // la rive sud du lac
             foreach (var u in used) if (Vector2.Distance(p, u) < spacing) return false;
             return true;
         }

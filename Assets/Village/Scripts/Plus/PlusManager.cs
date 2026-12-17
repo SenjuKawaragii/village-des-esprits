@@ -45,6 +45,7 @@ namespace Village.Plus
             go.AddComponent<Treasure>();
             go.AddComponent<Interiors.RuinDoors>();
             go.AddComponent<Decor.VillageDecor>();
+            go.AddComponent<Decor.LandLife>();
             go.AddComponent<VillageLife>();
             go.AddComponent<RimuruStory>();
             go.AddComponent<FestivalStands>();

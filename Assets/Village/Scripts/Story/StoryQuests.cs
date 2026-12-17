@@ -80,7 +80,7 @@ namespace Village.Story
                     speaker = "Kurama",
                     title = "La nuit des yokai",
                     intro = "« Les yokai reviennent chaque nuit. Enchaîne trois coups de sabre, et écarte-toi (Maj ou Esquive) quand tu vois un « ! » et du rouge au sol. »",
-                    objectives = new[] { new Objective { text = "Chasse des yokai la nuit", progress = () => state.yokaiHunted, target = 3 } },
+                    objectives = new[] { new Objective { text = "Chasse des yokai la nuit, hors du village", progress = () => state.yokaiHunted, target = 3 } },
                     coins = 40, items = new[] { new Cost(ItemId.AmeYokai, 1) },
                 },
                 new QuestDef // 6

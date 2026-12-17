@@ -12,7 +12,7 @@ using Village.UI;
 
 namespace Village.Realms
 {
-    public enum QuestKind { Apporter, Vaincre, Capturer, Especes, Boss, Donjon, Visiter, Livrer, Yokai, Construire }
+    public enum QuestKind { Apporter, Vaincre, Capturer, Especes, Boss, Donjon, Visiter, Livrer, Yokai, Construire, Explorer }
 
     /// <summary>Une quête secondaire.</summary>
     public class SideQuest
@@ -164,7 +164,78 @@ namespace Village.Realms
             new Giver { id = "homura", name = "Homura", role = "forgeronne des cendres", world = "volcan", sheet = "Woman", tint = Hex("ffb890"), spot = new Vector2(13.8f, 13.8f),
                 hello = "« Recule d'un pas. … Voilà, tu étais en train de fondre. Homura. Je campe ici pour la grande forge, à l'est : c'est la dernière qui sait fondre l'acier de lave. Elle ronfle un peu, mais on s'y fait. »",
                 lines = new[] { "« Trois pierres de feu, un lingot d'or, un charbon. C'est la recette. Le secret, c'est de ne pas tomber dedans. »", "« Avec l'armure de lave complète, tu peux marcher dans la lave. Sans, non. J'insiste. »", "« La terre fume avant de cracher. Si ça fume sous tes pieds, change de pieds. »", "« Wanyūdō était un seigneur, avant. Il roulait trop vite. Maintenant, il ne sait plus faire que ça. »" } },
+
+            // Les habitants des terres autour du village, et trois voyageurs qui changent de lieu chaque jour (voir Decor/LandLife)
+            new Giver { id = "daichi", name = "Daichi", role = "pêcheur du lac", world = "terres", sheet = "OldMan", tint = Hex("d8ecff"), spot = new Vector2(41.6f, 31.8f),
+                hello = "« Chut ! … Trop tard, il est parti. Bonjour quand même. Daichi. Je pêche ici depuis que le lac est petit. »",
+                lines = new[] { "« Un bon pêcheur a de la patience. Moi, j'ai surtout une bonne chaise. »", "« Le plus gros poisson du lac s'appelle Gérard. On se respecte. »", "« La pluie fait sortir les koïs. Et rentrer les gens. Parfait. »" } },
+            new Giver { id = "shizu", name = "Shizu", role = "aubergiste du lac", world = "terres", sheet = "Woman", tint = Hex("ffe0e8"), spot = new Vector2(53.4f, 31.8f),
+                hello = "« Entre, entre ! Enfin, reste dehors, j'ai lavé le sol. Je suis Shizu. J'ai de la soupe, et beaucoup trop de bols. »",
+                lines = new[] { "« Une chambre avec vue sur le lac. L'autre a vue sur Daichi. Elle est moins chère. »", "« Les voyageurs arrivent fatigués et repartent bavards. C'est la soupe. »" } },
+            new Giver { id = "takeo", name = "Takeo", role = "artisan du bambou", world = "terres", sheet = "OldMan3", tint = Hex("e4ffd0"), spot = new Vector2(-39.6f, 32.8f),
+                hello = "« Takeo. Je fais tout en bambou. La maison ? En pierre. C'est une longue histoire, et elle brûle à la fin. »",
+                lines = new[] { "« Le bambou pousse d'un mètre par jour. J'ai oublié mon chapeau dessus, une fois. »", "« Tape trois fois sur un bambou. S'il répond, pars. »" } },
+            new Giver { id = "haruko", name = "Haruko", role = "gardienne du verger", world = "terres", sheet = "Villager3", tint = Hex("ffd8e4"), spot = new Vector2(45.2f, -37.4f),
+                hello = "« Tu viens pour les cerisiers ? Ils sont contents d'avoir de la visite. Je suis Haruko. Je leur fais la conversation. »",
+                lines = new[] { "« Celui du fond est timide. Regarde-le de côté. »", "« Trois rangs, quatre arbres par rang. Ma grand-mère aimait compter. »" } },
+            new Giver { id = "seiran", name = "Seiran", role = "ermite", world = "terres", sheet = "Monk", tint = Hex("e0d8ff"), spot = new Vector2(-53f, -42.4f),
+                hello = "« Vingt ans de silence. Et voilà. Tu m'as fait dire bonjour. … Ça fait du bien, en fait. »",
+                lines = new[] { "« Les statues attendent quelqu'un. Je leur ai demandé qui. Elles attendent aussi la réponse. »", "« Le vide est plein de choses. Surtout de poussière. »" } },
+            new Giver { id = "kinu", name = "Kinu", role = "maîtresse des bains", world = "terres", sheet = "Villager5", tint = Hex("d8fff4"), spot = new Vector2(-49.2f, -19.8f),
+                hello = "« Bienvenue aux bains ! Règle numéro un : on se lave avant. Règle numéro deux : on ne saute pas dedans. Je suis Kinu. »",
+                lines = new[] { "« L'eau vient du ventre de la montagne. Elle digère, elle aussi. »", "« Un oni vient tous les mardis. Très poli. Il plie sa serviette. »" } },
+            new Giver { id = "hanae", name = "Hanae", role = "fleuriste", world = "terres", sheet = "Princess", tint = Hex("ffe6f4"), spot = new Vector2(-14.2f, 41.2f),
+                hello = "« Attention, tu marches sur Marguerite ! … Non, c'est bon, elle dit que ça va. Moi c'est Hanae. »",
+                lines = new[] { "« Les fleurs de lune s'ouvrent quand on leur dit un secret. Il ne m'en reste plus beaucoup. »", "« Les abeilles travaillent pour moi. Enfin, elles ne sont pas au courant. »" } },
+            new Giver { id = "bunta", name = "Bunta", role = "marchand du camp", world = "terres", sheet = "Hunter", tint = Hex("ffe8c0"), spot = new Vector2(13.4f, -47.4f),
+                hello = "« Approche, approche ! Bunta, commerce et bonnes affaires ! Mon étalage change tous les jours. Mes blagues, non. »",
+                lines = new[] { "« Tout est d'origine. Je ne dis pas laquelle. »", "« J'ai vendu un parapluie à un yokai parapluie. Le sommet de ma carrière. »" } },
+            new Giver { id = "ran", name = "Ran", role = "cuisinière du camp", world = "terres", sheet = "Villager4", tint = Hex("fff0d0"), spot = new Vector2(2.6f, -47.2f),
+                hello = "« Assieds-toi ! Tu es trop maigre. Je dis ça à tout le monde. Ran, cuisinière des chemins. »",
+                lines = new[] { "« Le secret, c'est le feu de camp. Et de ne pas tomber dedans. »", "« Un voyageur qui mange bien raconte mieux. »" } },
+            new Giver { id = "itsuki", name = "Itsuki", role = "gardien des portes", world = "terres", sheet = "Samurai", tint = Hex("ffd0c8"), spot = new Vector2(46.6f, -0.3f),
+                hello = "« Halte ! Non, pardon, l'habitude. Passe. Je suis Itsuki, je garde les portes rouges. De quoi ? On ne me l'a pas dit. »",
+                lines = new[] { "« Cinq portes. La nuit, parfois, j'en compte six. »", "« Si tu passes sous les portes à reculons, il ne se passe rien. J'ai vérifié longtemps. »" } },
+            new Giver { id = "momo", name = "Momo", role = "petite messagère", world = "terres", sheet = "Boy", tint = Hex("fff4c8"), spot = new Vector2(0f, 0f),
+                hello = "« T'as une lettre ? Non ? Tu veux en envoyer une ? Moi c'est Momo ! Je cours plus vite que les nouvelles ! »",
+                lines = new[] { "« J'ai fait le tour de toutes les terres en un jour ! J'ai des ampoules, tu veux voir ? »", "« Demain, je serai ailleurs. Aujourd'hui, je suis là. C'est pratique, les jours. »" } },
+            new Giver { id = "fumio", name = "Fumio", role = "conteur errant", world = "terres", sheet = "OldMan2", tint = Hex("dce0ff"), spot = new Vector2(0f, 0f),
+                hello = "« Assieds-toi, j'ai une histoire. Elle commence par quelqu'un qui s'assoit. Je suis Fumio. »",
+                lines = new[] { "« On dit que le lac est né d'une larme de dragon. Le dragon dit qu'il avait un moucheron dans l'œil. »", "« On dit que les portes rouges mènent là où on a oublié ses clés. »", "« On dit que les statues bougent d'un pas tous les cent ans. Elles sont très en avance. »" } },
+            new Giver { id = "ryota", name = "Ryota", role = "forgeron ambulant", world = "terres", sheet = "Villager6", tint = Hex("ffdcc8"), spot = new Vector2(0f, 0f),
+                hello = "« Une lame émoussée, c'est une cuillère. Fais voir ton équipement. Ryota, forgeron des chemins ! »",
+                lines = new[] { "« Mon enclume pèse cent kilos. Je la porte. Non, je n'ai plus de dos. »", "« Les yokai évitent ton village. Par ici, ils évitent surtout mes marteaux. »" } },
         };
+
+        // ------------------------------------------------------------------ Les terres autour du village
+
+        /// <summary>Les voyageurs sans maison : chaque jour, un autre lieu (-1 : il a une maison).</summary>
+        static int Roamer(Giver g) => g.id == "momo" ? 0 : g.id == "fumio" ? 3 : g.id == "ryota" ? 5 : -1;
+
+        /// <summary>Le lieu où se trouve ce personnage aujourd'hui.</summary>
+        static int LandOf(Giver g)
+        {
+            int r = Roamer(g);
+            if (r >= 0) return (LifeManager.Day * 3 + r) % BigMap.Lands.Length;
+            int best = 0;
+            for (int i = 1; i < BigMap.Lands.Length; i++)
+                if (Vector2.Distance(BigMap.Lands[i].center, g.spot) < Vector2.Distance(BigMap.Lands[best].center, g.spot)) best = i;
+            return best;
+        }
+
+        static Vector2 SpotIn(Giver g)
+        {
+            if (Roamer(g) < 0) return g.spot;
+            var l = BigMap.Lands[LandOf(g)];
+            return l.center + l.arrive + new Vector2(Roamer(g) * 0.5f - 1.3f, -0.6f);
+        }
+
+        static string LandName(Giver g) => BigMap.Lands[LandOf(g)].name + (Roamer(g) >= 0 ? ", aujourd'hui" : "");
+
+        static int LandsFound { get { int n = 0; for (int i = 0; i < BigMap.Lands.Length; i++) if ((P.S.landsSeen & (1 << i)) != 0) n++; return n; } }
+
+        /// <summary>On frappe à sa porte.</summary>
+        public static void TalkTo(string id) => Talk(id);
 
         static Giver Find(string id) => System.Array.Find(Givers, g => g.id == id);
 
@@ -363,6 +434,60 @@ namespace Village.Realms
                 ask = "« Montre-moi que tu as compris la forge : trois aciers de lave, fondus de ta main. Ma grand-mère en faisait un par jour. Avant le petit déjeuner. »", done = "« Pas une bulle, pas une fissure. Ma grand-mère aurait dit « mouais ». C'est le plus beau compliment du monde. »" },
             new SideQuest { id = "homura4", giver = "homura", title = "La roue qui tourne toute seule", kind = QuestKind.Boss, amount = 8, coins = 550, extra = ItemId.Diamant, extraAmount = 6,
                 ask = "« Dans le cratère, il y a une roue plantée dans la pierre. La nuit, elle grince. Un jour, quelqu'un devra la faire tourner, et l'arrêter pour de bon. J'ai décidé que c'était toi. »", done = "« Plus un grincement. Je vais enfin entendre la forge ronfler tranquille. »" },
+
+            // Les terres autour du village
+            new SideQuest { id = "daichi1", giver = "daichi", title = "Les petits du lac", kind = QuestKind.Apporter, item = ItemId.Poisson, amount = 3, coins = 60, extra = ItemId.Onigiri, extraAmount = 3,
+                ask = "« Trois poissons, et je te dirai si tu sais pêcher. Si tu n'en as pas, je te le dirai aussi. »", done = "« Trois ! Tu sais pêcher. Moi j'en suis à deux. Depuis mardi. »" },
+            new SideQuest { id = "daichi2", giver = "daichi", title = "Poisson frais, jambes rapides", kind = QuestKind.Livrer, amount = 1, target = "ran", coins = 70, extra = ItemId.Sushi, extraAmount = 2,
+                mid = "« Du poisson du lac ! Et encore frais ! Dis à Daichi qu'il peut venir manger. Dis-lui de se coiffer, aussi. »", ask = "« Ran m'a commandé du poisson, au camp tout au sud. Moi, mes jambes ont dit non. Tu lui apportes ? »", done = "« Elle a souri ? Vraiment ? … Je vais pêcher un peu plus, alors. »" },
+            new SideQuest { id = "daichi3", giver = "daichi", title = "La carpe dorée", kind = QuestKind.Apporter, item = ItemId.Koi, amount = 1, coins = 150, extra = ItemId.Cristal, extraAmount = 2,
+                ask = "« J'en ai rêvé : une carpe en or. Apporte-m'en une. Je la regarde, et je la relâche. Promis. »", done = "« Elle est magnifique. … Voilà, elle est repartie. On pleure pas. Moi non plus. »" },
+            new SideQuest { id = "shizu1", giver = "shizu", title = "Serviettes propres", kind = QuestKind.Livrer, amount = 1, target = "kinu", coins = 70, extra = ItemId.Soupe, extraAmount = 2,
+                mid = "« Ah, les serviettes de Shizu ! … Elle les a encore pliées à l'envers. Merci ! »", ask = "« Ces serviettes sont pour Kinu, à la source chaude, tout à l'ouest. Ne les plie pas. Elle les replie toujours. »", done = "« Elle les a repliées ? J'en étais sûre. »" },
+            new SideQuest { id = "shizu2", giver = "shizu", title = "Un bouquet pour l'auberge", kind = QuestKind.Apporter, item = ItemId.FleurDeLune, amount = 2, coins = 90, extra = ItemId.ElixirLune, extraAmount = 1,
+                ask = "« Deux fleurs de lune sur le comptoir, et les clients parlent moins fort. C'est magique. Enfin, c'est décoratif. »", done = "« Écoute… Rien. Quel bonheur. »" },
+            new SideQuest { id = "takeo1", giver = "takeo", title = "Du bois qui n'est pas du bambou", kind = QuestKind.Apporter, item = ItemId.Bois, amount = 25, coins = 60, extra = ItemId.Papier, extraAmount = 8,
+                ask = "« Vingt-cinq bûches. Du vrai bois. Ne le dis pas aux bambous. »", done = "« Parfait. Cache-les derrière la maison, ils regardent. »" },
+            new SideQuest { id = "takeo2", giver = "takeo", title = "Une flûte pour les cerisiers", kind = QuestKind.Livrer, amount = 1, target = "haruko", coins = 80, extra = ItemId.Planche, extraAmount = 8,
+                mid = "« Une flûte ! Oh, écoute… Tu as vu ? Celui du fond a bougé une branche ! »", ask = "« J'ai taillé une flûte pour Haruko, au verger du sud-est. Elle parle aux arbres. Autant qu'elle leur joue un air. »", done = "« Elle a joué ? Et les arbres ? … Ils ont dansé. Je le savais. »" },
+            new SideQuest { id = "haruko1", giver = "haruko", title = "Le pique-nique des arbres", kind = QuestKind.Apporter, item = ItemId.Radis, amount = 8, coins = 60, extra = ItemId.GraineLune, extraAmount = 5,
+                ask = "« Huit radis. Je les enterre au pied des arbres. Ils adorent. Enfin, les vers adorent, et les arbres adorent les vers. »", done = "« Régalez-vous, mes grands. … Merci, toi aussi tu es grand. »" },
+            new SideQuest { id = "haruko2", giver = "haruko", title = "Les pétales séchés", kind = QuestKind.Livrer, amount = 1, target = "hanae", coins = 80, extra = ItemId.Dango, extraAmount = 4,
+                mid = "« Les pétales du verger ! Ils sentent le printemps et un peu tes poches. C'est charmant. »", ask = "« Hanae, dans son champ tout au nord, fait du parfum avec mes pétales. Tu traverses toute la carte, je sais. Le parfum en vaut la peine. »", done = "« Elle m'en a gardé un flacon ? Sens-moi ça. … Ça sent chez moi. »" },
+            new SideQuest { id = "seiran1", giver = "seiran", title = "Des lueurs pour les statues", kind = QuestKind.Apporter, item = ItemId.AmeYokai, amount = 5, coins = 110, extra = ItemId.Cristal, extraAmount = 2,
+                ask = "« Cinq âmes de yokai. Les statues ont froid. Une petite lueur chacune, et les trois autres se serreront. »", done = "« Regarde. Elles sourient. Non, plus maintenant. Tu as cligné. »" },
+            new SideQuest { id = "seiran2", giver = "seiran", title = "Le silence des chemins", kind = QuestKind.Yokai, amount = 8, coins = 150, extra = ItemId.RuneGarde, extraAmount = 1,
+                ask = "« La nuit, des yokai tournent autour des terres. Ils font du bruit. J'ai choisi le silence, pas eux. Huit, ça suffira. »", done = "« J'ai dormi. Vingt ans que ça ne m'était pas arrivé. »" },
+            new SideQuest { id = "kinu1", giver = "kinu", title = "Réparer le bassin", kind = QuestKind.Apporter, item = ItemId.Pierre, amount = 20, coins = 70, extra = ItemId.Soupe, extraAmount = 2,
+                ask = "« Un client a sauté dans le bain. Règle numéro deux ! Il me faut vingt pierres pour le bord. »", done = "« Solide ! Le prochain qui saute rebondira. »" },
+            new SideQuest { id = "kinu2", giver = "kinu", title = "Une invitation pour l'ermite", kind = QuestKind.Livrer, amount = 1, target = "seiran", coins = 90, extra = ItemId.Cristal, extraAmount = 1,
+                mid = "« Un bain ? … Peut-être. Le jeudi. Si les statues n'ont besoin de rien. »", ask = "« Seiran vit au sud-ouest, avec des statues pour seuls amis. Dis-lui que le bain est gratuit. Et nécessaire. »", done = "« « Peut-être » ? C'est un cri de joie, chez Seiran. »" },
+            new SideQuest { id = "hanae1", giver = "hanae", title = "Semer la nuit", kind = QuestKind.Apporter, item = ItemId.GraineLune, amount = 4, coins = 70, extra = ItemId.FleurDeLune, extraAmount = 2,
+                ask = "« Quatre graines de fleur de lune, et au printemps, mon champ brillera même sans lampe. »", done = "« Je leur ai déjà raconté un secret. Le tien. Pardon. »" },
+            new SideQuest { id = "hanae2", giver = "hanae", title = "Des fleurs pour Shizu", kind = QuestKind.Livrer, amount = 1, target = "shizu", coins = 70, extra = ItemId.GraineLune, extraAmount = 4,
+                mid = "« Pour moi ? Oh… Non, je ne pleure pas, c'est la soupe. Elle pique. »", ask = "« Shizu dit que son auberge manque de couleur. Porte-lui ce bouquet, elle est au bord du lac, au nord-est. »", done = "« Elle l'a mis où ? Sur le comptoir ? Oh, la place d'honneur ! »" },
+            new SideQuest { id = "bunta1", giver = "bunta", title = "Le carnet de route", kind = QuestKind.Explorer, amount = 4, coins = 120, extra = ItemId.Lingot, extraAmount = 2,
+                ask = "« Je veux dessiner une carte des bonnes affaires. Découvre quatre lieux autour du village, et raconte-moi tout. Surtout les prix. »", done = "« Quatre lieux ! Je les note. « Beau », « beau », « mouillé », « beau ». Excellent travail. »" },
+            new SideQuest { id = "bunta2", giver = "bunta", title = "Le tour complet", kind = QuestKind.Explorer, amount = 8, coins = 300, gear = ItemId.LanceDragon,
+                ask = "« Huit lieux. Tous. Personne ne l'a jamais fait. Enfin, Momo, mais elle court trop vite pour regarder. »", done = "« Tous les huit ! Tiens. Un marchand n'offre jamais rien : disons que je l'ai perdue ici. »" },
+            new SideQuest { id = "ran1", giver = "ran", title = "La marmite est vide", kind = QuestKind.Apporter, item = ItemId.Radis, amount = 6, coins = 60, extra = ItemId.Ragout, extraAmount = 2,
+                ask = "« Six radis, et tout le camp mange ce soir. Cinq, et quelqu'un fait la vaisselle. »", done = "« Six ! Personne ne fera la vaisselle. … Attends, si. »" },
+            new SideQuest { id = "ran2", giver = "ran", title = "Un repas pour le gardien", kind = QuestKind.Livrer, amount = 1, target = "itsuki", coins = 80, extra = ItemId.Onigiri, extraAmount = 4,
+                mid = "« Un panier de Ran ! … Il y a des légumes. Tu vas rester me regarder, c'est ça ? »", ask = "« Itsuki garde ses portes, tout à l'est, et il oublie de manger. Porte-lui ce panier. Reste jusqu'à ce qu'il finisse ses légumes. »", done = "« Il a fini ses légumes ? Tous ? Quel talent. »" },
+            new SideQuest { id = "itsuki1", giver = "itsuki", title = "La sixième porte", kind = QuestKind.Livrer, amount = 1, target = "fumio", coins = 100, extra = ItemId.EclatPortail, extraAmount = 2,
+                mid = "« La sixième porte ? Elle est vieille, et elle s'ennuie. La nuit, elle vient regarder les autres. C'est tout. C'est beau, non ? »", ask = "« Fumio, le conteur, voyage d'un lieu à l'autre. Demande-lui pourquoi je vois six portes la nuit. Ta carte te dira où il est. »", done = "« Elle vient regarder les autres ? … Je vais lui apporter une chaise, alors. »" },
+            new SideQuest { id = "itsuki2", giver = "itsuki", title = "Les clous des portes", kind = QuestKind.Apporter, item = ItemId.Lingot, amount = 2, coins = 120, extra = ItemId.RuneVent, extraAmount = 1,
+                ask = "« Deux lingots, et je refais tous les clous. Une porte qui grince, ça ne fait pas sérieux. »", done = "« Écoute ce silence. Une porte digne, enfin. »" },
+            new SideQuest { id = "momo1", giver = "momo", title = "Plus loin que le bout du chemin", kind = QuestKind.Explorer, amount = 2, coins = 60, extra = ItemId.Dango, extraAmount = 3,
+                ask = "« T'es déjà allé loin ? Moi oui ! Va voir deux lieux, et on comparera nos ampoules ! »", done = "« Deux ! Pas mal ! Moi, à ton âge… Attends, c'est toi le grand. »" },
+            new SideQuest { id = "momo2", giver = "momo", title = "Une lettre qui sent le poisson", kind = QuestKind.Livrer, amount = 1, target = "daichi", coins = 60, extra = ItemId.Onigiri, extraAmount = 2,
+                mid = "« Une lettre ? Pour moi ? … « Cher grand-père, je cours vite. Momo. » Ah, cette petite. »", ask = "« J'ai une lettre pour Daichi, au grand lac. Je la porte depuis trois jours, et je passe toujours quand il dort ! »", done = "« Il a dit quoi ? « Cette petite » ? C'est une longue réponse, ça, pour lui ! »" },
+            new SideQuest { id = "fumio1", giver = "fumio", title = "L'histoire sans fin", kind = QuestKind.Livrer, amount = 1, target = "takeo", coins = 90, extra = ItemId.Papier, extraAmount = 6,
+                mid = "« Ma maison ? Elle était en bambou. Il y a eu une bougie. Et on a reconstruit en pierre. Voilà. C'est fini. »", ask = "« J'ai une histoire sans fin. Takeo, à la bambouseraie, en a une. Enfin, la sienne brûle à la fin. Va lui demander. »", done = "« « Et on a reconstruit en pierre. » Oh, c'est une très bonne fin. Je la prends. »" },
+            new SideQuest { id = "ryota1", giver = "ryota", title = "De quoi forger en marchant", kind = QuestKind.Apporter, item = ItemId.Minerai, amount = 6, coins = 80, extra = ItemId.Lingot, extraAmount = 4,
+                ask = "« Six minerais de fer. Je forge en marchant. C'est mauvais pour les pieds, excellent pour les lames. »", done = "« Du bon fer ! Tiens, j'ai déjà fini. Je t'avais dit : en marchant. »" },
+            new SideQuest { id = "ryota2", giver = "ryota", title = "L'essai des lames", kind = QuestKind.Yokai, amount = 12, coins = 200, armor = 0,
+                ask = "« Une lame, ça s'essaie dehors, la nuit. Douze yokai. Reviens me dire si ça coupe. S'il te manque un bras, je le saurai. »", done = "« Douze, et tes deux bras. C'est de la belle ouvrage. La tienne, pas la mienne. »" },
         };
 
         static QuestSave Save(string id) => P.S.sideQuests.Find(q => q.id == id);
@@ -394,6 +519,7 @@ namespace Village.Realms
                     int built = 0;
                     if (BuildMode.Instance != null) foreach (var b in BuildMode.Instance.Buildings) if (b != null && b.id == q.building) built++;
                     return Mathf.Min(q.amount, built);
+                case QuestKind.Explorer: return Mathf.Min(q.amount, LandsFound);
                 default: return s != null ? Mathf.Min(Target(q), s.count) : 0;
             }
         }
@@ -413,8 +539,9 @@ namespace Village.Realms
                 case QuestKind.Capturer: return who != null ? $"Capture un {who}" : $"Capture {q.amount} créatures{where}";
                 case QuestKind.Especes: return $"Aie {q.amount} espèces différentes dans ton carnet (C)";
                 case QuestKind.Boss: return $"Bats {CreatureDatabase.Bosses[q.amount].name}";
-                case QuestKind.Livrer: var to = Find(q.target); return $"Va voir {to.name} ({(to.world == "ville" ? "Néo-Kaze" : to.world == "mer" ? "mer d'en bas" : to.world == "mine" ? "la mine" : to.world == "volcan" ? "le volcan" : to.world == "montagne" ? "montagne" : "village")}) de sa part";
-                case QuestKind.Yokai: return $"Chasse {q.amount} yokai la nuit, au village";
+                case QuestKind.Livrer: var to = Find(q.target); return $"Va voir {to.name} ({(to.world == "terres" ? LandName(to) : to.world == "ville" ? "Néo-Kaze" : to.world == "mer" ? "mer d'en bas" : to.world == "mine" ? "la mine" : to.world == "volcan" ? "le volcan" : to.world == "montagne" ? "montagne" : "village")}) de sa part";
+                case QuestKind.Yokai: return $"Chasse {q.amount} yokai la nuit, hors du village";
+                case QuestKind.Explorer: return $"Découvre {q.amount} lieux autour du village";
                 case QuestKind.Construire: return $"Construis : {BuildingDatabase.Get(q.building).name}{(q.amount > 1 ? " x" + q.amount : "")}";
                 case QuestKind.Donjon: return q.amount > 1 ? $"Termine {q.amount} donjons" : "Termine un donjon";
                 default: return $"Visite {Worlds[q.amount]}";
@@ -618,11 +745,89 @@ namespace Village.Realms
                     e.Add(Sell(ItemId.PierreFeu, 14));
                     e.Add(Sell(ItemId.AcierLave, 60));
                     break;
+                case "daichi":
+                    e.Add(Sell(ItemId.Poisson, 9));
+                    e.Add(Sell(ItemId.Koi, 60));
+                    e.Add(Buy(ItemId.Sushi, 1, 32));
+                    break;
+                case "shizu":
+                    e.Add(Meal("Shizu", "« Voilà, bien chaude. Souffle d'abord. » (Tous tes cœurs sont revenus)"));
+                    e.Add(Buy(ItemId.Soupe, 1, 18));
+                    break;
+                case "takeo":
+                    e.Add(Buy(ItemId.Planche, 3, 24));
+                    e.Add(Buy(ItemId.Papier, 2, 18));
+                    break;
+                case "haruko":
+                    e.Add(Buy(ItemId.Dango, 2, 20));
+                    e.Add(Buy(ItemId.GraineRadis, 5, 18));
+                    e.Add(Buy(ItemId.GraineLune, 2, 20));
+                    break;
+                case "seiran":
+                    e.Add(Trade(ItemId.AmeYokai, 5, ItemId.Cristal, 1));
+                    e.Add(Buy(ItemId.Talisman, 3, 30));
+                    e.Add(Buy(ItemId.Encens, 1, 45));
+                    break;
+                case "kinu":
+                    e.Add(new ShopUI.Entry { icon = ItemDatabase.Icon(ItemId.ElixirLune), label = () => "Le grand bain pour toute l'équipe (10 pièces)\n<size=19>Soigne tes cœurs et tes créatures</size>", onClick = () =>
+                    {
+                        if (!P.Inv.SpendCoins(10)) { P.Toast("Il te faut 10 pièces."); return; }
+                        ShopUI.Instance.Close();
+                        Team.HealAll();
+                        P.Player.GetComponent<PlayerHealth>()?.Heal(99);
+                        AudioManager.Play(Sfx.Water);
+                        P.Say("Kinu", "« Tout propres, tout neufs ! Non, on ne s'ébroue pas ici. » (Ton équipe et tes cœurs sont soignés)", 4f);
+                    } });
+                    e.Add(Buy(ItemId.ElixirLune, 1, 80));
+                    break;
+                case "hanae":
+                    e.Add(Buy(ItemId.GraineLune, 3, 28));
+                    e.Add(Buy(ItemId.FleurDeLune, 1, 45));
+                    break;
+                case "bunta":
+                    for (int i = 0; i < 5; i++) // l'étalage change chaque jour
+                    {
+                        var (item, n, price) = CampStock[(LifeManager.Day * 5 + i) % CampStock.Length];
+                        e.Add(Buy(item, n, price));
+                    }
+                    break;
+                case "ran":
+                    e.Add(Meal("Ran", "« Mange ! Encore ! Voilà, tu as des joues. » (Tous tes cœurs sont revenus)"));
+                    e.Add(Buy(ItemId.Onigiri, 2, 16));
+                    e.Add(Buy(ItemId.Ragout, 1, 30));
+                    break;
+                case "itsuki":
+                    e.Add(Trade(ItemId.Cristal, 2, ItemId.EclatPortail, 1));
+                    e.Add(Buy(ItemId.Fumigene, 1, 35));
+                    break;
+                case "ryota":
+                    Arsenal.AddEntries(e);
+                    e.Add(Buy(ItemId.Lingot, 1, 35));
+                    break;
                 case "tama":
                     e.Add(Buy(ItemId.Talisman, 3, 30));
                     break;
             }
         }
+
+        static readonly (ItemId item, int n, int price)[] CampStock =
+        {
+            (ItemId.Talisman, 3, 28), (ItemId.OfudaFeu, 3, 35), (ItemId.FeuArtifice, 3, 25), (ItemId.Lingot, 1, 38), (ItemId.Cristal, 1, 70), (ItemId.Planche, 6, 42), (ItemId.Brique, 4, 36),
+            (ItemId.PerleBraise, 1, 50), (ItemId.PerleMaree, 1, 50), (ItemId.PerleFoudre, 1, 50), (ItemId.Fourrure, 1, 35), (ItemId.Circuit, 1, 30), (ItemId.Corail, 1, 28), (ItemId.Charbon, 3, 24), (ItemId.GlaceEternelle, 1, 32), (ItemId.Encens, 1, 45),
+        };
+
+        static ShopUI.Entry Meal(string who, string text) => new ShopUI.Entry
+        {
+            icon = ItemDatabase.Icon(ItemId.Soupe),
+            label = () => "Un repas chaud (15 pièces)\n<size=19>Tous tes cœurs reviennent</size>",
+            onClick = () =>
+            {
+                if (!P.Inv.SpendCoins(15)) { P.Toast("Il te faut 15 pièces."); return; }
+                ShopUI.Instance.Close();
+                P.Player.GetComponent<PlayerHealth>()?.Heal(99);
+                P.Say(who, text, 4f);
+            },
+        };
 
         static ShopUI.Entry Buy(ItemId item, int n, int price) => new ShopUI.Entry
         {
@@ -761,6 +966,7 @@ namespace Village.Realms
 
         // ------------------------------------------------------------------ Les voyageurs au village
 
+        int landDay = -1;
         readonly Dictionary<string, RealmNpc> here = new Dictionary<string, RealmNpc>();
         float next;
 
@@ -797,6 +1003,23 @@ namespace Village.Realms
             next = Time.time + 1f;
             if (P.Started && RealmManager.InRealm && RealmManager.Root != null) Populate(RealmManager.WorldName, RealmManager.Root, RealmManager.AreaOrigin); // un nouveau venu
             if (!P.Started || P.Player == null || !PackArt.Has || Network.NetSession.IsClientOnly || !Village.Story.StoryManager.State.introDone || RealmManager.InRealm) return;
+            // Les terres : chacun est chez lui (on ne les crée que quand on approche)
+            if (landDay != LifeManager.Day)
+            {
+                landDay = LifeManager.Day;
+                foreach (var g in Givers)
+                    if (Roamer(g) >= 0 && here.TryGetValue(g.id, out var gone) && gone != null) { Destroy(gone.gameObject); here.Remove(g.id); }
+            }
+            foreach (var g in Givers)
+            {
+                if (g.world != "terres") continue;
+                Vector2 at = SpotIn(g);
+                bool near = P.Outside && Vector2.Distance(P.Player.transform.position, at) < 28f;
+                here.TryGetValue(g.id, out var npc);
+                if (near && npc == null) here[g.id] = Make(g, at, transform);
+                else if (!near && npc != null) { Destroy(npc.gameObject); here.Remove(g.id); }
+            }
+
             int rank = 0;
             foreach (var g in Givers)
             {
@@ -824,7 +1047,13 @@ namespace Village.Realms
         {
             if (instance == null) yield break;
             foreach (var g in Givers)
-                if (instance.here.TryGetValue(g.id, out var n) && n != null)
+                if (g.world == "terres")
+                {
+                    // Visible dès qu'on connaît le lieu, ou quand on a quelque chose à lui porter
+                    if ((P.S.landsSeen & (1 << LandOf(g))) != 0 || System.Array.Exists(All, d => Waiting(d, g.id)))
+                        yield return (SpotIn(g), Portrait(g), Known(g.id) ? g.name : "", new Color(0.75f, 0.92f, 0.6f));
+                }
+                else if (instance.here.TryGetValue(g.id, out var n) && n != null)
                     yield return (n.transform.position, Portrait(g), Known(g.id) ? g.name : "Un voyageur", g.id == "yoru" ? new Color(0.72f, 0.55f, 1f) : new Color(0.55f, 0.85f, 0.9f));
         }
 
@@ -843,7 +1072,7 @@ namespace Village.Realms
         /// <summary>On ne le connaît pas encore : la première fois, on l'accueille avec la touche H.</summary>
         public System.Func<bool> unknown;
         bool New => unknown != null && unknown();
-        public string WelcomeHint => New ? (RealmManager.InRealm ? "Faire connaissance" : "Accueillir ce visiteur") : null;
+        public string WelcomeHint => New ? (RealmManager.InRealm || !VillageZone.Contains(transform.position) ? "Faire connaissance" : "Accueillir ce visiteur") : null;
         public void Welcome(PlayerInteractor p) => Speak();
 
         public System.Func<string> hint;

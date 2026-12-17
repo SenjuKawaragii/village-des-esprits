@@ -40,7 +40,12 @@ namespace Village.Combat
             if (player == null || !started || (VillageGame.UIBlocking && !NetSession.Active)) return;
 
             int alive = 0;
-            foreach (var y in Yokai.All) if (y != null && y.Alive) alive++;
+            foreach (var y in Yokai.All)
+            {
+                if (y == null || !y.Alive) continue;
+                if (y.Lost) y.Fade(); // trop loin de tout le monde : il laisse la place
+                else alive++;
+            }
 
             int players = 1 + (NetSync.Instance != null ? NetSync.Instance.RemoteCount : 0);
             int wanted = Mathf.Min(maxCount + 2 * (players - 1), baseCount + cycle.Day / 2 + (players - 1)) + Life.LifeManager.YokaiSpawnerExtra + Plus.RedMoon.Extra;
@@ -78,7 +83,7 @@ namespace Village.Combat
             bool started = SaveSystem.Instance == null || SaveSystem.Instance.GameStarted;
             if (!started) return;
             warned = true;
-            HUD.Instance?.ShowDialogue("Kurama", "De drôles de créatures rôdent ! Enchaîne trois coups de sabre (E ou clic). Un « ! » et du rouge au sol ? Écarte-toi avec Maj (Esquive). Et R pour ton coup spécial.", 9f);
+            HUD.Instance?.ShowDialogue("Kurama", "De drôles de créatures rôdent autour du village ! Ici, tu es à l'abri : elles n'osent pas entrer. Dehors, enchaîne trois coups de sabre (E ou clic). Un « ! » et du rouge au sol ? Écarte-toi avec Maj (Esquive). Et R pour ton coup spécial.", 9f);
         }
 
         bool TryFindSpot(out Vector2 pos)
@@ -93,7 +98,7 @@ namespace Village.Combat
             for (int i = 0; i < 12; i++)
             {
                 pos = center + Random.insideUnitCircle.normalized * Random.Range(9f, 12f);
-                if (!game.InsideMap(pos, 2f)) continue;
+                if (!game.InsideMap(pos, 2f) || VillageZone.Contains(pos, 1.5f)) continue; // jamais dans le village
                 if (Yokai.NearLantern(pos, 5f, out _)) continue;
                 if (Physics2D.OverlapCircle(pos + new Vector2(0f, 0.2f), 0.45f) != null) continue;
                 bool tooClose = false;
