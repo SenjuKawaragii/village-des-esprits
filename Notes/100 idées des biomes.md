@@ -1,0 +1,126 @@
+# 100 idées des biomes
+
+Retour à l'[[Accueil]] · [[Autres mondes]] · [[Idées en suspens]]
+
+Liste copiée le 17/12/2026. Rien ici n'est fait : on les reprendra quand tu le diras.
+⭐ = idée phare de chaque thème.
+
+## Les biomes
+1. ⭐ Un mini-donjon par biome (grotte de glace, pyramide, épave…)
+2. ⭐ Un boss yokai original par biome, avec son trophée
+3. Dangers du pays : froid dans la neige, chaleur dans le désert
+4. Tempêtes de sable, blizzards et pluies de cendres
+5. Une barque pour naviguer, avec des îles au large
+6. Glisser sur les lacs gelés
+7. Des lianes pour traverser les rivières de la jungle
+8. Des sables mouvants qui mènent à des salles cachées
+9. Des champignons qui font rebondir
+10. Un campement à poser pour dormir n'importe où
+
+## L'exploration
+11. ⭐ Un brouillard sur la carte, qui s'efface en explorant
+12. Des tours de guet qui révèlent la région
+13. Des grottes au hasard, différentes chaque semaine
+14. Un pourcentage d'exploration par biome, avec récompenses
+15. Des messages en bouteille menant à des trésors
+16. Des passages secrets derrière les cascades
+17. Des stèles qui racontent l'ancien monde
+18. Des énigmes de temple avec blocs à pousser
+19. Un grappin
+20. Une pelle pour creuser partout
+
+## La bande
+21. ⭐ Recruter 2 coéquipiers parmi les habitants rencontrés
+22. Un talent par coéquipier : archer, garde, soigneur, ninja
+23. Des attaques combinées avec eux
+24. Des ordres simples : attaque, défends, reste
+25. Une quête personnelle pour chacun
+26. De l'équipement à leur donner
+27. Des discussions entre eux pendant la marche
+28. Une cabane de bande à améliorer
+29. Envoyer des coéquipiers en mission pendant ton absence
+30. Un rival qui revient te défier, toujours plus fort
+
+## Le combat
+31. ⭐ Une parade au bon moment, qui étourdit l'ennemi
+32. Des éléments forts et faibles : feu, eau, foudre, glace
+33. Des ennemis d'élite avec un pouvoir au hasard
+34. Une jauge de combo qui augmente le butin
+35. Une attaque ultime avec Kurama
+36. Un mannequin d'entraînement qui affiche les dégâts
+37. Des contrats de chasse avec primes
+38. Des embuscades sur les chemins, la nuit
+39. Des armes qui gagnent leur propre niveau
+40. Des armures complètes avec bonus d'ensemble
+
+## Les événements
+41. ⭐ Une invasion à repousser dans un biome, contre la montre
+42. Une éclipse rare, avec des yokai uniques
+43. Un tournoi de combat chaque mois
+44. Un voleur à poursuivre à travers la carte
+45. Une chasse au trésor en plusieurs étapes
+46. Un festival différent dans chaque biome
+47. Une étoile géante tombée, à miner ensemble
+48. Un marché de nuit secret
+49. Une créature dorée très rare
+50. Des événements qui s'enchaînent en petite histoire
+
+## Les créatures et Kurama
+51. ⭐ Des créatures propres à chaque biome
+52. Faire évoluer les créatures avec des pierres
+53. D'autres montures : cerf, crabe géant, tortue
+54. Des courses de créatures
+55. Des œufs à couver
+56. Kurama flaire les trésors proches
+57. Une forme de Kurama par biome
+58. Des accessoires pour Kurama : écharpe, grelot, masque
+59. Des figures à lui apprendre
+60. Un terrier à décorer pour lui
+
+## L'histoire et les quêtes
+61. ⭐ Un grand acte autour des 8 biomes et de leurs gardiens
+62. Des choix qui changent la fin d'une quête
+63. Un méchant principal présent depuis le début
+64. Des enquêtes avec indices et suspects
+65. Des quêtes de nuit uniquement
+66. Des souvenirs jouables du passé du village
+67. Une réputation dans chaque biome
+68. Des lettres des habitants lointains
+69. Des titres à gagner et à afficher
+70. Un mode Nouvelle partie +
+
+## Le village
+71. ⭐ Les habitants des biomes s'installent chez toi
+72. Des gardes qui patrouillent
+73. Des routes commerciales avec les biomes
+74. Un bureau de poste pour envoyer des objets
+75. Des bâtiments dans le style de chaque biome
+76. Des trophées à exposer dans les maisons
+77. Un port avec une ligne de bateau
+78. Un théâtre où les habitants jouent tes aventures
+79. Des plans de village à enregistrer
+80. Des attaques rares où tes défenses servent vraiment
+
+## Les graphismes et les sons
+81. ⭐ Une musique différente par biome
+82. Des reflets dans l'eau
+83. Des traces de pas dans la neige et le sable
+84. De l'herbe et des feuilles qui bougent au passage
+85. Des animations de récolte par outil
+86. Des animaux sauvages : crabes, lapins, grenouilles, oiseaux
+87. De vrais portraits dans les dialogues
+88. Une entrée en scène pour chaque boss
+89. Des bruits de pas selon le sol
+90. Une aurore boréale au nord
+
+## Le confort, le téléphone et la coop
+91. ⭐ Des réglages de fluidité pour téléphone
+92. Plusieurs sauvegardes
+93. Boutons tactiles déplaçables et redimensionnables
+94. Des vibrations aux coups et à la pêche
+95. Un choix de difficulté
+96. Un tutoriel court, qu'on peut revoir
+97. Un tri automatique du sac
+98. La même partie sur PC et sur téléphone
+99. Rejoindre un ami avec un code, sans adresse IP
+100. Les donjons et les biomes jouables à plusieurs

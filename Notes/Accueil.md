@@ -16,6 +16,7 @@ Coffre de notes du jeu. Ouvre ce dossier (`C:\Users\lerat\anime\Notes`) dans Obs
 - [[Graphismes]]
 - [[Commandes]]
 - [[Idées de jeux notées]]
+- [[100 idées des biomes]] (en attente)
 
 ## Infos techniques
 - Moteur : Unity 6 (6000.7), URP avec renderer 2D

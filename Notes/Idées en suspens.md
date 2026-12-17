@@ -32,3 +32,4 @@ Liste gardée le 15/12/2026. Rien ici n'est fait : on les reprendra quand tu le 
 
 ## Idées de la liste pas encore choisies
 8 (cultures par saison), 9 (rizière), 10 (arbres fruitiers), 14 (insectes), 24 (offrandes), 26 (yokai amicaux), 27 (boss de saison), 28 (lune rouge : une version simple existe, pour la défense à plusieurs du 56).
+Voir aussi [[100 idées des biomes]] (17/12/2026) : 100 autres idées, en attente elles aussi.
