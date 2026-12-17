@@ -214,3 +214,9 @@ Le code est dans `Assets/Village/Scripts/Plus/`. Les idées mises de côté sont
 
 ### Phase 3 : l'aventure de nuit
 - La forêt devient le terrain d'exploration : coffres, rencontres, yokai plus forts plus loin. Les bonnes ressources viennent de là.
+
+## Le village agrandi (17 décembre 2026)
+- La carte passe de 80 × 80 à **120 × 120 cases**. L'ancien village ne bouge pas, les sauvegardes restent bonnes (`Core/BigMap.cs`).
+- **Huit lieux à découvrir** (`Decor/Lands.cs`) : grand lac (pêche), bambouseraie, verger des cerisiers, cercle des gardiens, source chaude cachée (elle soigne), grand champ de fleurs, camp des voyageurs, clairière des torii. Un cadeau et 40 pièces à la première visite.
+- La fenêtre de la carte (M) est plus grande. Un lieu pas encore vu s'affiche « ? ? ? ».
+- **Joystick flottant** (`UI/FloatingStick.cs`) : il vient sous le doigt, dans tout le coin en bas à gauche.

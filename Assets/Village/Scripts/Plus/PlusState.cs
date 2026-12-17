@@ -108,6 +108,8 @@ namespace Village.Plus
         public int huntDay, huntState, huntsDone, huntSeed;
         // La mine : événements déjà vécus aujourd'hui (un bit par étage et par sorte)
         public int mineEventDay, mineEvents;
+        // Les lieux découverts dans les nouvelles terres (un bit chacun, voir BigMap)
+        public int landsSeen;
 
         /// <summary>Les 12 premières compétences sont des talents, les suivantes des techniques.</summary>
         public const int PassiveCount = 12, SkillCount = 24;

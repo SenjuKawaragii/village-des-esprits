@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -9,7 +10,8 @@ namespace Village.Player
     /// <summary>
     /// Ce que le joueur fait avec le bouton d'action (E, clic gauche, bouton Y/Triangle de la manette, bouton "Action" sur mobile) :
     /// couper un arbre, casser un rocher, planter, arroser, récolter, poser un bâtiment…
-    /// Il vise la case juste devant le perso (indiquée par un petit cadre blanc).
+    /// Il vise la case indiquée par le petit cadre : sous la souris, sous le doigt, ou juste devant le perso
+    /// (au clavier et à la manette). Le cadre reste toujours à portée de main.
     /// Gère aussi le choix de l'objet en main (touches 1 à 0, molette, gâchettes LB/RB).
     /// </summary>
     [RequireComponent(typeof(PlayerMotor), typeof(Inventory))]
@@ -26,13 +28,94 @@ namespace Village.Player
 
         InputAction interactAction, attackAction;
         SpriteRenderer cursor;
-        readonly Collider2D[] hits = new Collider2D[16];
+        readonly Collider2D[] hits = new Collider2D[32];
 
-        /// <summary>Le point visé, devant les pieds du perso.</summary>
+        // ------------------------------------------------------------------ Viser à la souris ou au doigt
+
+        /// <summary>Jusqu'où on peut viser, depuis les pieds du perso.</summary>
+        const float AimReach = 1.45f;
+
+        bool mouseAim, touchAim;
+        Vector2 aim;                        // le point montré par la souris ou le doigt
+        float mouseMoved, touchedAt = -9f;
+        int finger;                         // le doigt posé sur le monde (0 = aucun)
+        bool tapped;                        // un doigt vient de toucher le monde
+
+        bool Pointing => mouseAim || touchAim;
+        Vector2 Me => (Vector2)transform.position + new Vector2(0f, 0.25f);
+
+        /// <summary>Un doigt est posé sur le monde (pour creuser sans s'arrêter).</summary>
+        public bool FingerDown => finger != 0;
+
+        static readonly List<RaycastResult> over = new List<RaycastResult>();
+
+        /// <summary>Ce point de l'écran est-il sur un bouton, une fenêtre ou le joystick ?</summary>
+        public static bool OverUI(Vector2 screen)
+        {
+            var es = EventSystem.current;
+            if (es == null) return false;
+            over.Clear();
+            es.RaycastAll(new PointerEventData(es) { position = screen }, over);
+            return over.Count > 0;
+        }
+
+        static Vector2 World(Vector2 screen)
+        {
+            var cam = Camera.main;
+            return cam != null ? (Vector2)cam.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -cam.transform.position.z)) : Vector2.zero;
+        }
+
+        void ReadPointer(bool off)
+        {
+            tapped = false;
+            if (off) { mouseAim = touchAim = false; finger = 0; return; }
+            float now = Time.unscaledTime;
+
+            var screen = Touchscreen.current;
+            if (screen != null)
+            {
+                bool held = false;
+                foreach (var t in screen.touches)
+                {
+                    if (t.press.wasPressedThisFrame)
+                    {
+                        Vector2 at = t.position.ReadValue();
+                        if (OverUI(at)) continue;
+                        finger = t.touchId.ReadValue();
+                        tapped = touchAim = held = true;
+                        mouseAim = false;
+                        aim = World(at);
+                    }
+                    else if (finger != 0 && t.touchId.ReadValue() == finger && t.press.isPressed)
+                    {
+                        held = true;
+                        aim = World(t.position.ReadValue()); // le doigt glisse : le cadre suit
+                    }
+                }
+                if (held) touchedAt = now; else finger = 0;
+            }
+            // Dès qu'on marche, le cadre revient devant le perso
+            if (touchAim && finger == 0 && Motor.IsMoving && now - touchedAt > 0.35f) touchAim = false;
+
+            var mouse = Mouse.current;
+            if (mouse == null || now - touchedAt < 0.6f) return; // certains écrans tactiles imitent aussi une souris
+            if (mouse.delta.ReadValue().sqrMagnitude > 0.5f || mouse.leftButton.isPressed) { mouseAim = true; touchAim = false; mouseMoved = now; }
+            else if (mouseAim && Motor.IsMoving && now - mouseMoved > 0.6f) mouseAim = false;
+            if (mouseAim) aim = World(mouse.position.ReadValue());
+        }
+
+        /// <summary>Se tourne vers ce qu'on montre, avant d'agir.</summary>
+        public void FaceAim()
+        {
+            if (Pointing && Vector2.Distance(aim, Me) > 0.3f) Motor.Face(aim - Me);
+        }
+
+        /// <summary>Le point visé : sous la souris ou le doigt (à portée de main), sinon devant les pieds du perso.</summary>
         public Vector2 TargetPoint
         {
             get
             {
+                if (Pointing) return Me + Vector2.ClampMagnitude(aim - Me, AimReach);
                 Vector2 f = Motor.Facing;
                 // On vise la case voisine : on arrondit la direction aux 4 directions principales.
                 Vector2 dir = Mathf.Abs(f.x) > Mathf.Abs(f.y) ? new Vector2(Mathf.Sign(f.x), 0f) : new Vector2(0f, Mathf.Sign(f.y));
@@ -75,10 +158,13 @@ namespace Village.Player
             bool building = BuildMode.Instance != null && BuildMode.Instance.HasSelection;
 
             UpdateHotbarKeys(blocked);
+            ReadPointer(blocked || building);
+            picked = null;
             Current = blocked || building ? null : FindTarget();
 
-            // Cadre sur la case visée
-            var cell = TargetCell;
+            // Cadre sur la case visée, doré quand il y a quelque chose à faire
+            var cell = picked.HasValue ? VillageGame.Cell(picked.Value) : TargetCell;
+            cursor.color = Current != null ? new Color(1f, 0.85f, 0.4f) : Color.white;
             cursor.transform.position = new Vector3(cell.x + 0.5f, cell.y + 0.5f, 0f);
             cursor.enabled = !blocked && !building;
 
@@ -120,11 +206,17 @@ namespace Village.Player
 
         bool ActionPressed()
         {
+            if (tapped) return true; // un doigt sur le monde
             if (interactAction != null && interactAction.WasPressedThisFrame()) return true;
 
-            // Clic gauche / toucher l'écran : seulement si on ne clique pas sur un bouton de l'interface.
+            // Clic gauche : seulement si on ne clique pas sur un bouton de l'interface.
             if (attackAction != null && attackAction.WasPressedThisFrame())
+            {
+                if (attackAction.activeControl?.device is Touchscreen touch) // le doigt est déjà lu dans ReadPointer, sauf quand on construit
+                    return BuildMode.Instance != null && BuildMode.Instance.HasSelection && !OverUI(touch.primaryTouch.position.ReadValue());
+                if (Time.unscaledTime - touchedAt < 0.6f && attackAction.activeControl?.device is Mouse) return false;
                 return EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject();
+            }
 
             return false;
         }
@@ -139,6 +231,8 @@ namespace Village.Player
                 BuildMode.Instance.TryPlace();
                 return;
             }
+
+            FaceAim();
 
             // 0. Un talisman en main dans le monde sauvage : on le lance
             if (Realms.RealmManager.TryThrowTalisman(this)) return;
@@ -171,8 +265,39 @@ namespace Village.Player
             combat?.Swing();
         }
 
+        Vector2? picked; // la place de ce qu'on montre, quand on a cliqué sur le haut de son image
+
+        /// <summary>On montre le haut d'un arbre, la tête de quelqu'un, un toit… : c'est bien lui qu'on vise, s'il est à côté.</summary>
+        IInteractable PickByImage()
+        {
+            int n = Physics2D.OverlapCircle(Me, 1.2f, ContactFilter2D.noFilter, hits);
+            IInteractable best = null;
+            float front = float.MaxValue;
+            for (int i = 0; i < n; i++)
+            {
+                var it = hits[i].GetComponentInParent<IInteractable>();
+                if (it == null || it.Hint(this) == null) continue;
+                var sr = ((Component)it).GetComponentInChildren<SpriteRenderer>();
+                if (sr == null || sr.sprite == null) continue;
+                var b = sr.bounds;
+                if (aim.x < b.min.x || aim.x > b.max.x || aim.y < b.min.y || aim.y > b.max.y) continue;
+                float y = sr.transform.position.y;
+                if (y >= front) continue;
+                front = y;
+                best = it;
+                picked = hits[i].ClosestPoint(Me + Vector2.ClampMagnitude(aim - Me, AimReach));
+            }
+            return best;
+        }
+
         IInteractable FindTarget()
         {
+            bool far = Pointing && Vector2.Distance(aim, Me) > AimReach;
+            if (far)
+            {
+                var shown = PickByImage();
+                if (shown != null) return shown;
+            }
             Vector2 p = TargetPoint;
             int n = Physics2D.OverlapCircle(p, 0.45f, ContactFilter2D.noFilter, hits);
 
@@ -186,7 +311,8 @@ namespace Village.Player
                 if (d < bestDist) { bestDist = d; best = it; }
             }
             // Sur téléphone, viser est plus dur : on prend aussi ce qui est juste à côté
-            if (best == null && TouchPlay)
+            if (best == null && Pointing && !far) best = PickByImage();
+            if (best == null && TouchPlay && (!touchAim || far))
             {
                 Vector2 me = (Vector2)transform.position + new Vector2(0f, 0.25f);
                 n = Physics2D.OverlapCircle(me, 1.15f, ContactFilter2D.noFilter, hits);

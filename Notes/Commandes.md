@@ -4,8 +4,8 @@ Retour à l'[[Accueil]]
 
 | Action | Clavier / souris | Manette | Mobile |
 |---|---|---|---|
-| Bouger | ZQSD / WASD / flèches | Stick gauche | Joystick |
-| Agir / coup de sabre / manger | E ou clic gauche | Y / Triangle | Bouton Action |
+| Bouger | ZQSD / WASD / flèches | Stick gauche | Joystick : poser le doigt n'importe où en bas à gauche |
+| Agir / coup de sabre / manger | E ou clic gauche (vers la souris) | Y / Triangle | Bouton Action, ou toucher l'endroit |
 | Se tourner sans marcher | appui très court sur une direction | Stick un peu penché | Joystick un peu penché |
 | Accueillir, faire connaissance | H | Clic du stick gauche | Bouton Accueillir |
 | Équipe (fiches) | K | — | Toucher une case à gauche |
@@ -39,3 +39,5 @@ Retour à l'[[Accueil]]
 Dans l'éditeur Unity : **Shift+Espace** sur la fenêtre Game, ou **Play Maximized**.
 
 Sur la carte : molette ou boutons + et - pour zoomer, glisser pour se déplacer, cliquer pour poser un repère (recliquer dessus l'enlève).
+
+Le petit carré montre la case visée. Il suit la souris sur PC et le doigt sur téléphone, sans dépasser la portée du perso. Il devient doré quand il y a quelque chose à faire. Dès qu'on marche sans toucher la souris ou l'écran, il revient devant le perso.

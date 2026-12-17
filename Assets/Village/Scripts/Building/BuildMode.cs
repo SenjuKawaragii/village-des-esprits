@@ -77,11 +77,7 @@ namespace Village.Building
         Vector2? pinned;            // point touché sur l'écran tactile
         float ignoreUntil;          // le doigt vient de choisir un endroit : ce toucher-là ne pose rien
 
-        static bool OverUI(int pointer = -1)
-        {
-            var es = EventSystem.current;
-            return es != null && (pointer < 0 ? es.IsPointerOverGameObject() : es.IsPointerOverGameObject(pointer));
-        }
+        static bool OverUI() => EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
 
         static Vector2 World(Vector2 screen)
         {
@@ -100,7 +96,7 @@ namespace Village.Building
             if (pad != null && !IsVirtual(pad) && (pad.leftStick.ReadValue().sqrMagnitude > 0.2f || pad.dpad.ReadValue().sqrMagnitude > 0.2f)) { useMouse = false; pinned = null; }
             if (touch != null && touch.primaryTouch.press.wasPressedThisFrame)
             {
-                if (OverUI(touch.primaryTouch.touchId.ReadValue())) return;
+                if (PlayerInteractor.OverUI(touch.primaryTouch.position.ReadValue())) return;
                 var at = World(touch.primaryTouch.position.ReadValue());
                 bool again = pinned.HasValue && VillageGame.Cell(pinned.Value) == VillageGame.Cell(at);
                 AimAt(at);

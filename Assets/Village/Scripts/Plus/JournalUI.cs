@@ -56,6 +56,9 @@ namespace Village.Plus
             }
             openedFrame = Time.frameCount;
             root.SetActive(true);
+            // Sur un écran très allongé, la fenêtre rapetisse un peu pour rester entière
+            float scale = Mathf.Sqrt(Screen.width / 1920f * (Screen.height / 1080f));
+            panel.parent.localScale = Vector3.one * Mathf.Min(1f, Screen.width / scale / (Size.x + 20f), Screen.height / scale / (Size.y + 20f));
             VillageGame.SetBlocking(this, true);
             Refresh();
         }

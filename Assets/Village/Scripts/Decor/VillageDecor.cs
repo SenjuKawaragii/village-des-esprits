@@ -16,7 +16,7 @@ namespace Village.Decor
     /// Le décor vivant du village. Il s'enrichit à chaque ruine réparée (lanternes, parterres, guirlandes, porte…),
     /// change avec les saisons, et s'efface là où le joueur construit. Rien n'est sauvegardé : tout se recalcule.
     /// </summary>
-    public class VillageDecor : MonoBehaviour
+    public partial class VillageDecor : MonoBehaviour
     {
         class Piece
         {
@@ -40,6 +40,7 @@ namespace Village.Decor
             var a = VillageArt.MeadowArea;
             meadow = Game.CreateSprite("Prairie du village", VillageArt.Meadow(), new Vector3(a.x, a.y, 0f), transform, -99);
             Layout();
+            BuildLands();
             gameObject.AddComponent<VillageCritters>();
             gameObject.AddComponent<CloudShadows>();
             foreach (var h in Harvestable.All) Shade(h);
@@ -172,6 +173,7 @@ namespace Village.Decor
 
         void Update()
         {
+            LookAround();
             if (Time.time < next) return;
             next = Time.time + 0.5f;
 
@@ -239,9 +241,9 @@ namespace Village.Decor
 
         void Start()
         {
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < 8; i++)
             {
-                var sr = VillageGame.Instance.CreateSprite("Ombre de nuage", VillageArt.CloudShadow(i), Vector3.zero, transform, 440, lit: false);
+                var sr = VillageGame.Instance.CreateSprite("Ombre de nuage", VillageArt.CloudShadow(i % 4), Vector3.zero, transform, 440, lit: false);
                 sr.transform.localScale = Vector3.one * 1.5f;
                 clouds.Add(sr);
             }
@@ -255,8 +257,8 @@ namespace Village.Decor
             {
                 clouds[i].enabled = on;
                 if (!on) continue;
-                float x = Mathf.Repeat(Time.time * 0.55f + i * 27f, 108f) - 54f;
-                clouds[i].transform.position = new Vector3(x, -22f + i * 15f + x * 0.12f, 0f);
+                float x = Mathf.Repeat(Time.time * 0.55f + i * 59f, 150f) - 75f;
+                clouds[i].transform.position = new Vector3(x, -54f + i * 15f + x * 0.12f, 0f);
                 clouds[i].color = new Color(1f, 1f, 1f, 0.11f * (1f - dark / 0.6f));
             }
         }

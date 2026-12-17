@@ -1,0 +1,123 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Village
+{
+    /// <summary>Un grand lieu des nouvelles terres, tout autour de l'ancien village.</summary>
+    public class Land
+    {
+        public string name, text;
+        public Vector2 center;
+        public float radius;   // la place gardée libre, et la distance de découverte
+        public ItemId gift;
+        public int count;
+    }
+
+    /// <summary>
+    /// Agrandit le village au lancement : la scène fait 80 × 80 cases, la carte en fait maintenant 120 × 120.
+    /// Rien ne bouge dans l'ancienne partie (les sauvegardes restent bonnes) : on recule les bords, on prolonge l'herbe,
+    /// et on plante des arbres, des rochers et des buissons, toujours aux mêmes places (important pour la coop).
+    /// Le décor des lieux est dans Decor/Lands.
+    /// </summary>
+    public static class BigMap
+    {
+        public const float Half = 60f;
+
+        public static readonly RectInt Lake = new RectInt(38, 40, 16, 9);
+
+        public static readonly Land[] Lands =
+        {
+            new Land { name = "Grand lac", center = new Vector2(46f, 44f), radius = 11f, gift = ItemId.Poisson, count = 3, text = "L'eau s'étend si loin qu'on dirait le ciel posé par terre. Ici, on peut pêcher tranquille." },
+            new Land { name = "Bambouseraie", center = new Vector2(-46f, 45f), radius = 10f, gift = ItemId.Bois, count = 20, text = "Les bambous craquent doucement. Au milieu, une petite clairière garde le silence." },
+            new Land { name = "Verger des cerisiers", center = new Vector2(46f, -45f), radius = 11f, gift = ItemId.GraineLune, count = 3, text = "Quelqu'un a planté ces arbres en rangs, il y a longtemps. Ils fleurissent encore, sans personne pour les voir." },
+            new Land { name = "Cercle des gardiens", center = new Vector2(-46f, -47f), radius = 9f, gift = ItemId.Cristal, count = 2, text = "Des statues forment un cercle. Elles regardent toutes au centre, comme si elles attendaient quelqu'un." },
+            new Land { name = "Source chaude cachée", center = new Vector2(-51f, -10f), radius = 8f, gift = ItemId.FleurDeLune, count = 1, text = "De la vapeur monte entre les arbres. L'eau est parfaite : un bain ici soigne tout." },
+            new Land { name = "Grand champ de fleurs", center = new Vector2(-8f, 51f), radius = 10f, gift = ItemId.GraineRadis, count = 8, text = "Des fleurs à perte de vue. Le vent y fait des vagues." },
+            new Land { name = "Camp des voyageurs", center = new Vector2(8f, -50f), radius = 8f, gift = ItemId.Onigiri, count = 4, text = "Un banc, des caisses, un chariot. Les voyageurs s'arrêtent ici avant d'entrer au village." },
+            new Land { name = "Clairière des torii", center = new Vector2(51f, -2f), radius = 9f, gift = ItemId.Pierre, count = 20, text = "Des portes rouges se suivent, l'une derrière l'autre. Elles ne mènent nulle part… enfin, on ne voit pas où." },
+        };
+
+        /// <summary>Appelé par VillageGame, avant que les autres scripts ne démarrent.</summary>
+        public static void Grow(VillageGame game)
+        {
+            float old = game.mapHalfSize;
+            if (old >= Half) return;
+            game.mapHalfSize = Half;
+
+            // Les murs invisibles reculent
+            Wall("Mur Nord", new Vector2(0f, Half + 0.5f), new Vector2(Half * 2f + 2f, 1f));
+            Wall("Mur Sud", new Vector2(0f, -Half - 0.5f), new Vector2(Half * 2f + 2f, 1f));
+            Wall("Mur Est", new Vector2(Half + 0.5f, 0f), new Vector2(1f, Half * 2f + 2f));
+            Wall("Mur Ouest", new Vector2(-Half - 0.5f, 0f), new Vector2(1f, Half * 2f + 2f));
+            var cam = Object.FindAnyObjectByType<CameraFollow2D>();
+            if (cam != null) cam.bounds = new Rect(-Half, -Half, Half * 2f, Half * 2f);
+
+            // L'herbe : la même grande image, répétée tout autour (la caméra ne montre jamais ce qui dépasse)
+            var ground = GameObject.Find("Sol (herbe)");
+            if (ground != null)
+                for (int x = -1; x <= 1; x++)
+                    for (int y = -1; y <= 1; y++)
+                    {
+                        if (x == 0 && y == 0) continue;
+                        Copy(ground, new Vector3(x * old * 2f, y * old * 2f, 0f));
+                    }
+
+            // Ce qui pousse : des copies de ce qui est déjà dans la scène
+            var trees = new List<GameObject>(); var rocks = new List<GameObject>(); var bigs = new List<GameObject>(); var bushes = new List<GameObject>();
+            foreach (var sr in Object.FindObjectsByType<SpriteRenderer>())
+            {
+                string n = sr.gameObject.name;
+                var list = n == "Grand arbre" ? bigs : n == "Buisson" ? bushes : sr.TryGetComponent<Harvestable>(out var h) ? h.drop == ItemId.Bois ? trees : rocks : null;
+                list?.Add(sr.gameObject);
+            }
+            var rnd = new System.Random(2026);
+            var used = new List<Vector2> { new Vector2(-37f, 6f), new Vector2(-39f, 6f) }; // l'entrée de la forêt profonde reste dégagée
+            foreach (var t in bigs) used.Add(t.transform.position);
+            Scatter(bigs, 34, 5f, rnd, used, old);
+            Scatter(trees, 220, 1.9f, rnd, used, old);
+            Scatter(rocks, 95, 2.1f, rnd, used, old);
+            Scatter(bushes, 150, 1f, rnd, used, old);
+        }
+
+        static void Wall(string name, Vector2 pos, Vector2 size)
+        {
+            var go = GameObject.Find(name);
+            if (go == null) { go = new GameObject(name); go.AddComponent<BoxCollider2D>(); }
+            go.transform.position = pos;
+            if (go.TryGetComponent<BoxCollider2D>(out var box)) box.size = size;
+        }
+
+        static void Copy(GameObject model, Vector3 pos)
+        {
+            var go = Object.Instantiate(model, pos, Quaternion.identity, model.transform.parent);
+            go.name = model.name; // les saisons retrouvent le décor par son nom
+        }
+
+        static void Scatter(List<GameObject> models, int count, float spacing, System.Random rnd, List<Vector2> used, float old)
+        {
+            if (models.Count == 0) return;
+            models.Sort((a, b) =>
+            {
+                Vector3 p = a.transform.position, q = b.transform.position;
+                return p.x != q.x ? p.x.CompareTo(q.x) : p.y.CompareTo(q.y);
+            });
+            for (int made = 0, tries = 0; made < count && tries < count * 60; tries++)
+            {
+                var p = new Vector2(Mathf.Round(((float)rnd.NextDouble() * 2f - 1f) * (Half - 2f)), Mathf.Round(((float)rnd.NextDouble() * 2f - 1f) * (Half - 2f)));
+                int pick = rnd.Next(models.Count);
+                if (Mathf.Abs(p.x) < old && Mathf.Abs(p.y) < old) continue; // l'ancien village ne change pas
+                if (!Free(p, spacing, used)) continue;
+                used.Add(p);
+                Copy(models[pick], p);
+                made++;
+            }
+        }
+
+        static bool Free(Vector2 p, float spacing, List<Vector2> used)
+        {
+            foreach (var l in Lands) if (Vector2.Distance(p, l.center) < l.radius) return false;
+            foreach (var u in used) if (Vector2.Distance(p, u) < spacing) return false;
+            return true;
+        }
+    }
+}
