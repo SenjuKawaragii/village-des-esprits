@@ -24,7 +24,7 @@ namespace Village.Realms
                 case "Orochi": return Orochi(a);
                 case "Kogumo": return LittleSpider(a);
                 case "Hitodama": return Wisp(a);
-                default: return SeaArt.Draw(id, a) ?? MineArt.Draw(id, a) ?? VolcanoArt.Draw(id, a);
+                default: return SeaArt.Draw(id, a) ?? MineArt.Draw(id, a) ?? VolcanoArt.Draw(id, a) ?? BiomeBossArt.Draw(id, a);
             }
         }
 
