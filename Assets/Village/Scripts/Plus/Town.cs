@@ -105,7 +105,7 @@ namespace Village.Plus
         }
 
         /// <summary>Il ne peut y en avoir qu'un dans tout le village.</summary>
-        public static bool Unique(BuildingId id) => id == BuildingId.MaisonConseil || id == BuildingId.Chateau;
+        public static bool Unique(BuildingId id) => id == BuildingId.MaisonConseil || id == BuildingId.Chateau || id == BuildingId.CabaneBande;
 
         // ------------------------------------------------------------------ Le cycle
 

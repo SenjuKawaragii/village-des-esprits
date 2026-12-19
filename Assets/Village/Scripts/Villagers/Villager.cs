@@ -266,8 +266,19 @@ namespace Village.Villagers
             return plots.Count > 0 ? plots[Random.Range(0, plots.Count)] : null;
         }
 
+        bool away; // parti avec la bande (voir Plus/Band)
+
         void Update()
         {
+            if (Plus.Band.Away(villagerName))
+            {
+                if (!away) { away = true; if (seat != null) LeaveSeat(); SetInside(true, visible: false); }
+                if (bubble != null) bubble.enabled = false;
+                if (circle != null) circle.enabled = false;
+                motor.SetMoveInput(Vector2.zero);
+                return;
+            }
+            if (away) { away = false; SetInside(false); Teleport(door); }
             Vector2 pos = transform.position;
             bool call = HasRequest || (HasWish && !wishHeard) || Plus.HeartEvents.Waiting(this);
             // Deux voisins installés côte à côte : de temps en temps, un petit cœur
@@ -401,6 +412,7 @@ namespace Village.Villagers
 
         public string Hint(PlayerInteractor player)
         {
+            if (away) return null;
             if (inside) return Now == Moment.Nuit ? $"{villagerName} se repose. Chut !" : null;
             return $"Parler à {villagerName} ({JobName(job)}, amitié {Hearts}/10)" + (Plus.HeartEvents.Waiting(this) ? " — veut te parler !" : HasRequest ? " — a besoin d'aide !" : HasWish && !wishHeard ? " — a un souhait !" : "");
         }

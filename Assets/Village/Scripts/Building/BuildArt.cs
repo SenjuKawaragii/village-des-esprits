@@ -244,6 +244,7 @@ namespace Village.Building
                 case BuildingId.GrandMarche: return TownArt.GrandMarket();
                 case BuildingId.TourGuet: return TownArt.Watchtower();
                 case BuildingId.Chateau: return TownArt.Castle();
+                case BuildingId.CabaneBande: return Plus.BandArt.Hut();
                 default: return null;
             }
         }

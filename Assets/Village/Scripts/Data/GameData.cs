@@ -274,6 +274,7 @@ namespace Village
         Balancoire, Taiko, FeuDeCamp, Fontaine, ArbreVoeux, Confettis,
         // La ville qui grandit (voir Plus/Town)
         MaisonConseil, GrandMarche, Muraille, TourGuet, Chateau,
+        CabaneBande, // la cabane de la bande (voir Plus/Band)
     }
 
     /// <summary>Les onglets du menu Construire.</summary>
@@ -470,6 +471,7 @@ namespace Village
             B(BuildingId.TourGuet, "Tour de guet", "Rang Ville : protège le quartier des yokai et tire deux flèches", BuildCategory.Village, 2, 2, C(10, 30, ItemId.Lingot, 4), beauty: 4),
             B(BuildingId.Chateau, "Château", "Rang Capitale, un seul : la fierté du pays. Double les impôts", BuildCategory.Village, 6, 4,
                 new[] { new Cost(ItemId.Planche, 40), new Cost(ItemId.Brique, 60), new Cost(ItemId.LingotOr, 8), new Cost(ItemId.Cristal, 6) }, null, 40),
+            B(BuildingId.CabaneBande, "Cabane de bande", "Une seule : plus de place pour la bande, l'entraînement et les missions (touche L)", BuildCategory.Village, 3, 2, C(30, 10, ItemId.Planche, 10), beauty: 4),
         };
 
         public static BuildingInfo Get(BuildingId id) => All[(int)id];

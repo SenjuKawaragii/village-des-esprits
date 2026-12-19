@@ -187,6 +187,7 @@ namespace Village.Combat
             }
             if (boosted) boostUntil = 0f;
             Blades.OnSwing(blade, owner, last);
+            Plus.Band.OnPlayerHit(last, Hand); // la bande : la jauge de l'attaque combinée
             Plus.Weapons.Charge(0.5f);
             AudioManager.Play(Sfx.Hit);
             if (big) AudioManager.Play(Sfx.Drum);

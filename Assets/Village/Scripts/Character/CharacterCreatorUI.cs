@@ -42,6 +42,12 @@ namespace Village.Character
 
         public bool IsOpen => root != null && root.activeSelf;
 
+        // Pour créer un coéquipier de la bande (voir Plus/Band) : un aperçu à part, et ce qu'on fait du résultat
+        CharacterVisual mate;
+        Action<CharacterAppearance> made;
+        Text title;
+        CharacterVisual Shown => made != null ? mate : character;
+
         void Awake() => Instance = this;
 
         void Start()
@@ -61,16 +67,16 @@ namespace Village.Character
             }
 
             // Aperçu : le perso marche en tournant sur lui-même
-            if (character != null)
+            if (Shown != null)
             {
                 int dir = Mathf.FloorToInt(Time.unscaledTime / 0.9f) % 8;
                 var order = new[] { CharacterArt.Dir.Down, CharacterArt.Dir.DownRight, CharacterArt.Dir.Right, CharacterArt.Dir.UpRight,
                                     CharacterArt.Dir.Up, CharacterArt.Dir.UpLeft, CharacterArt.Dir.Left, CharacterArt.Dir.DownLeft };
-                preview.sprite = character.GetFrame(order[dir], Mathf.FloorToInt(Time.unscaledTime * 6f));
+                preview.sprite = Shown.GetFrame(order[dir], Mathf.FloorToInt(Time.unscaledTime * 6f));
             }
 
             var kb = Keyboard.current;
-            if (kb != null && kb.escapeKey.wasPressedThisFrame && AppearanceStore.HasSaved && !nameField.isFocused)
+            if (kb != null && kb.escapeKey.wasPressedThisFrame && (AppearanceStore.HasSaved || made != null) && !nameField.isFocused)
             {
                 VillageGame.ConsumeEscape();
                 Close();
@@ -79,6 +85,8 @@ namespace Village.Character
 
         public void Open()
         {
+            made = null;
+            if (title != null) title.text = "Crée ton personnage";
             working = character != null ? character.Current : CharacterAppearance.Default;
             nameField.text = working.name;
             Refresh();
@@ -88,8 +96,34 @@ namespace Village.Character
                 EventSystem.current.SetSelectedGameObject(firstButton.gameObject);
         }
 
+        /// <summary>Le même écran, pour créer quelqu'un d'autre (un coéquipier) : le perso du joueur ne change pas.</summary>
+        public void OpenFor(CharacterAppearance start, string heading, Action<CharacterAppearance> done)
+        {
+            if (mate == null)
+            {
+                var go = new GameObject("Aperçu du coéquipier");
+                go.transform.SetParent(transform, false);
+                var sr = go.AddComponent<SpriteRenderer>();
+                sr.enabled = false; // on ne le voit que dans l'aperçu de l'écran
+                mate = go.AddComponent<CharacterVisual>();
+                mate.target = sr;
+                mate.external = true;
+                mate.externalMoving = true;
+            }
+            made = done;
+            working = start;
+            nameField.text = start.name;
+            if (title != null) title.text = heading;
+            Refresh();
+            root.SetActive(true);
+            VillageGame.SetBlocking(this, true);
+            if (EventSystem.current != null && firstButton != null)
+                EventSystem.current.SetSelectedGameObject(firstButton.gameObject);
+        }
+
         void Close()
         {
+            if (made != null) { made = null; root.SetActive(false); VillageGame.SetBlocking(this, false); return; }
             if (character != null) character.Apply(AppearanceStore.Load()); // on annule l'aperçu
             root.SetActive(false);
             VillageGame.SetBlocking(this, false);
@@ -98,6 +132,18 @@ namespace Village.Character
 
         void Confirm()
         {
+            if (made != null)
+            {
+                // Un coéquipier : on ne touche pas au perso du joueur
+                working.name = nameField.text.Trim();
+                var done = made;
+                made = null;
+                root.SetActive(false);
+                VillageGame.SetBlocking(this, false);
+                if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
+                done(working);
+                return;
+            }
             working.name = string.IsNullOrWhiteSpace(nameField.text) ? "Voyageur" : nameField.text.Trim();
             AppearanceStore.Save(working);
             if (character != null) character.Apply(working);
@@ -138,7 +184,7 @@ namespace Village.Character
             presetPitch.text = working.style != CharacterAppearance.StyleCustom
                 ? "Vrais graphismes Ninja Adventure. Choisis « Sur mesure » pour modifier formes et couleurs."
                 : CharacterArt.Presets[presetIndex].pitch;
-            if (character != null) character.Apply(working);
+            if (Shown != null) Shown.Apply(working);
         }
 
         // ------------------------------------------------------------------ Construction de l'écran
@@ -156,7 +202,7 @@ namespace Village.Character
             panel.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1500f, 1000f));
             var p = panel.transform;
 
-            var title = UIFactory.Label(p, "Crée ton personnage", 54).AsTitle();
+            title = UIFactory.Label(p, "Crée ton personnage", 54).AsTitle();
             title.color = UIFactory.AccentColor;
             title.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -32f), new Vector2(1000f, 70f));
 

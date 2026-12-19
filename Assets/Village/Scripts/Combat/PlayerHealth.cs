@@ -120,7 +120,7 @@ namespace Village.Combat
                 invulnerableUntil = Time.time + invulnerableSeconds;
                 return false;
             }
-            quarters = Mathf.Max(1, quarters - DamageReduction - Plus.Skills.Rank(Plus.Skill.Garde) - (Plus.Roles.Is(Plus.Role.Gardien) ? 1 : 0) - Plus.Arsenal.Absorb());
+            quarters = Mathf.Max(1, quarters - DamageReduction - Plus.Skills.Rank(Plus.Skill.Garde) - (Plus.Roles.Is(Plus.Role.Gardien) ? 1 : 0) - Plus.Arsenal.Absorb() - Plus.Band.Guard);
 
             Quarters = Mathf.Max(0, Quarters - quarters);
             invulnerableUntil = Time.time + invulnerableSeconds;

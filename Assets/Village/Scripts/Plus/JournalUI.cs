@@ -141,8 +141,10 @@ namespace Village.Plus
                 t.rectTransform.offsetMin = new Vector2(70f, 8f);
                 tabImages.Add(b.GetComponent<Image>());
             }
-            var photo = UIFactory.MakeButton(panel, "Mode photo (F)", () => { Close(); PhotoMode.Toggle(); }, 24);
-            photo.GetComponent<RectTransform>().Place(new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(20f, 20f), new Vector2(240f, 72f));
+            var photo = UIFactory.MakeButton(panel, "Photo (F)", () => { Close(); PhotoMode.Toggle(); }, 22);
+            photo.GetComponent<RectTransform>().Place(new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(20f, 20f), new Vector2(116f, 72f));
+            var band = UIFactory.MakeButton(panel, "Bande (L)", () => { Close(); Band.Open(); }, 22);
+            band.GetComponent<RectTransform>().Place(new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(144f, 20f), new Vector2(116f, 72f));
             content = UIFactory.Rect("Contenu", panel);
             content.Place(TopLeft, TopLeft, new Vector2(280f, -90f), new Vector2(W, HPage));
             fade = content.gameObject.AddComponent<CanvasGroup>();

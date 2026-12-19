@@ -241,6 +241,10 @@ namespace Village.Building
                 case BuildingId.Moulin: go.AddComponent<Mill>(); break;
 
                 // ---- La ville qui grandit (voir Plus/Town)
+                case BuildingId.CabaneBande:
+                    go.AddComponent<Plus.BandHut>();
+                    NightLight.Create(go.transform, new Vector3(0f, 0.8f, 0f), Warm, 2.2f, 0.8f);
+                    break;
                 case BuildingId.MaisonConseil:
                     go.AddComponent<Plus.CouncilHall>();
                     foreach (float x in new[] { -1.2f, 1.2f }) NightLight.Create(go.transform, new Vector3(x, 0.9f, 0f), Warm, 2.2f, 0.8f);
