@@ -37,6 +37,16 @@ namespace Village.Story
                 case "kazeno": Kazeno(p); break;
                 case "frontiere": Frontier(p); break;
                 case "lettres": Letters(p); break;
+                case "moulins": StillMills(p); break;
+                case "vent": WindGuardian(p); break;
+                case "grande": GreatLantern(p); break;
+                case "bambous": Bamboos(p); break;
+                case "calligraphe": Calligrapher(p); break;
+                case "encre": FleeingInk(p); break;
+                case "sakurazaka": FestivalTown(p); break;
+                case "danse": Dancer(p); break;
+                case "scene": Stage(p); break;
+                case "larme": KageroCries(p); break;
                 case "duel": Duel(p); return p.px;          // teinté à l'écran par la couleur du boss
                 case "vitesse": SpeedLines(p); return p.px; // calque transparent
                 case "bords": Edges(p); return p.px;        // calque transparent
@@ -336,6 +346,197 @@ namespace Village.Story
                 p.Disc(x + 13f, y + 7f, 2.4f, C("c83a3a"));
             }
             for (int i = 0; i < 5; i++) p.Dragonfly(40f + r.F() * 240f, 60f + r.F() * 50f, C("7ac8e8"));
+        }
+
+        // ------------------------------------------------------------------ Les villages (actes IX à XI)
+
+        /// <summary>Kazeno en plein jour : les moulins ne tournent plus, un cerf-volant traîne dans l'herbe.</summary>
+        static void StillMills(Painter p)
+        {
+            p.Sky3(C("8ab8e8"), C("c0dcf0"), C("eef4f0"), 70f);
+            p.Cloud(60f, 150f, 26f); p.Cloud(250f, 140f, 34f);
+            p.Hills(78f, 12f, 0.012f, 171, C("a8c088"));
+            p.Hills(58f, 10f, 0.02f, 173, C("88a868"));
+            p.Windmill(70f, 56f, 46f, C("e8dcc8"), 0.78f);
+            p.Windmill(236f, 52f, 54f, C("e0d4c0"), 0.78f);
+            p.Windmill(160f, 66f, 26f, C("c8bca8"), 0.78f);
+            p.House(118f, 48f, 34f, 14f, C("e8d8c0"), C("8a5a3a"));
+            p.House(190f, 46f, 30f, 13f, C("e8d8c0"), C("bd4046"));
+            p.Grass(40f, C("6a9a4a"), 175);
+            p.Rect(0, 0, W, 40, C("78a858"));
+            p.Grass(20f, C("5a8a3a"), 177);
+            p.Kite(110f, 14f, 1.4f, C("e84a3a"), C("ffd860"), 0.2f, false);
+            p.Person(200f, 18f, 30f, C("5a4a4a"));
+            p.Person(228f, 16f, 22f, C("6a5a5a"));
+            for (int i = 0; i < 4; i++) p.Rect(20 + i * 70, 60, 30, 1, C("ffffff"), 0.15f); // le vent ne passe plus
+        }
+
+        /// <summary>Le passé : une jeune fille sur la colline, son cerf-volant tout là-haut, et le vent qui tourne autour d'elle.</summary>
+        static void WindGuardian(Painter p)
+        {
+            p.Sky3(C("6a9ad8"), C("b0d0f0"), C("f0f0e0"), 60f);
+            p.Hills(40f, 30f, 0.008f, 181, C("88b068"));
+            p.Grass(40f, C("78a058"), 183);
+            p.Windmill(36f, 40f, 40f, C("d8ccb8"), 0.2f);
+            p.Windmill(286f, 36f, 44f, C("d8ccb8"), 1.0f);
+            for (int k = 0; k < 7; k++)
+            {
+                float a0 = k * 0.9f;
+                for (float t = 0f; t < 1f; t += 0.004f)
+                {
+                    float a = a0 + t * 5f, r = 20f + t * 90f;
+                    p.Put((int)(160f + Mathf.Cos(a) * r * 1.4f), (int)(90f + Mathf.Sin(a) * r * 0.5f), C("ffffff"), 0.35f * (1f - t));
+                }
+            }
+            p.Person(160f, 62f, 34f, C("3a2a3a"));
+            p.Rect(164, 84, 30, 1, C("3a2a3a"));
+            p.Kite(222f, 140f, 2f, C("e84a3a"), C("ffd860"), -0.3f, true);
+            for (float t = 0f; t < 1f; t += 0.01f) p.Put((int)(194f + t * 26f), (int)(85f + t * 52f + Mathf.Sin(t * 9f) * 3f), C("3a2a3a"));
+        }
+
+        /// <summary>La grande lanterne se rallume au milieu du village, la nuit, et les moulins repartent.</summary>
+        static void GreatLantern(Painter p)
+        {
+            p.Sky3(C("0c1030"), C("232a5a"), C("4a4070"), 50f);
+            p.Stars(120, 191, 70f);
+            p.Glow(160f, 92f, 110f, C("ffc060"), 0.45f);
+            p.Windmill(50f, 34f, 50f, C("141428"), 0.5f);
+            p.Windmill(268f, 30f, 56f, C("141428"), 1.3f);
+            p.Rect(146, 30, 28, 8, C("4a4458")); p.Rect(152, 38, 16, 30, C("5a5468")); p.Rect(140, 68, 40, 6, C("5a5468"));
+            p.Rect(144, 74, 32, 24, C("6a6478")); p.Rect(150, 78, 20, 16, C("ffd070")); p.Rect(157, 78, 6, 16, C("fff4c8"));
+            p.Poly(C("4a4458"), (130f, 98f), (190f, 98f), (176f, 112f), (144f, 112f));
+            p.Rect(156, 112, 8, 8, C("4a4458"));
+            p.Rect(0, 0, W, 30, C("0c0c1c"));
+            for (int i = 0; i < 9; i++) p.Person(40f + i * 30f + (i > 3 ? 40f : 0f), 26f + i % 2 * 2f, 18f + i % 3 * 3f, C("06060e"));
+            var r = new Painter.Rng(193);
+            for (int i = 0; i < 30; i++) p.Disc(80f + r.F() * 160f, 60f + r.F() * 100f, 0.7f, C("ffe8a0"), 0.7f);
+        }
+
+        /// <summary>Takemura : une forêt de bambous dans la brume, et les toits de l'école.</summary>
+        static void Bamboos(Painter p)
+        {
+            p.Sky3(C("b8d0c0"), C("d8e8d8"), C("eef4ec"), 90f);
+            var r = new Painter.Rng(201);
+            for (int i = 0; i < 26; i++) p.Bamboo(r.F() * W, 50f, 130f, C("a8c8a0"), r.F());
+            p.Mist(40f, 120f, C("f0f6f0"), 0.6f, 203, 0.02f);
+            p.House(150f, 46f, 70f, 26f, C("e8e0d0"), C("3a4a3a"));
+            p.House(222f, 44f, 40f, 18f, C("e8e0d0"), C("3a4a3a"));
+            p.Pagoda(76f, 46f, 3, 34f, C("5a6a5a"));
+            p.Rect(0, 0, W, 46, C("6a8a5a"));
+            p.Grass(46f, C("5a7a4a"), 205);
+            for (int i = 0; i < 14; i++) p.Bamboo(r.F() * W, 0f, 180f, i % 2 == 0 ? C("3a6a3a") : C("4a7a3a"), r.F());
+            p.Rect(146, 54, 8, 14, C("f4ecd8")); p.Rect(149, 56, 2, 9, C("1a1a1a")); // une banderole écrite
+        }
+
+        /// <summary>Le passé : le vieux maître peint un seul grand mot, et le mot brille.</summary>
+        static void Calligrapher(Painter p)
+        {
+            p.Sky3(C("e8dcc0"), C("f0e6d0"), C("f8f0e0"), 90f);
+            p.Rect(0, 0, W, 50, C("8a6a4a"));
+            for (int x = 0; x < W; x += 24) p.Rect(x, 0, 1, 50, C("6a4a30"));
+            p.Rect(70, 50, 180, 110, C("f8f4ea"));
+            p.Rect(70, 50, 180, 3, C("c8b898")); p.Rect(70, 157, 180, 3, C("c8b898"));
+            // Le grand mot : trois traits d'encre
+            p.Brush(110f, 140f, 210f, 132f, 7f, C("141014"));
+            p.Brush(160f, 150f, 150f, 70f, 8f, C("141014"));
+            p.Brush(118f, 110f, 196f, 78f, 6f, C("141014"));
+            p.Glow(160f, 110f, 70f, C("fff0b0"), 0.25f);
+            p.Person(276f, 30f, 60f, C("3a2a2a"));
+            p.Brush(262f, 66f, 236f, 96f, 2f, C("6a4a2a"));
+            p.Rect(20, 30, 30, 10, C("2a2020")); p.Oval(35f, 40f, 12f, 3f, C("141014")); // l'encrier
+        }
+
+        /// <summary>Les mots s'envolent des rouleaux comme des oiseaux d'encre, sous la lune.</summary>
+        static void FleeingInk(Painter p)
+        {
+            p.Sky3(C("101828"), C("2a3a4a"), C("4a5a5a"), 60f);
+            p.Disc(250f, 140f, 18f, C("e8ecdc"));
+            var r = new Painter.Rng(211);
+            for (int i = 0; i < 10; i++) p.Bamboo(r.F() * W, 0f, 170f, C("1a2a20"), r.F());
+            for (int k = 0; k < 4; k++)
+            {
+                int x = 40 + k * 70;
+                p.Rect(x, 20, 26, 60, C("e8e0cc"));
+                for (int j = 0; j < 5; j++) p.Rect(x + 6 + (j % 2) * 8, 30 + j * 9, 6 + j % 3 * 3, 2, C("141014"), 0.4f);
+            }
+            for (int i = 0; i < 40; i++)
+            {
+                float x = 40f + r.F() * 260f, y = 70f + r.F() * 100f, s = 1.5f + r.F() * 2.5f;
+                p.Poly(C("0a0a10"), (x - 3f * s, y + s), (x, y), (x + 3f * s, y + s), (x, y + 0.6f * s));
+            }
+            p.Person(160f, 4f, 30f, C("06060e"));
+        }
+
+        /// <summary>Sakurazaka, la veille de la fête : guirlandes de lanternes, cerisiers, et la scène vide.</summary>
+        static void FestivalTown(Painter p)
+        {
+            p.Sky3(C("2a1a4a"), C("a05a8a"), C("ffb8a0"), 50f);
+            p.Glow(160f, 60f, 90f, C("ffd0a0"), 0.35f);
+            p.Hills(60f, 14f, 0.02f, 221, C("6a4a6a"));
+            p.House(70f, 44f, 44f, 18f, C("5a3a4a"), C("3a2030"));
+            p.House(250f, 44f, 48f, 20f, C("5a3a4a"), C("3a2030"));
+            p.Rect(120, 40, 80, 28, C("4a2a3a")); p.Poly(C("2a1424"), (110f, 68f), (210f, 68f), (196f, 84f), (124f, 84f)); // le théâtre
+            p.Rect(130, 44, 60, 20, C("8a2a3a"));
+            p.Tree(24f, 34f, 1.6f, C("3a2030"), C("ffb0d0"));
+            p.Tree(300f, 34f, 1.8f, C("3a2030"), C("ffa8c8"));
+            for (int g = 0; g < 2; g++)
+                for (int i = 0; i <= 16; i++)
+                {
+                    float t = i / 16f, x = t * W, y = 120f - g * 18f - Mathf.Sin(t * Mathf.PI) * 18f;
+                    p.Lantern(x, y, 1.3f, i % 3 == 0 ? C("ff6a5a") : C("ffc060"));
+                }
+            p.Rect(0, 0, W, 34, C("3a2434"));
+            for (int i = 0; i < 7; i++) p.Person(50f + i * 36f, 30f, 16f + i % 3 * 2f, C("1a0c18"));
+        }
+
+        /// <summary>Le passé : une danseuse et ses deux éventails, sous une pluie de pétales.</summary>
+        static void Dancer(Painter p)
+        {
+            p.Sky3(C("f0c8d8"), C("f8e0e8"), C("fff4f4"), 90f);
+            p.Tree(40f, 30f, 2.2f, C("5a3a3a"), C("ffb8d0"));
+            p.Tree(284f, 34f, 2f, C("5a3a3a"), C("ffc0d8"));
+            p.Rect(0, 0, W, 34, C("c8a0a8"));
+            p.Rect(80, 30, 160, 6, C("8a5a4a"));
+            p.Person(160f, 36f, 64f, C("8a2a4a"));
+            p.Poly(C("8a2a4a"), (140f, 36f), (180f, 36f), (172f, 64f), (148f, 64f)); // la robe qui tourne
+            p.Fan(124f, 88f, 30f, 2.2f, C("ff8aa8"), C("fff0f4"));
+            p.Fan(198f, 94f, 30f, 0.6f, C("ff8aa8"), C("fff0f4"));
+            var r = new Painter.Rng(231);
+            for (int i = 0; i < 80; i++) p.Oval(r.F() * W, r.F() * H, 1.6f, 1f, C("ffc8d8"), 0.8f);
+        }
+
+        /// <summary>Le théâtre des pétales : le rideau s'ouvre, la salle est pleine.</summary>
+        static void Stage(Painter p)
+        {
+            p.Rect(0, 0, W, H, C("1a0c14"));
+            p.Rect(40, 60, 240, 100, C("3a1a24"));
+            p.Glow(160f, 100f, 90f, C("ffd8a0"), 0.45f);
+            p.Rect(40, 56, 240, 6, C("6a3a2a"));
+            for (int x = 40; x < 280; x += 2) { int h = x < 90 || x > 230 ? 104 : 14; p.Rect(x, 160 - h, 2, h, (x / 6) % 2 == 0 ? C("a82a3a") : C("8a1a2a")); }
+            p.Rect(36, 160, 248, 12, C("a82a3a"));
+            p.Person(160f, 62f, 50f, C("2a0c1a"));
+            p.Fan(140f, 98f, 14f, 2.4f, C("ff8aa8"), C("fff0f4"));
+            p.Fan(182f, 100f, 14f, 0.6f, C("ff8aa8"), C("fff0f4"));
+            for (int i = 0; i < 5; i++) p.Lantern(60f + i * 50f, 150f, 1.3f, C("ffc060"));
+            for (int i = 0; i < 16; i++) p.Disc(10f + i * 20f, 14f + (i % 2) * 4f, 9f, C("0a0408"));
+            var r = new Painter.Rng(241);
+            for (int i = 0; i < 30; i++) p.Oval(60f + r.F() * 200f, 60f + r.F() * 100f, 1.4f, 0.9f, C("ffc8d8"), 0.8f);
+        }
+
+        /// <summary>Kagerō, seule sous la pluie, serre un vieux ruban à libellule.</summary>
+        static void KageroCries(Painter p)
+        {
+            p.Sky3(C("0c0c18"), C("1c1c30"), C("2c2a40"), 60f);
+            p.Rect(0, 0, W, 50, C("14121e"));
+            p.Glow(160f, 80f, 70f, C("6a5a9a"), 0.3f);
+            p.Person(160f, 40f, 70f, C("0a0612"));
+            p.Parasol(160f, 104f, 60f, C("2a1838"), C("4a3068"), false);
+            p.Rect(150, 72, 20, 4, C("8ac8e8"));                             // le ruban
+            p.Dragonfly(160f, 74f, C("bfe8ff"));
+            p.Disc(154f, 90f, 1.2f, C("c8d8ff")); p.Disc(153f, 86f, 1f, C("c8d8ff"), 0.7f); // une larme
+            var r = new Painter.Rng(251);
+            for (int i = 0; i < 300; i++) { int x = (int)(r.F() * W), y = (int)(r.F() * H); p.Rect(x, y, 1, 4, C("8a9ab8"), 0.35f); }
+            for (int i = 0; i < 8; i++) p.DarkLantern(30f + i * 38f, 130f + (i % 3) * 12f, 1f);
         }
 
         /// <summary>Le fond de la fin d'un combat : des traits de vitesse qui partent du centre (teinté à l'écran).</summary>
@@ -740,6 +941,56 @@ namespace Village.Story
                     bool vein = i % 9 == 0 || Mathf.Abs(j - t * 4f) > half - 1f;
                     Put((int)(x + side * (4 + i)), (int)(y + j), vein ? line : c, vein ? 1f : 0.85f);
                 }
+        }
+
+        /// <summary>Un cerf-volant en losange, avec sa queue (penché de « tilt » ; posé dans l'herbe si « up » est faux).</summary>
+        public void Kite(float x, float y, float s, Color c, Color light, float tilt, bool up)
+        {
+            float ca = Mathf.Cos(tilt), sa = Mathf.Sin(tilt);
+            (float, float) P(float dx, float dy) => (x + (dx * ca - dy * sa) * s, y + (dx * sa + dy * ca) * s);
+            Poly(c, P(0f, 10f), P(7f, 0f), P(0f, -8f), P(-7f, 0f));
+            Poly(light, P(0f, 10f), P(7f, 0f), P(0f, 0f));
+            Poly(light, P(0f, -8f), P(-7f, 0f), P(0f, 0f));
+            for (int k = 0; k < 14; k++)
+            {
+                var (qx, qy) = P(Mathf.Sin(k * 0.8f) * 2f, -8f - k * 1.6f);
+                if (!up) qy = y - 2f; // la queue traîne par terre
+                if (!up) qx = x - 8f * s - k * 1.6f * s;
+                Put((int)qx, (int)qy, c);
+                if (k % 4 == 2) Disc(qx, qy, 1.2f * s, light);
+            }
+        }
+
+        /// <summary>Une tige de bambou, avec ses nœuds et quelques feuilles (v : un peu de hasard).</summary>
+        public void Bamboo(float x, float y, float h, Color c, float v)
+        {
+            float lean = (v - 0.5f) * 0.12f;
+            for (float t = 0f; t < h; t += 1f)
+            {
+                int px0 = (int)(x + t * lean);
+                bool knot = Mathf.Repeat(t + v * 20f, 22f) < 1.2f;
+                Rect(px0 - 2, (int)(y + t), knot ? 5 : 4, 1, knot ? Color.Lerp(c, Color.black, 0.25f) : c);
+                if (Mathf.Repeat(t + v * 31f, 37f) < 1f)
+                    for (int k = 0; k < 9; k++) { Put(px0 + 2 + k, (int)(y + t - k * 0.4f), c, 0.8f); Put(px0 - 3 - k, (int)(y + t - k * 0.3f + 2f), c, 0.8f); }
+            }
+        }
+
+        /// <summary>Un éventail ouvert (r : rayon ; angle : où il pointe).</summary>
+        public void Fan(float x, float y, float r, float angle, Color c, Color light)
+        {
+            for (int k = 0; k <= 96; k++)
+            {
+                float a = angle - 1.1f + k * 2.2f / 96f, dx = Mathf.Cos(a), dy = Mathf.Sin(a);
+                for (float d = r * 0.25f; d < r; d += 0.5f) Put((int)(x + dx * d), (int)(y + dy * d), (k / 8) % 2 == 0 ? c : light);
+                if (k % 16 == 0) for (float d = 0f; d < r * 0.25f; d += 0.5f) Put((int)(x + dx * d), (int)(y + dy * d), Hex("4a2a1a"));
+            }
+        }
+
+        /// <summary>Un trait de pinceau épais, d'un point à un autre, qui s'affine au bout.</summary>
+        public void Brush(float x0, float y0, float x1, float y1, float w, Color c)
+        {
+            for (float t = 0f; t <= 1f; t += 0.005f)
+                Disc(Mathf.Lerp(x0, x1, t), Mathf.Lerp(y0, y1, t), w * Mathf.Clamp01(0.55f + t * 3f) * (1f - t * 0.75f), c);
         }
 
         /// <summary>Un cou de serpent géant qui se dresse, avec sa tête et ses yeux rouges.</summary>
