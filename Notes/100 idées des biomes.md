@@ -2,12 +2,12 @@
 
 Retour à l'[[Accueil]] · [[Autres mondes]] · [[Idées en suspens]]
 
-Liste copiée le 17/12/2026. Rien ici n'est fait : on les reprendra quand tu le diras.
+Liste copiée le 17/12/2026. On les fait une par une, quand tu le dis. ✅ = codé (voir la note indiquée).
 ⭐ = idée phare de chaque thème.
 
 ## Les biomes
-1. ⭐ Un mini-donjon par biome (grotte de glace, pyramide, épave…)
-2. ⭐ Un boss yokai original par biome, avec son trophée
+1. ✅ ⭐ Un mini-donjon par biome (grotte de glace, pyramide, épave…) — codé le 19/12/2026, pas encore testé, voir [[Refonte du village]]
+2. ✅ ⭐ Un boss yokai original par biome, avec son trophée — codé le 19/12/2026 avec l'idée 1, pas encore testé
 3. Dangers du pays : froid dans la neige, chaleur dans le désert
 4. Tempêtes de sable, blizzards et pluies de cendres
 5. Une barque pour naviguer, avec des îles au large

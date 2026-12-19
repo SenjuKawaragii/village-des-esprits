@@ -242,3 +242,27 @@ Pas encore testé en jeu : seulement relu et compilé.
 Pas encore testé en jeu. Toutes les 2 ou 3 minutes environ, quand on est dehors, il se passe quelque chose pas loin. Un seul à la fois, marqué sur la carte, avec la flèche du repère (`Plus/WorldEvents.cs`).
 - Pluie d'étoiles et lucioles (la nuit), bulles d'esprit (le jour), champignons pressés, course des fanions, pierres qui chantent, convoi attaqué, oni géant (dès le jour 4), caravane lointaine, feu follet vers un trésor.
 - Tous les 10 événements réussis : 2 diamants. En coop, les combats d'événement n'arrivent que chez l'hôte.
+
+## Les mini-donjons des biomes (19 décembre 2026)
+Idées 1 et 2 de [[100 idées des biomes]]. Pas encore testé en jeu : relu, et vérifié sans Unity (vérification partielle).
+- **Une entrée par biome**, plus loin que le grand lieu. Elle est marquée sur la carte (M) dès que le grand lieu du biome est découvert. Le journal (J → Quêtes) montre ceux qui sont réussis.
+- **Trois salles** : une énigme, puis les gardiens (trois yokai aux couleurs du biome), puis le grand yokai du biome et son coffre. Solo seulement, comme la forêt profonde. Le temps du village s'arrête.
+
+| Biome | Donjon | Énigme | Grand yokai | Trophée |
+|---|---|---|---|---|
+| Côte | L'épave engloutie | pousser 3 tonneaux sur les dalles | Kanigami, le crabe-roi | pince |
+| Érables | Le sanctuaire rouge | allumer 5 lanternes rouges en cercle | Kōyō, le cerf d'érable | bois de cerf |
+| Neiges | La grotte de glace | mélodie du grand cristal (5 notes) | Hyōga, le loup des glaces | croc |
+| Champignons | Le terrier des spores | réveiller 4 champignons cachés en moins de 40 s | Kinokobō, le moine-champignon | chapeau |
+| Marais | La hutte noyée | chanson de la grenouille de pierre (4 notes) | Ōgama, le crapaud géant | perle |
+| Jungle | Le temple des lianes | couper les lianes, trouver 3 leviers, les tirer dans l'ordre soleil → lune → étoile | Shōjō, le singe rouge | masque |
+| Désert | La pyramide des sables | pousser 3 blocs de grès | Sunagami, le scarabée des sables | carapace |
+| Cendres | La forge éteinte | allumer 5 braseros en cercle | Hinezumi, le rat de feu | queue de feu |
+
+- **Première victoire** : 250 pièces, le trophée, 4 ressources du biome, 1 diamant. Les huit = 5 diamants de plus.
+- **Ensuite** : le boss revient un peu plus solide (vie ×1,25), et le coffre donne 80 pièces, 2 ressources et 1 cristal, une fois par jour.
+- Les trophées sont des objets du sac (pour l'instant). Les exposer dans les maisons, c'est l'idée 76.
+- Les grands yokai sont dessinés par le jeu (`Realms/BiomeBossArt.cs`) et se battent comme ceux des autres mondes : attaques annoncées en rouge au sol, colère à mi-vie, petites créatures appelées en renfort.
+- Code : `Plus/ZonesBiome.cs` (les donjons), `Plus/BiomeDungeonArt.cs` (sol, objets, trophées), `Realms/BiomeBossArt.cs` (les boss), entrées dans `Decor/BiomeMap.cs` (`Dungeons`). Les énigmes de `Plus/Zones.cs` ont été rendues réutilisables, sans changer la forêt profonde.
+- Sauvegarde : `biomeDungeons` (un bit par donjon réussi) et `biomeDungeonDay` (contrôlé dans `Fix()`). Les anciennes parties marchent.
+- **À vérifier en jeu** : la taille et le dessin des 8 boss, la difficulté (vie et dégâts), la place des entrées (pas dans l'eau ni la lave), le texte de la carte du journal, et la forêt profonde (ses énigmes ont été déplacées dans des fonctions communes).

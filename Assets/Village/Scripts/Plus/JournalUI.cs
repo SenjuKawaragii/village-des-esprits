@@ -286,6 +286,10 @@ namespace Village.Plus
             var forest = new StringBuilder("Entrée à l'ouest de la carte.\n");
             for (int i = 0; i < 3; i++) forest.Append((P.S.dungeonsDone & (1 << i)) != 0 ? "<color=#8fe08f>✔ " : "• ").Append(Zones.DungeonNames[i]).Append((P.S.dungeonsDone & (1 << i)) != 0 ? "</color>\n" : "\n");
             cards.Add((ItemArt.Relic(18), green, "La forêt profonde", forest.ToString().TrimEnd()));
+            var deep = new StringBuilder("Une entrée par biome : énigme, gardiens, puis le grand yokai et son trophée.\n");
+            for (int i = 0; i < 8; i++)
+                deep.Append(Zones.BiomeDone(i) ? "<color=#8fe08f>✔ " : "• ").Append(Zones.BiomeDungeonNames[i]).Append(Zones.BiomeDone(i) ? "</color>" : "").Append(i % 2 == 0 ? "   " : "\n");
+            cards.Add((ItemDatabase.Icon(ItemId.TropheePince), new Color(1f, 0.6f, 0.45f), $"Les donjons des biomes ({Zones.BiomeDoneCount}/8)", deep.ToString().TrimEnd()));
 
             const float story = 300f, h = 176f;
             float half = (W - 28f - 14f) / 2f;

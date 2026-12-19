@@ -252,6 +252,7 @@ namespace Village.Plus
             }
 
             if (shown[2]) for (int i = 0; i < 8; i++) if (SeenLand(BigMap.FirstFar + i) && !Decor.Biomes.Opened(i)) Pin(Decor.BiomeMap.Chests[i], JournalArt.SwordChest(i % 5, false), 34f);
+            if (shown[2]) for (int i = 0; i < 8; i++) if (SeenLand(BigMap.FirstFar + i)) Pin(Decor.BiomeMap.Dungeons[i], Zones.GateSprite(i), 30f);
             if (shown[2]) foreach (var s in FoxStone.All) if (s != null) Pin((Vector2)s.transform.position + new Vector2(0f, 0.5f), s.GetComponent<SpriteRenderer>().sprite, 30f);
 
             if (shown[0])
