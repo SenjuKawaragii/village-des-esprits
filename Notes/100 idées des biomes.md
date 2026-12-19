@@ -115,7 +115,7 @@ Liste copiée le 17/12/2026. On les fait une par une, quand tu le dis. ✅ = cod
 
 ## Le confort, le téléphone et la coop
 91. ⭐ Des réglages de fluidité pour téléphone
-92. Plusieurs sauvegardes
+92. ✅ Plusieurs sauvegardes — codé le 19/12/2026 (trois emplacements de partie), pas encore testé, voir [[Refonte du village]]
 93. Boutons tactiles déplaçables et redimensionnables
 94. Des vibrations aux coups et à la pêche
 95. Un choix de difficulté
