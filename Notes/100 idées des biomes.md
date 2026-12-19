@@ -2,7 +2,7 @@
 
 Retour à l'[[Accueil]] · [[Autres mondes]] · [[Idées en suspens]]
 
-Liste copiée le 17/12/2026. On les fait une par une, quand tu le dis. ✅ = codé (voir la note indiquée).
+Liste copiée le 17/12/2026. On les fait une par une, quand tu le dis. ✅ = codé (voir la note indiquée). ❌ = abandonnée.
 ⭐ = idée phare de chaque thème.
 
 ## Les biomes
@@ -18,8 +18,8 @@ Liste copiée le 17/12/2026. On les fait une par une, quand tu le dis. ✅ = cod
 10. ✅ Un campement à poser pour dormir n'importe où — codé le 19/12/2026, pas encore testé
 
 ## L'exploration
-11. ⭐ Un brouillard sur la carte, qui s'efface en explorant
-12. Des tours de guet qui révèlent la région
+11. ✅ ⭐ Un brouillard sur la carte, qui s'efface en explorant — codé le 19/12/2026, pas encore testé
+12. ❌ ~~Des tours de guet qui révèlent la région~~ — abandonnée (19/12/2026)
 13. Des grottes au hasard, différentes chaque semaine
 14. Un pourcentage d'exploration par biome, avec récompenses
 15. Des messages en bouteille menant à des trésors
@@ -82,12 +82,12 @@ Liste copiée le 17/12/2026. On les fait une par une, quand tu le dis. ✅ = cod
 62. Des choix qui changent la fin d'une quête
 63. Un méchant principal présent depuis le début
 64. Des enquêtes avec indices et suspects
-65. Des quêtes de nuit uniquement
-66. Des souvenirs jouables du passé du village
-67. Une réputation dans chaque biome
-68. Des lettres des habitants lointains
-69. Des titres à gagner et à afficher
-70. Un mode Nouvelle partie +
+65. ✅ Des quêtes de nuit uniquement — codé le 19/12/2026, pas encore testé
+66. ✅ Des souvenirs jouables du passé du village — codé le 19/12/2026, pas encore testé
+67. ✅ Une réputation dans chaque biome — codé le 19/12/2026, pas encore testé
+68. ✅ Des lettres des habitants lointains — codé le 19/12/2026, pas encore testé
+69. ✅ Des titres à gagner et à afficher — codé le 19/12/2026, pas encore testé
+70. ✅ Un mode Nouvelle partie + — codé le 19/12/2026, pas encore testé
 
 ## Le village
 71. ⭐ Les habitants des biomes s'installent chez toi
