@@ -17,7 +17,7 @@ namespace Village.Plus
     {
         static float next;
 
-        public static bool Is(ItemId id) => id == ItemId.ElixirLune || id == ItemId.Encens || id == ItemId.Fumigene || id == ItemId.PerleBraise || id == ItemId.PerleMaree || id == ItemId.PerleFoudre;
+        public static bool Is(ItemId id) => id == ItemId.Tente || id == ItemId.ElixirLune || id == ItemId.Encens || id == ItemId.Fumigene || id == ItemId.PerleBraise || id == ItemId.PerleMaree || id == ItemId.PerleFoudre;
 
         /// <summary>Ce que fait l'objet, en quelques mots (établi et journal). Null = un objet ordinaire.</summary>
         public static string Effect(ItemId id)
@@ -41,6 +41,7 @@ namespace Village.Plus
                 case ItemId.Eventail: return "une rafale qui repousse";
                 case ItemId.OfudaFeu: return "se lance, et explose";
                 case ItemId.FeuArtifice: return "à allumer dehors";
+                case ItemId.Tente: return "à poser dehors : on y dort n'importe où, et il réchauffe";
                 default: return null;
             }
         }
@@ -48,6 +49,7 @@ namespace Village.Plus
         public static void Use(PlayerInteractor p, ItemId item)
         {
             if (Time.time < next) return;
+            if (item == ItemId.Tente) { next = Time.time + 0.6f; Camp.Pitch(p); return; } // il se garde : on le déplace autant qu'on veut
             var health = p.GetComponent<PlayerHealth>();
             Vector2 feet = p.transform.position, me = feet + new Vector2(0f, 0.5f);
             bool pearl = item == ItemId.PerleBraise || item == ItemId.PerleMaree || item == ItemId.PerleFoudre;

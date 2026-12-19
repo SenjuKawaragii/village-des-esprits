@@ -433,9 +433,9 @@ namespace Village.Interiors
         public static string BedHint(PlayerInteractor p, Bed bed)
         {
             if (Network.NetSession.Active) return "Un lit (en coop, on ne peut pas encore dormir)";
-            var room = RoomAt(bed.transform.position);
+            var room = bed.comfort >= 0 ? null : RoomAt(bed.transform.position);
             string price = bed.price > 0 ? $" — {bed.price} pièces" : "";
-            return $"Dormir : choisir l'heure du réveil{price}  (confort : {(bed.price > 0 ? 20 : Comfort(room))})";
+            return $"Dormir : choisir l'heure du réveil{price}  (confort : {(bed.comfort >= 0 ? bed.comfort : bed.price > 0 ? 20 : Comfort(room))})";
         }
 
         static int wakeAt; // l'heure choisie, en heures pleines
@@ -466,7 +466,7 @@ namespace Village.Interiors
                         if (bed.price > 0 && !p.Inventory.SpendCoins(bed.price)) { HUD.Instance?.Toast($"Il faut {bed.price} pièces pour dormir à l'auberge."); return; }
                         ShopUI.Instance?.Close();
                         // À l'auberge, le confort est toujours bon
-                        int comfort = bed.price > 0 ? 20 : Comfort(RoomAt(bed.transform.position));
+                        int comfort = bed.comfort >= 0 ? bed.comfort : bed.price > 0 ? 20 : Comfort(RoomAt(bed.transform.position));
                         Instance.StartCoroutine(Instance.SleepRoutine(p, comfort, wakeAt));
                     },
                 },

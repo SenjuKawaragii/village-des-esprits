@@ -352,6 +352,7 @@ namespace Village.Building
             var fox = SpiritCompanion.Instance;
             if (fox == null || !fox.Befriended) { P.Say("Borne du renard", "Un renard est gravé dans la pierre. Il a l'air d'attendre son ami…", 4f); return true; }
             var entries = new List<ShopUI.Entry> { Line("Le sanctuaire de Kurama", fox.homePosition + new Vector2(0f, -0.6f)) };
+            if (Camp.Has) entries.Add(Line("Ton campement", Camp.Front));
             foreach (var s in All)
                 if (s != this && s != null && entries.Count < 18) entries.Add(Line(Where(s), s.Front));
             ShopUI.Instance?.Open(entries.Count > 1 ? "Où veux-tu aller ?" : "Pose d'autres bornes !", entries);

@@ -22,7 +22,7 @@ namespace Village.Life
         {
             ("Tout", ItemId.Planche, null),
             ("Matériaux", ItemId.Brique, new[] { ItemId.Planche, ItemId.Brique, ItemId.Papier }),
-            ("Armes et outils", ItemId.Arc, new[] { ItemId.Canne, ItemId.Arc, ItemId.Baton, ItemId.Eventail }),
+            ("Armes et outils", ItemId.Arc, new[] { ItemId.Canne, ItemId.Arc, ItemId.Baton, ItemId.Eventail, ItemId.Tente }),
             ("Magie", ItemId.PerleBraise, new[] { ItemId.OfudaFeu, ItemId.FeuArtifice, ItemId.ElixirLune, ItemId.Encens, ItemId.Fumigene, ItemId.PerleBraise, ItemId.PerleMaree, ItemId.PerleFoudre, ItemId.Talisman }),
             ("Forge", ItemId.Lingot, null),
         };

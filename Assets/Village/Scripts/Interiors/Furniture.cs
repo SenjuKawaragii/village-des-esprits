@@ -14,6 +14,8 @@ namespace Village.Interiors
     {
         /// <summary>Prix de la nuit (lits de l'auberge), 0 = gratuit.</summary>
         public int price;
+        /// <summary>Confort imposé (le campement), -1 = celui de la pièce.</summary>
+        public int comfort = -1;
 
         public string Hint(PlayerInteractor p) => InteriorManager.BedHint(p, this);
         public bool Interact(PlayerInteractor p) => InteriorManager.TrySleep(p, this);

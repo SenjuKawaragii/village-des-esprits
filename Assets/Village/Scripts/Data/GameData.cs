@@ -87,6 +87,7 @@ namespace Village
         RuneFeu, RuneGlace, RuneFoudre, RuneVie, RuneVent, RuneForce, RuneGarde, RuneChance, // les runes, voir Plus/Upgrades.cs
         // Les trophées des boss des biomes, dans l'ordre des biomes (voir Plus/ZonesBiome.cs)
         TropheePince, TropheeBois, TropheeCroc, TropheeChapeau, TropheeCrapaud, TropheeMasque, TropheeScarabee, TropheeQueue,
+        Tente, // le campement à poser (voir Plus/Camp.cs)
     }
 
     public static class ItemDatabase
@@ -204,6 +205,7 @@ namespace Village
             { ItemId.TropheeMasque, "Trophée : masque de Shōjō" },
             { ItemId.TropheeScarabee, "Trophée : carapace de Sunagami" },
             { ItemId.TropheeQueue, "Trophée : queue de Hinezumi" },
+            { ItemId.Tente, "Campement" },
         };
 
         public static string Name(ItemId id) => names.TryGetValue(id, out var n) ? n : id.ToString();

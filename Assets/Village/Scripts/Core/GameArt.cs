@@ -32,7 +32,7 @@ namespace Village
 
         // ------------------------------------------------------------------ Objets (icônes 16x16)
 
-        public static Sprite ItemIcon(ItemId id) => Cached("item_" + id, () => Plus.BiomeDungeonArt.Trophy(id) ?? ItemArt.Icon(id) ?? PackItem(id) ?? Life.LifeArt.ItemIcon(id) ?? Plus.PlusArt.ItemIcon(id) ?? DrawItem(id).ToSprite("Icone_" + id, Center));
+        public static Sprite ItemIcon(ItemId id) => Cached("item_" + id, () => Plus.BiomeDungeonArt.Trophy(id) ?? Decor.BiomeLifeArt.ItemIcon(id) ?? ItemArt.Icon(id) ?? PackItem(id) ?? Life.LifeArt.ItemIcon(id) ?? Plus.PlusArt.ItemIcon(id) ?? DrawItem(id).ToSprite("Icone_" + id, Center));
 
         /// <summary>Icône du pack complet (Resources/NinjaPack/Objets), ou null si elle n'existe pas.</summary>
         static Sprite PackItem(ItemId id)
