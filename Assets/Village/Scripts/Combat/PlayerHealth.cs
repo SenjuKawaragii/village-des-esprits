@@ -138,10 +138,19 @@ namespace Village.Combat
             return true;
         }
 
-        /// <summary>Mange l'objet en main s'il se mange et si on est blessé.</summary>
+        /// <summary>Le froid ou la chaleur : retire des quarts de cœur sans repousser, sans jamais descendre sous « keep ».</summary>
+        public void Drain(int quarters, int keep = 1)
+        {
+            if (Quarters <= keep || VillageGame.UIBlocking) return;
+            Quarters = Mathf.Max(keep, Quarters - quarters);
+            CombatFx.RedFlash();
+            Changed?.Invoke();
+        }
+
+        /// <summary>Mange l'objet en main s'il se mange et si on est blessé (ou s'il réchauffe ou rafraîchit quand on en a besoin).</summary>
         public bool TryEat(Inventory inv)
         {
-            if (IsFull) return false;
+            if (IsFull && !Decor.BiomeLife.WantsFood(inv.SelectedItem)) return false;
             int heal = inv.SelectedItem == ItemId.Radis ? 4 : inv.SelectedItem == ItemId.FleurDeLune ? 8
                 : inv.SelectedItem == ItemId.Soupe ? 12 : inv.SelectedItem == ItemId.Ragout ? 40
                 : inv.SelectedItem == ItemId.Sushi ? 20 : inv.SelectedItem == ItemId.Poisson ? 3
@@ -154,6 +163,7 @@ namespace Village.Combat
             Heal(heal);
             AudioManager.Play(Sfx.Pickup);
             HUD.Instance?.Toast($"Miam ! {ItemDatabase.Name(item)} : +{heal / 4f:0.#} cœur(s)");
+            Decor.BiomeLife.Ate(item);
             return true;
         }
 

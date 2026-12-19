@@ -12,7 +12,7 @@ using Village.Story;
 
 namespace Village.Plus
 {
-    public enum ZoneKind { Foret, Mine, Temple, Tour, Sommet, Biome } // toujours ajouter à la fin
+    public enum ZoneKind { Foret, Mine, Temple, Tour, Sommet, Biome, Sable } // toujours ajouter à la fin
 
     /// <summary>
     /// Les zones d'aventure, construites loin du village (même scène) :
@@ -36,7 +36,7 @@ namespace Village.Plus
 
         /// <summary>Où l'on revient au village (c'est aussi la place sauvegardée).</summary>
         public static Vector2 ReturnPosition => Kind == ZoneKind.Sommet ? SummitGate + new Vector2(0f, -1.2f)
-            : Kind == ZoneKind.Biome ? BiomeReturn : ForestGate + new Vector2(1.6f, 0f);
+            : Kind == ZoneKind.Biome ? BiomeReturn : Kind == ZoneKind.Sable ? SandReturn : ForestGate + new Vector2(1.6f, 0f);
 
         public static readonly string[] DungeonNames = { "Mine abandonnée", "Temple englouti", "Tour des yokai" };
 
@@ -112,6 +112,7 @@ namespace Village.Plus
                 case ZoneKind.Temple: BuildTemple(); arrival = At(3f, 3f); Light(new Color(0.4f, 0.6f, 0.75f), 0.35f); break;
                 case ZoneKind.Tour: BuildTower(); arrival = At(3f, 3f); Light(new Color(0.55f, 0.4f, 0.65f), 0.35f); break;
                 case ZoneKind.Biome: BuildBiomeDungeon(); arrival = At(3f, 3f); Light(BiomeLight, 0.4f); break;
+                case ZoneKind.Sable: BuildSandRoom(); arrival = At(3f, 6f); Light(new Color(0.85f, 0.65f, 0.45f), 0.35f); break;
                 default: BuildSummit(); arrival = At(11f, 3f); Light(new Color(0.65f, 0.78f, 1f), 0.8f); break;
             }
             P.Teleport(arrival);

@@ -548,6 +548,7 @@ namespace Village.Life
             (ItemId.PerleMaree, 2, new[] { new Cost(ItemId.AmeYokai, 2), new Cost(ItemId.Poisson, 1) }),
             (ItemId.PerleFoudre, 2, new[] { new Cost(ItemId.AmeYokai, 3), new Cost(ItemId.Cristal, 1) }),
             (ItemId.Talisman, 3, new[] { new Cost(ItemId.Papier, 3), new Cost(ItemId.AmeYokai, 1) }),
+            (ItemId.Tente, 1, new[] { new Cost(ItemId.Planche, 4), new Cost(ItemId.Papier, 6), new Cost(ItemId.Bois, 4) }),
         };
 
         /// <summary>Fabrique une fois. Faux = il manque quelque chose.</summary>
@@ -608,7 +609,7 @@ namespace Village.Life
     /// <summary>Pluie, neige, pétales ou feuilles qui tombent devant la caméra.</summary>
     public class WeatherFX : MonoBehaviour
     {
-        public enum Kind { Pluie, Neige, Petales, Feuilles }
+        public enum Kind { Pluie, Neige, Petales, Feuilles, Sable, Cendre, Blizzard } // toujours ajouter à la fin
 
         const int Max = 240;
         readonly List<SpriteRenderer> drops = new List<SpriteRenderer>();
@@ -643,7 +644,8 @@ namespace Village.Life
             int active = Mathf.RoundToInt(Max * shown);
             float halfH = cam.orthographicSize + 1f, halfW = halfH * cam.aspect + 2f;
             Vector2 c = cam.transform.position;
-            Vector2 vel = kind == Kind.Pluie ? new Vector2(-3f, -15f) : kind == Kind.Neige ? new Vector2(-0.4f, -1.6f) : new Vector2(-1.2f, -1.4f);
+            Vector2 vel = kind == Kind.Pluie ? new Vector2(-3f, -15f) : kind == Kind.Neige ? new Vector2(-0.4f, -1.6f)
+                : kind == Kind.Sable ? new Vector2(-13f, -1.2f) : kind == Kind.Blizzard ? new Vector2(-8f, -3.5f) : kind == Kind.Cendre ? new Vector2(-0.5f, -1.1f) : new Vector2(-1.2f, -1.4f);
 
             for (int i = 0; i < drops.Count; i++)
             {
@@ -652,12 +654,12 @@ namespace Village.Life
                 if (!d.enabled) { d.enabled = true; d.transform.position = c + new Vector2(UnityEngine.Random.Range(-halfW, halfW), UnityEngine.Random.Range(-halfH, halfH)); }
                 float speed = 0.8f + (i % 5) * 0.1f;
                 Vector2 v = vel * speed;
-                if (kind != Kind.Pluie) v.x += Mathf.Sin(Time.time * 1.5f + i) * 0.6f;
+                if (kind != Kind.Pluie && kind != Kind.Sable) v.x += Mathf.Sin(Time.time * 1.5f + i) * 0.6f;
                 Vector2 p = (Vector2)d.transform.position + v * Time.deltaTime;
                 if (p.y < c.y - halfH || p.x < c.x - halfW || p.x > c.x + halfW || p.y > c.y + halfH + 1f)
                     p = c + new Vector2(UnityEngine.Random.Range(-halfW, halfW + 3f), halfH);
                 d.transform.position = p;
-                d.transform.rotation = kind == Kind.Pluie ? Quaternion.Euler(0f, 0f, -11f) : Quaternion.Euler(0f, 0f, (Time.time * 90f + i * 37f) % 360f * (kind == Kind.Neige ? 0f : 1f));
+                d.transform.rotation = kind == Kind.Pluie ? Quaternion.Euler(0f, 0f, -11f) : Quaternion.Euler(0f, 0f, (Time.time * 90f + i * 37f) % 360f * (kind == Kind.Neige || kind == Kind.Blizzard || kind == Kind.Sable ? 0f : 1f));
             }
         }
     }

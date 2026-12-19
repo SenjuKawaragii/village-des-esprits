@@ -234,6 +234,25 @@ namespace Village.Life
                     c.Rect(0, 0, 3, 2, H("e07a30")).Set(0, 1, H("c0392b"));
                     return c.ToSprite("Feuille", Center);
                 }
+                case WeatherFX.Kind.Blizzard:
+                {
+                    var c = new PixelCanvas(3, 2);
+                    c.Rect(0, 0, 3, 2, new Color32(250, 252, 255, 220));
+                    return c.ToSprite("Flocon du blizzard", Center);
+                }
+                case WeatherFX.Kind.Sable:
+                {
+                    var c = new PixelCanvas(4, 1);
+                    c.Rect(0, 0, 4, 1, new Color32(232, 190, 120, 200));
+                    return c.ToSprite("Grain de sable", Center);
+                }
+                case WeatherFX.Kind.Cendre:
+                {
+                    var c = new PixelCanvas(2, 2);
+                    c.Rect(0, 0, 2, 2, new Color32(90, 80, 86, 210));
+                    c.Set(1, 1, new Color32(255, 140, 60, 230));
+                    return c.ToSprite("Cendre", Center);
+                }
                 default:
                 {
                     var c = new PixelCanvas(1, 4);

@@ -43,6 +43,9 @@ namespace Village.Decor
         /// <summary>Le biome où se trouve le joueur (Village aussi quand il est dans une maison ou un autre monde).</summary>
         public static Biome Here => instance != null ? instance.here : Biome.Village;
 
+        /// <summary>Le mur d'eau des biomes (la barque passe au travers).</summary>
+        public static Collider2D WaterCollider => instance != null && instance.water != null ? instance.water.GetComponent<TilemapCollider2D>() : null;
+
         void Awake() => instance = this;
 
         /// <summary>Après un chargement ou une nouvelle partie : tout repousse, sauf là où il y a des bâtiments.</summary>
@@ -174,7 +177,8 @@ namespace Village.Decor
             Vector2 o = Corner(cx, cy);
             if (Mathf.Abs(o.x + Cell / 2f) < BiomeMap.Inner && Mathf.Abs(o.y + Cell / 2f) < BiomeMap.Inner) return; // les terres du village : déjà là
             Paint((int)o.x, (int)o.y);
-            Sow(o, cx, cy, root.transform);
+            var keep = BiomeLife.Furnish(o, cx, cy, root.transform); // lianes, champignons rebondissants… avant les arbres
+            Sow(o, cx, cy, root.transform, keep);
         }
 
         void Paint(int ox, int oy)
@@ -208,7 +212,7 @@ namespace Village.Decor
         // ------------------------------------------------------------------ Ce qui pousse
 
         /// <summary>Toujours la même chose au même endroit (le hasard part du numéro du carré).</summary>
-        void Sow(Vector2 o, int cx, int cy, Transform root)
+        void Sow(Vector2 o, int cx, int cy, Transform root, List<(Vector2 c, float r)> keep)
         {
             var rnd = new System.Random(cx * 7919 + cy * 104729 + 17);
             var used = new List<Vector2>();
@@ -220,6 +224,9 @@ namespace Village.Decor
                 if (Mathf.Abs(p.x) > BigMap.Half - 1.5f || Mathf.Abs(p.y) > BigMap.Half - 2f) continue;
                 if (Mathf.Abs(p.x) < BiomeMap.Inner + 1f && Mathf.Abs(p.y) < BiomeMap.Inner + 1f) continue;
                 if (BiomeMap.OnRoad(p, 2.6f) || BiomeMap.Cleared(p) || BiomeMap.Wet(p) || Built(p)) continue;
+                bool kept = false;
+                foreach (var (c, r) in keep) if (Vector2.Distance(p, c) < r) { kept = true; break; }
+                if (kept || BiomeMap.GroundAt(p) == Ground.Mouvant) continue;
                 bool flat = i >= 34; // d'abord ce qui est solide, puis les petites choses au sol
                 bool free = true;
                 foreach (var u in used) if (Vector2.Distance(u, p) < (flat ? 1.1f : 2.5f)) { free = false; break; }
@@ -349,10 +356,12 @@ namespace Village.Decor
             if (life == null) return;
             switch (here)
             {
-                case Biome.Neiges: life.Air(WeatherFX.Kind.Neige, 0.55f); airChanged = true; break;
+                // Blizzard, tempête de sable, pluie de cendres : voir BiomeLife
+                case Biome.Neiges: if (BiomeLife.Storm(here)) life.Air(WeatherFX.Kind.Blizzard, 1f); else life.Air(WeatherFX.Kind.Neige, 0.55f); airChanged = true; break;
                 case Biome.Erables: life.Air(WeatherFX.Kind.Feuilles, 0.25f); airChanged = true; break;
                 case Biome.Champignons: life.Air(WeatherFX.Kind.Petales, 0.18f); airChanged = true; break;
-                case Biome.Desert: case Biome.Cendres: life.Air(WeatherFX.Kind.Feuilles, 0f); airChanged = true; break; // il n'y pleut jamais
+                case Biome.Desert: life.Air(WeatherFX.Kind.Sable, BiomeLife.Storm(here) ? 1f : 0f); airChanged = true; break; // il n'y pleut jamais
+                case Biome.Cendres: life.Air(WeatherFX.Kind.Cendre, BiomeLife.Storm(here) ? 0.85f : 0.12f); airChanged = true; break;
                 default: if (airChanged) { airChanged = false; life.ApplyWeather(); } break;
             }
         }

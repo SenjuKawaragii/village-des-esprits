@@ -466,7 +466,7 @@ namespace Village.Plus
             return all;
         });
 
-        static readonly string[] LandColors = { null, "5aaed0", "5f7a54", "ee7440", "b4dcf0", "eedcaa", "e6bd74", "6e5f64", "84925c", "62a854", "d69a54", "7f7fb0", "e8eff6", "c9a06a" };
+        static readonly string[] LandColors = { null, "5aaed0", "5f7a54", "ee7440", "b4dcf0", "eedcaa", "e6bd74", "6e5f64", "84925c", "62a854", "d69a54", "7f7fb0", "e8eff6", "c9a06a", "b8904e" };
 
         static Color32[] Ground(int season)
         {

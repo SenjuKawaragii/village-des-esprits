@@ -21,7 +21,7 @@ namespace Village.Decor
         // ------------------------------------------------------------------ Le sol
 
         /// <summary>Par sol : 4 tuiles pleines, puis 14 tuiles de bord (une par combinaison de coins, 1 à 14).</summary>
-        public const int PerGround = 18, Kinds = 14, Size = 18; // 16 pixels + 1 de marge tout autour
+        public const int PerGround = 18, Kinds = 15, Size = 18; // 16 pixels + 1 de marge tout autour
         public const int AtlasW = PerGround * Size, AtlasH = Kinds * Size;
 
         // normale, foncée, claire, bord
@@ -41,6 +41,7 @@ namespace Village.Decor
             new[] { "6a6aa0", "5d5c90", "8f8cc4", "47466f" }, // mousse
             new[] { "e4edf6", "d3e0ee", "ffffff", "a9bfd6" }, // neige
             new[] { "c9a06a", "b98e5a", "dcb984", "94683f" }, // chemin
+            new[] { "c79a52", "a87a3a", "e0b46a", "8a6030" }, // sables mouvants
         };
 
         static int Hash(int x, int y) { unchecked { int h = x * 374761393 + y * 668265263; h = (h ^ (h >> 13)) * 1274126177; return (h ^ (h >> 16)) & 0x7fffffff; } }
@@ -62,6 +63,11 @@ namespace Village.Decor
                     if (y == wy && x >= wx && x < wx + 5 || y == wy - 1 && (x == wx - 1 || x == wx + 5)) return p[2];
                 }
                 return h < 5 ? p[1] : p[0];
+            }
+            if (g == Ground.Mouvant) // des anneaux qui tournent vers le centre
+            {
+                float dx = x - 7.5f, dy = y - 7.5f, r = Mathf.Sqrt(dx * dx + dy * dy) + Mathf.Atan2(dy, dx) * 1.1f + variant;
+                return Mathf.Repeat(r, 4f) < 1f ? p[1] : h > 93 ? p[2] : p[0];
             }
             if (g == Ground.Glace) return (x + y * 2 + variant * 5) % 23 == 0 && h < 70 ? p[2] : h < 8 ? p[1] : p[0];
             if (g == Ground.Sable || g == Ground.Plage)

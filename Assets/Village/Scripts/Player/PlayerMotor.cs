@@ -69,6 +69,12 @@ namespace Village.Player
 
         float slowUntil;
 
+        /// <summary>Secondes de glisse en plus (sur la glace) : le perso met du temps à partir et à s'arrêter.</summary>
+        public float slide;
+
+        /// <summary>Change la vitesse voulue avant de bouger (la barque ne va que sur l'eau). Null = rien.</summary>
+        public System.Func<Vector2, Vector2> steer;
+
         /// <summary>Englué ou gelé : deux fois moins vite, pendant un moment.</summary>
         public void Slow(float seconds) => slowUntil = Mathf.Max(slowUntil, Time.time + seconds);
 
@@ -82,9 +88,12 @@ namespace Village.Player
             }
 
             Vector2 target = MoveInput * (Time.time < slowUntil ? moveSpeed * 0.5f : moveSpeed);
-            rb.linearVelocity = smoothTime > 0f
-                ? Vector2.SmoothDamp(rb.linearVelocity, target, ref velocitySmoothing, smoothTime, Mathf.Infinity, Time.fixedDeltaTime)
+            if (steer != null) target = steer(target);
+            float smooth = smoothTime + slide;
+            rb.linearVelocity = smooth > 0f
+                ? Vector2.SmoothDamp(rb.linearVelocity, target, ref velocitySmoothing, smooth, Mathf.Infinity, Time.fixedDeltaTime)
                 : target;
+            if (steer != null) rb.linearVelocity = steer(rb.linearVelocity); // même en glissant, pas de barque sur la terre
         }
 
         void LateUpdate()

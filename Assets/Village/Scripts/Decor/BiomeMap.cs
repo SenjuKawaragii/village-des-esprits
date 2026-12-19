@@ -5,7 +5,7 @@ namespace Village.Decor
     public enum Biome { Village = -1, Cote, Erables, Neiges, Champignons, Marais, Jungle, Desert, Cendres }
 
     /// <summary>Ce qu'il y a par terre. L'ordre compte : le plus grand passe par-dessus le plus petit, aux bords.</summary>
-    public enum Ground : byte { Herbe, Mer, Vase, Lave, Glace, Plage, Sable, Cendre, Marais, Jungle, Automne, Mousse, Neige, Chemin }
+    public enum Ground : byte { Herbe, Mer, Vase, Lave, Glace, Plage, Sable, Cendre, Marais, Jungle, Automne, Mousse, Neige, Chemin, Mouvant } // toujours ajouter à la fin
 
     /// <summary>
     /// Le plan des huit biomes, tout autour du village et de ses terres. Rien n'est enregistré : chaque point de la carte
@@ -40,6 +40,13 @@ namespace Village.Decor
             new Vector2(112f, -14f), new Vector2(126f, 124f), new Vector2(14f, 136f), new Vector2(-122f, 128f),
             new Vector2(-134f, 12f), new Vector2(-130f, -124f), new Vector2(-14f, -138f), new Vector2(126f, -128f),
         };
+
+        /// <summary>Les îles au large de la côte (centre, rayon), qu'on rejoint en barque (voir Boat).</summary>
+        public static readonly (Vector2 c, float r)[] Islands = { (new Vector2(138f, 13f), 4f), (new Vector2(139f, -13f), 4f), (new Vector2(145f, 0f), 3f) };
+        public static readonly string[] IslandNames = { "L'île aux mouettes", "L'île aux tortues", "Le rocher aux perles" };
+
+        /// <summary>Le ponton de la barque, au fond d'une petite baie de la côte (l'eau commence à x = 118).</summary>
+        public static readonly Vector2 Pier = new Vector2(116.5f, 10f);
 
         static readonly Vector2 Oasis = new Vector2(-6f, -120f);
 
@@ -89,6 +96,8 @@ namespace Village.Decor
             foreach (var c in Centers) if (Vector2.Distance(p, c) < 12f + extra) return true;
             foreach (var c in Chests) if (Vector2.Distance(p, c) < 4f + extra) return true;
             foreach (var c in Dungeons) if (Vector2.Distance(p, c) < 4.5f + extra) return true;
+            foreach (var (c, _) in Islands) if (Vector2.Distance(p, c) < 2f + extra) return true;
+            if (Vector2.Distance(p, Pier) < 3f + extra) return true;
             return false;
         }
 
@@ -102,7 +111,14 @@ namespace Village.Decor
             float pool = N(p, 9f, 1200f) * 0.75f + N(p, 4f, 1500f) * 0.25f;
             switch (b)
             {
-                case Biome.Cote: return p.x > 124f + (N(p, 13f, 40f) - 0.5f) * 14f ? Ground.Mer : !dry && pool > 0.8f ? Ground.Mer : Ground.Plage;
+                case Biome.Cote:
+                    foreach (var (c, r) in Islands)
+                    {
+                        float d = Vector2.Distance(p, c) + (N(p, 3f, 60f) - 0.5f) * 2f;
+                        if (d < r) return Ground.Plage;
+                    }
+                    if (p.x > 118f && Mathf.Abs(p.y - Pier.y) < 3.5f) return Ground.Mer; // la baie du ponton
+                    return p.x > 124f + (N(p, 13f, 40f) - 0.5f) * 14f ? Ground.Mer : !dry && pool > 0.8f ? Ground.Mer : Ground.Plage;
                 case Biome.Erables: return Ground.Automne;
                 case Biome.Neiges: return !dry && pool > 0.66f ? Ground.Glace : Ground.Neige;
                 case Biome.Champignons: return Ground.Mousse;
@@ -110,10 +126,14 @@ namespace Village.Decor
                 case Biome.Jungle: return !dry && Mathf.Abs(N(p, 15f, 2100f) - 0.5f) < 0.045f && N(p, 8f, 2300f) > 0.3f ? Ground.Mer : Ground.Jungle;
                 case Biome.Desert:
                     Vector2 o = p - Oasis;
-                    return o.x * o.x / 30f + o.y * o.y / 12f < 1f ? Ground.Mer : Ground.Sable;
+                    if (o.x * o.x / 30f + o.y * o.y / 12f < 1f) return Ground.Mer;
+                    return Quicksand(p) && !dry ? Ground.Mouvant : Ground.Sable;
                 default: return !dry && pool > 0.72f ? Ground.Lave : Ground.Cendre;
             }
         }
+
+        /// <summary>Des sables mouvants : de petites taches dans le désert, loin du chemin et de l'oasis (voir BiomeLife).</summary>
+        public static bool Quicksand(Vector2 p) => N(p, 4f, 3300f) > 0.8f && N(p, 23f, 3500f) > 0.45f && !OnRoad(p, 4f) && Vector2.Distance(p, Oasis) > 12f;
 
         public static bool Liquid(Ground g) => g == Ground.Mer || g == Ground.Vase || g == Ground.Lave;
 

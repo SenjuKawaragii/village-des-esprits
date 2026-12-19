@@ -47,6 +47,9 @@ namespace Village.Plus
             go.AddComponent<Decor.VillageDecor>();
             go.AddComponent<Decor.LandLife>();
             go.AddComponent<Decor.Biomes>();
+            go.AddComponent<Decor.BiomeLife>();
+            go.AddComponent<Decor.Boat>();
+            go.AddComponent<Camp>();
             go.AddComponent<WorldEvents>();
             go.AddComponent<VillageLife>();
             go.AddComponent<RimuruStory>();
@@ -118,6 +121,8 @@ namespace Village.Plus
             Surprises.Refresh();
             WorldEvents.Refresh();
             Decor.Biomes.Refresh();
+            Decor.Boat.Refresh();
+            Camp.Refresh();
             Villagers.Friends.Refresh();
             Villagers.VillageNews.Reset();
             Spirits.KitsuPowers.Apply();

@@ -117,6 +117,13 @@ namespace Village.Plus
         // Les mini-donjons des biomes (voir ZonesBiome) : réussis (un bit par biome) et le jour du dernier coffre
         public int biomeDungeons;
         public int[] biomeDungeonDay = new int[8];
+        // Les trouvailles des biomes déjà prises aujourd'hui (îles, cercles de champignons, salles sous le sable : voir Decor/BiomeLife)
+        public List<int> biomeFinds = new List<int>();
+        public int biomeFindsDay;
+        // La barque (0, 0 = au ponton) et le campement (voir Decor/Boat et Camp)
+        public float boatX, boatY;
+        public bool campSet;
+        public float campX, campY;
 
         /// <summary>Les 12 premières compétences sont des talents, les suivantes des techniques.</summary>
         public const int PassiveCount = 12, SkillCount = 24;
@@ -146,6 +153,7 @@ namespace Village.Plus
             if (sideQuests == null) sideQuests = new List<QuestSave>();
             if (dungeonBest == null || dungeonBest.Length != 3) Array.Resize(ref dungeonBest, 3);
             if (biomeDungeonDay == null || biomeDungeonDay.Length != 8) Array.Resize(ref biomeDungeonDay, 8);
+            if (biomeFinds == null) biomeFinds = new List<int>();
         }
     }
 
