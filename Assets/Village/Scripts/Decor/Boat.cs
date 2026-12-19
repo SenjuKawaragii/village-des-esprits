@@ -139,7 +139,7 @@ namespace Village.Decor
             {
                 Vector2 to = me + dir * k;
                 var g = BiomeMap.GroundAt(to);
-                if (BiomeMap.Liquid(g) || g == Ground.Mouvant || BiomeMap.Wet(to)) continue;
+                if (BiomeMap.Solid(g) || g == Ground.Mouvant || BiomeMap.Blocked(to)) continue;
                 bool solid = false;
                 foreach (var c in Physics2D.OverlapCircleAll(to, 0.4f))
                     if (c != null && !c.isTrigger && c.attachedRigidbody == null) { solid = true; break; }

@@ -67,7 +67,7 @@ namespace Village.Plus
             foreach (var d in new[] { Vector2.zero, new Vector2(-1f, 0f), new Vector2(1f, 0f), new Vector2(0f, 1f), new Vector2(0f, -1.3f) })
             {
                 var g = BiomeMap.GroundAt(at + d);
-                if (BiomeMap.Liquid(g) || g == Ground.Mouvant) return false;
+                if (BiomeMap.Solid(g) || g == Ground.Mouvant) return false;
             }
             foreach (var c in Physics2D.OverlapBoxAll(at + new Vector2(0f, 0.6f), new Vector2(2.4f, 1.6f), 0f))
                 if (c != null && !c.isTrigger && c.attachedRigidbody == null) return false;

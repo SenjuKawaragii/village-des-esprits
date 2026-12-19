@@ -21,7 +21,7 @@ namespace Village.Decor
         // ------------------------------------------------------------------ Le sol
 
         /// <summary>Par sol : 4 tuiles pleines, puis 14 tuiles de bord (une par combinaison de coins, 1 à 14).</summary>
-        public const int PerGround = 18, Kinds = 15, Size = 18; // 16 pixels + 1 de marge tout autour
+        public const int PerGround = 18, Kinds = 24, Size = 18; // 16 pixels + 1 de marge tout autour
         public const int AtlasW = PerGround * Size, AtlasH = Kinds * Size;
 
         // normale, foncée, claire, bord
@@ -42,6 +42,15 @@ namespace Village.Decor
             new[] { "e4edf6", "d3e0ee", "ffffff", "a9bfd6" }, // neige
             new[] { "c9a06a", "b98e5a", "dcb984", "94683f" }, // chemin
             new[] { "c79a52", "a87a3a", "e0b46a", "8a6030" }, // sables mouvants
+            new[] { "6fb04e", "5f9c42", "9ccf6c", "4a7f34" }, // prairie
+            new[] { "c9b25a", "b39c48", "e2cf7e", "8f7a36" }, // savane
+            new[] { "3f5a46", "34503c", "dce8ea", "2a4030" }, // aiguilles de pin (et un peu de neige)
+            new[] { "7cb85a", "6aa44c", "f4b4c8", "4f8a3a" }, // pétales de cerisier
+            new[] { "c0603a", "a8502f", "dc8456", "84391f" }, // ocre du canyon
+            new[] { "8a8580", "77726e", "aaa59e", "5c5854" }, // éboulis
+            new[] { "6a625c", "4e4844", "8c847c", "3a3430" }, // roche (sommets)
+            new[] { "5fa8b8", "4f96a8", "9ad4dc", "3f7f8c" }, // haut-fond (eau peu profonde)
+            new[] { "a27850", "7c5438", "c49a6a", "5a3a28" }, // pont de planches
         };
 
         static int Hash(int x, int y) { unchecked { int h = x * 374761393 + y * 668265263; h = (h ^ (h >> 13)) * 1274126177; return (h ^ (h >> 16)) & 0x7fffffff; } }
@@ -54,7 +63,20 @@ namespace Village.Decor
             var p = Tones[kind];
             var g = (Ground)kind;
             int seed = kind * 1000 + variant * 37, h = Hash(x + seed, y * 3 + seed) % 100;
-            if (g == Ground.Mer || g == Ground.Vase || g == Ground.Lave)
+            if (g == Ground.Pont) // des planches en travers, avec leurs clous
+            {
+                if (y % 4 == 0) return p[1];
+                if ((x == 2 || x == 13) && y % 4 == 2) return p[3];
+                return h < 6 ? p[2] : p[0];
+            }
+            if (g == Ground.Roche) // de gros blocs fendus
+            {
+                int bx = (x + (y / 6 % 2) * 4) % 8, by = y % 6;
+                if (by == 0 || bx == 0) return p[1];
+                if (by == 1 || bx == 1) return p[2];
+                return h < 10 ? p[1] : p[0];
+            }
+            if (g == Ground.Mer || g == Ground.Vase || g == Ground.Lave || g == Ground.Hautfond)
             {
                 // Des petites vagues couchées
                 for (int i = 0; i < 2; i++)
@@ -70,10 +92,10 @@ namespace Village.Decor
                 return Mathf.Repeat(r, 4f) < 1f ? p[1] : h > 93 ? p[2] : p[0];
             }
             if (g == Ground.Glace) return (x + y * 2 + variant * 5) % 23 == 0 && h < 70 ? p[2] : h < 8 ? p[1] : p[0];
-            if (g == Ground.Sable || g == Ground.Plage)
+            if (g == Ground.Sable || g == Ground.Plage || g == Ground.Ocre)
             {
                 int wave = (y + Mathf.RoundToInt(Mathf.Sin((x + variant * 4) * 0.39f) * 1.5f) + variant * 3) % 8;
-                return wave == 0 && h < 62 && g == Ground.Sable ? p[1] : h < 4 ? p[1] : h > 95 ? p[2] : p[0];
+                return wave == 0 && h < 62 && g != Ground.Plage ? p[1] : h < 4 ? p[1] : h > 95 ? p[2] : p[0];
             }
             // Herbes, feuilles, cailloux : de petites touffes de deux ou trois pixels
             for (int i = 0; i < 5; i++)

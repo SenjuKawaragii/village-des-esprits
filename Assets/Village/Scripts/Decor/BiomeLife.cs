@@ -226,7 +226,9 @@ namespace Village.Decor
 
         void Sand(Vector2 me, Player.PlayerInteractor p)
         {
-            bool inSand = P.Outside && !jumping && !Boat.Riding && BiomeMap.GroundAt(me) == Ground.Mouvant;
+            var ground = P.Outside && !jumping && !Boat.Riding ? BiomeMap.GroundAt(me) : Ground.Herbe;
+            if (ground == Ground.Hautfond) p.Motor.Slow(0.15f); // dans l'eau peu profonde (gués, mangrove), on avance moins vite
+            bool inSand = ground == Ground.Mouvant;
             if (!inSand) { sink = Mathf.Max(0f, sink - Time.deltaTime * 2f); return; }
             p.Motor.Slow(0.2f);
             sink += Time.deltaTime;
@@ -255,7 +257,7 @@ namespace Village.Decor
                     float ang = a * Mathf.PI / 8f;
                     Vector2 q = me + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * r;
                     var g = BiomeMap.GroundAt(q);
-                    if (g == Ground.Mouvant || BiomeMap.Liquid(g) || BiomeMap.Wet(q) || Blocked(q, 0.4f)) continue;
+                    if (g == Ground.Mouvant || BiomeMap.Solid(g) || BiomeMap.Blocked(q) || Blocked(q, 0.4f)) continue;
                     return q;
                 }
             return me + new Vector2(0f, -3f);
@@ -339,17 +341,17 @@ namespace Village.Decor
         public static List<(Vector2 c, float r)> Furnish(Vector2 o, int cx, int cy, Transform root)
         {
             var keep = new List<(Vector2, float)>();
-            Biome b = BiomeMap.At(o + new Vector2(10f, 10f));
+            var look = BiomeMap.PaysageAt(o + new Vector2(10f, 10f));
             var rnd = new System.Random(cx * 4241 + cy * 92821 + 5);
-            if (b == Biome.Jungle) Vines(o, rnd, root, keep);
-            else if (b == Biome.Champignons) Shrooms(o, cx, cy, rnd, root, keep);
+            if (look == Paysage.Jungle) Vines(o, rnd, root, keep);
+            else if (look == Paysage.Champignons) Shrooms(o, cx, cy, rnd, root, keep);
             return keep;
         }
 
         static bool Land(Vector2 p)
         {
             var g = BiomeMap.GroundAt(p);
-            return !BiomeMap.Liquid(g) && g != Ground.Mouvant;
+            return !BiomeMap.Solid(g) && g != Ground.Mouvant;
         }
 
         static void Vines(Vector2 o, System.Random rnd, Transform root, List<(Vector2, float)> keep)
@@ -521,13 +523,13 @@ namespace Village.Decor
         /// <summary>Un endroit libre près du point visé (ni eau, ni lave, ni arbre).</summary>
         static Vector2 Landing(Vector2 to)
         {
-            if (Land(to) && !BiomeMap.Wet(to) && !Blocked(to, 0.35f)) return to;
+            if (Land(to) && !BiomeMap.Blocked(to) && !Blocked(to, 0.35f)) return to;
             for (float r = 0.5f; r <= 4f; r += 0.5f)
                 for (int a = 0; a < 12; a++)
                 {
                     float ang = a * Mathf.PI / 6f;
                     Vector2 q = to + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * r;
-                    if (Land(q) && !BiomeMap.Wet(q) && !Blocked(q, 0.35f)) return q;
+                    if (Land(q) && !BiomeMap.Blocked(q) && !Blocked(q, 0.35f)) return q;
                 }
             return P.Player != null ? (Vector2)P.Player.transform.position : to;
         }

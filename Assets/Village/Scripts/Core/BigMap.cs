@@ -26,7 +26,7 @@ namespace Village
     }
 
     /// <summary>
-    /// Agrandit le village au lancement : la scène fait 80 × 80 cases, ses terres 120 × 120, et la carte entière 300 × 300.
+    /// Agrandit le village au lancement : la scène fait 80 × 80 cases, ses terres 120 × 120, et la carte entière 680 × 680.
     /// Au-delà des terres, ce sont les huit biomes (Decor/BiomeMap et Decor/Biomes).
     /// Rien ne bouge dans l'ancienne partie (les sauvegardes restent bonnes) : on recule les bords, on prolonge l'herbe,
     /// et on plante des arbres, des rochers et des buissons, toujours aux mêmes places (important pour la coop).
@@ -34,7 +34,7 @@ namespace Village
     /// </summary>
     public static class BigMap
     {
-        public const float Half = 150f;
+        public const float Half = 340f;
         /// <summary>Les terres du village s'arrêtent là ; ensuite, les biomes.</summary>
         const float Ring = 60f;
         /// <summary>À partir de ce numéro, les lieux de « Lands » sont dans les biomes (un par biome, dans le même ordre).</summary>

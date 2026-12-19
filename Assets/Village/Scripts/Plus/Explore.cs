@@ -7,7 +7,7 @@ namespace Village.Plus
 {
     /// <summary>
     /// Le pourcentage d'exploration de chaque biome (idée 14), d'après le brouillard de la carte (Fog) :
-    /// on compte les cases de terre du biome déjà découvertes (la mer et les mares ne comptent pas).
+    /// on compte les cases de terre du biome déjà découvertes (la mer, les mares et les sommets ne comptent pas).
     /// À 25, 50, 75 et 100 %, une récompense (pièces, ce que donne le grand lieu du biome, cristaux, diamant, renommée).
     /// 100 % = 95 % des cases, pour les coins impossibles à voir. La sauvegarde garde les paliers déjà payés (explored).
     /// </summary>
@@ -32,7 +32,7 @@ namespace Village.Plus
                     var c = new Vector2((x + 0.5f) * Fog.Step - BigMap.Half, (y + 0.5f) * Fog.Step - BigMap.Half);
                     var b = BiomeMap.At(c);
                     int i = y * Fog.Size + x;
-                    cells[i] = b == Biome.Village || BiomeMap.Liquid(BiomeMap.GroundAt(c)) ? -1 : (int)b;
+                    cells[i] = b == Biome.Village || BiomeMap.Solid(BiomeMap.GroundAt(c)) ? -1 : (int)b;
                     if (cells[i] >= 0) total[cells[i]]++;
                 }
             cellBiome = cells;
