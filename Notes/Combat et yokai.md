@@ -121,6 +121,11 @@ Journal (J) → **Équipement** : ce qu'on porte, les bonus, les coûts. Fabrica
 | Cimes, lourde | chaque coup fait un quart de cœur de moins | un quart de cœur toutes les 10 s |
 | Néon, technologique | 12 % de coups critiques | +1 dégât, coup spécial 20 % plus rapide |
 
+**Armures du climat** (19/12/2026, pas encore testées en jeu) : menu « Armures du climat… », à côté des armures spéciales. Chaque pièce portée fait monter le froid (fourrure) ou la chaleur (soie) 20 % moins vite ; les cinq pièces protègent complètement (voir [[Refonte du village]], la vie des biomes).
+- Fourrure, contre le froid : bonnet, manteau, moufles, bottes fourrées, cape de laine (surtout de la fourrure, un peu de papier et de planches, une pierre de feu pour le manteau).
+- Soie, contre la chaleur : chapeau de paille, kimono de soie fraîche, gants de soie, sandales fraîches, voile de soie (papier, glace éternelle, une perle, un corail).
+- Numéros dans la sauvegarde : après l'armure de lave (familles 9 et 10), donc les anciennes parties ne changent pas.
+
 L'armure se voit sur le personnage. Code : `Plus/Arsenal.cs`, `Plus/ArsenalArt.cs`. Les créatures et les grands ennemis : [[Autres mondes]].
 
 ## Idées pour plus tard

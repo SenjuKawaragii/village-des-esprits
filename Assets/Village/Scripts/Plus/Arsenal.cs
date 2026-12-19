@@ -237,12 +237,12 @@ namespace Village.Plus
 
         // ------------------------------------------------------------------ Les armures
 
-        public static readonly string[] SetNames = { "Vent", "Cimes", "Néon", "Bois", "Pierre", "Fer", "Or", "Diamant", "Lave" };
-        public static readonly string[] SetKinds = { "légère", "lourde", "technologique", "de départ", "solide", "de soldat", "de riche", "presque parfaite", "du volcan" };
+        public static readonly string[] SetNames = { "Vent", "Cimes", "Néon", "Bois", "Pierre", "Fer", "Or", "Diamant", "Lave", "Fourrure", "Soie" };
+        public static readonly string[] SetKinds = { "légère", "lourde", "technologique", "de départ", "solide", "de soldat", "de riche", "presque parfaite", "du volcan", "contre le froid", "contre la chaleur" };
         public static readonly string[] Slots = { "Tête", "Corps", "Mains", "Pieds", "Cape" };
-        public static readonly Color[] SetColors = { new Color(0.45f, 0.9f, 0.8f), new Color(0.7f, 0.8f, 1f), new Color(1f, 0.5f, 0.85f), Tiers.Colors[0], Tiers.Colors[1], Tiers.Colors[2], Tiers.Colors[3], Tiers.Colors[4], Tiers.Colors[5] };
-        public static readonly string[] Bonus3 = { "l'esquive revient plus vite", "chaque coup reçu fait un quart de cœur de moins", "12 % de coups critiques (dégâts doublés)", "tu marches 4 % plus vite", "2 points de défense de plus", "3 points de défense de plus", "les monstres des autres mondes donnent deux fois plus de pièces", "+1 dégât", "+2 dégâts" };
-        public static readonly string[] Bonus5 = { "15 % de chance d'éviter un coup", "un quart de cœur revient toutes les 10 secondes", "+1 dégât, et le coup spécial revient 20 % plus vite", "un cœur de plus", "un cœur de plus", "+1 dégât", "le coup spécial revient 20 % plus vite", "deux cœurs de plus, et 10 % de chance d'éviter un coup", "trois cœurs de plus, et la lave ne te brûle plus" };
+        public static readonly Color[] SetColors = { new Color(0.45f, 0.9f, 0.8f), new Color(0.7f, 0.8f, 1f), new Color(1f, 0.5f, 0.85f), Tiers.Colors[0], Tiers.Colors[1], Tiers.Colors[2], Tiers.Colors[3], Tiers.Colors[4], Tiers.Colors[5], new Color(0.9f, 0.55f, 0.35f), new Color(0.55f, 0.85f, 1f) };
+        public static readonly string[] Bonus3 = { "l'esquive revient plus vite", "chaque coup reçu fait un quart de cœur de moins", "12 % de coups critiques (dégâts doublés)", "tu marches 4 % plus vite", "2 points de défense de plus", "3 points de défense de plus", "les monstres des autres mondes donnent deux fois plus de pièces", "+1 dégât", "+2 dégâts", "le froid monte plus de deux fois moins vite (chaque pièce aide)", "la chaleur monte plus de deux fois moins vite (chaque pièce aide)" };
+        public static readonly string[] Bonus5 = { "15 % de chance d'éviter un coup", "un quart de cœur revient toutes les 10 secondes", "+1 dégât, et le coup spécial revient 20 % plus vite", "un cœur de plus", "un cœur de plus", "+1 dégât", "le coup spécial revient 20 % plus vite", "deux cœurs de plus, et 10 % de chance d'éviter un coup", "trois cœurs de plus, et la lave ne te brûle plus", "tu n'as plus jamais froid", "tu n'as plus jamais trop chaud" };
 
         static readonly Armor[] Rare =
         {
@@ -266,7 +266,29 @@ namespace Village.Plus
         };
 
         /// <summary>Toutes les pièces, rangées par numéro (famille x 5 + emplacement).</summary>
-        public static readonly Armor[] Armors = Join(Rare, Tiers.Armors);
+        /// <summary>Les armures du climat (après celles par matière, pour garder les numéros de la sauvegarde) : chaque pièce portée
+        /// fait monter le froid (fourrure) ou la chaleur (soie) 20 % moins vite ; les cinq pièces protègent complètement (voir Decor/BiomeLife).</summary>
+        public const int WarmSet = Tiers.FirstSet + Tiers.Count, CoolSet = WarmSet + 1;
+
+        static readonly Armor[] Climate =
+        {
+            new Armor { set = WarmSet, slot = 0, name = "Bonnet fourré", defense = 1, cost = new[] { C(ItemId.Fourrure, 2), C(ItemId.Papier, 2) } },
+            new Armor { set = WarmSet, slot = 1, name = "Manteau fourré", defense = 2, cost = new[] { C(ItemId.Fourrure, 4), C(ItemId.Planche, 2), C(ItemId.PierreFeu, 1) } },
+            new Armor { set = WarmSet, slot = 2, name = "Moufles fourrées", defense = 1, cost = new[] { C(ItemId.Fourrure, 2), C(ItemId.Papier, 1) } },
+            new Armor { set = WarmSet, slot = 3, name = "Bottes fourrées", defense = 1, cost = new[] { C(ItemId.Fourrure, 2), C(ItemId.Planche, 1) } },
+            new Armor { set = WarmSet, slot = 4, name = "Cape de laine", defense = 1, cost = new[] { C(ItemId.Fourrure, 3), C(ItemId.Papier, 2) } },
+
+            new Armor { set = CoolSet, slot = 0, name = "Chapeau de paille", defense = 1, cost = new[] { C(ItemId.Papier, 3), C(ItemId.Planche, 1) } },
+            new Armor { set = CoolSet, slot = 1, name = "Kimono de soie fraîche", defense = 2, cost = new[] { C(ItemId.Papier, 6), C(ItemId.GlaceEternelle, 2), C(ItemId.Perle, 1) } },
+            new Armor { set = CoolSet, slot = 2, name = "Gants de soie", defense = 1, cost = new[] { C(ItemId.Papier, 3), C(ItemId.GlaceEternelle, 1) } },
+            new Armor { set = CoolSet, slot = 3, name = "Sandales fraîches", defense = 1, cost = new[] { C(ItemId.Planche, 2), C(ItemId.Papier, 2) } },
+            new Armor { set = CoolSet, slot = 4, name = "Voile de soie", defense = 1, cost = new[] { C(ItemId.Papier, 4), C(ItemId.Corail, 1) } },
+        };
+
+        public static readonly Armor[] Armors = Join(Join(Rare, Tiers.Armors), Climate);
+
+        /// <summary>Combien le froid (ou la chaleur) monte moins vite grâce à l'armure : 1 = rien, 0 = plus du tout.</summary>
+        public static float ClimateFactor(bool cold) => Mathf.Max(0f, 1f - 0.2f * Pieces(cold ? WarmSet : CoolSet));
         static Armor[] Join(Armor[] a, Armor[] b) { var all = new Armor[a.Length + b.Length]; a.CopyTo(all, 0); b.CopyTo(all, a.Length); return all; }
 
         public static bool Has(Armor a) => P.S.armors.Contains(a.Id);
@@ -353,6 +375,8 @@ namespace Village.Plus
             if (a.damage > 0) parts.Add($"+{a.damage} dégât");
             if (a.speed != 0f) parts.Add($"vitesse {(a.speed > 0f ? "+" : "−")}{Mathf.RoundToInt(Mathf.Abs(a.speed) * 100f)} %");
             if (a.special > 0f) parts.Add($"coup spécial +{Mathf.RoundToInt(a.special * 100f)} %");
+            if (a.set == WarmSet) parts.Add("tient chaud");
+            if (a.set == CoolSet) parts.Add("tient frais");
             return string.Join(", ", parts);
         }
 
@@ -366,6 +390,14 @@ namespace Village.Plus
             Upgrades.AddEntries(entries);
             entries.Add(new ShopUI.Entry { icon = ArsenalArt.WeaponIcon(6), label = () => "Armes spéciales…", onClick = OpenWeapons });
             entries.Add(new ShopUI.Entry { icon = ArsenalArt.ArmorIcon(1, 0), label = () => "Armures spéciales…", onClick = OpenArmors });
+            entries.Add(new ShopUI.Entry { icon = ArsenalArt.ArmorIcon(WarmSet, 1), label = () => "Armures du climat…\n<size=18>Fourrure contre le froid, soie contre la chaleur</size>", onClick = OpenClimate });
+        }
+
+        public static void OpenClimate()
+        {
+            var entries = new List<ShopUI.Entry>();
+            foreach (var a in Climate) entries.Add(ArmorEntry(a));
+            ShopUI.Instance?.Open("Armures du climat : chaque pièce aide, les cinq protègent tout", entries);
         }
 
         public static void OpenWeapons()

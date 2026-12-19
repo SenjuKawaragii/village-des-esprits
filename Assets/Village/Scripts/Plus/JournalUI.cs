@@ -544,7 +544,8 @@ namespace Village.Plus
             const float h = 104f, gap = 8f;
             float third = (W - 28f - 2 * gap) / 3f;
             const float block = 5 * (h + gap) + 124f; // une rangée de trois familles d'armure, et leurs bonus
-            var page = Scroll(150f + 58f + 3 * block + 58f + 8 * (h + gap) + 58f + 13 * (h + gap) + 158f);
+            int rows = (Arsenal.SetNames.Length + 2) / 3;
+            var page = Scroll(150f + 58f + rows * block + 58f + 8 * (h + gap) + 58f + 13 * (h + gap) + 158f);
             Color gold = new Color(1f, 0.8f, 0.4f);
 
             // Ce qu'on porte en ce moment
@@ -586,7 +587,7 @@ namespace Village.Plus
             }
             for (int set = 0; set < Arsenal.SetNames.Length; set++)
                 Write(page, $"<b><color=#{ColorUtility.ToHtmlStringRGB(Color.Lerp(Arsenal.SetColors[set], Color.white, 0.3f))}>{Arsenal.SetNames[set]}, armure {Arsenal.SetKinds[set]}</color></b>\n3 pièces : {Arsenal.Bonus3[set]}.\n5 pièces : {Arsenal.Bonus5[set]}.", 18, set % 3 * (third + gap) + 8f, y + set / 3 * block + 5 * (h + gap), third - 16f, 110f);
-            y += 3 * block;
+            y += rows * block;
 
             int owned = 0;
             foreach (var g in Arsenal.Weapons) if (Arsenal.Owned(g)) owned++;

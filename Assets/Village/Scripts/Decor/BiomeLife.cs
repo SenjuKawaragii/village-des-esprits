@@ -146,16 +146,18 @@ namespace Village.Decor
             {
                 float rate = 100f / 80f * (Storm(here) ? 2f : 1f);
                 if (needCold && p.Inventory != null && p.Inventory.Count(ItemId.Fourrure) > 0) rate *= 0.5f; // une fourrure dans le sac tient chaud
-                Exposure = Mathf.Min(100f, Exposure + rate * Time.deltaTime);
+                rate *= Arsenal.ClimateFactor(needCold); // armure de fourrure ou de soie
+                safe = rate <= 0f;
+                if (!safe) Exposure = Mathf.Min(100f, Exposure + rate * Time.deltaTime);
             }
-            else Exposure = Mathf.Max(0f, Exposure - 25f * Time.deltaTime);
+            if ((!needCold && !needHot) || safe || VillageGame.UIBlocking) Exposure = Mathf.Max(0f, Exposure - 25f * Time.deltaTime);
 
             if (Exposure >= 50f && !warned)
             {
                 warned = true;
                 P.Toast(needCold
-                    ? "Brrr… Tu as froid ! Mange une soupe ou un ragoût, approche-toi d'un feu, ou pose ton campement. (Une fourrure aide.)"
-                    : "Ouf… Tu as trop chaud ! Mange un sushi, un onigiri ou un dango, va près de l'eau, ou repose-toi au campement.", 6f);
+                    ? "Brrr… Tu as froid ! Mange une soupe ou un ragoût, approche-toi d'un feu, ou pose ton campement. (Une fourrure ou l'armure de fourrure aide.)"
+                    : "Ouf… Tu as trop chaud ! Mange un sushi, un onigiri ou un dango, va près de l'eau, repose-toi au campement, ou porte l'armure de soie.", 6f);
             }
             if (Exposure < 30f) warned = false;
 
