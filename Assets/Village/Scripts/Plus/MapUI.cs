@@ -36,7 +36,7 @@ namespace Village.Plus
         protected override Vector2 Size => new Vector2(1840f, 1020f);
         protected override string Letter => "m";
 
-        const float PicSize = 1200f; // l'image fait 1200 pixels : chaque pixel est agrandi 1 à 5 fois
+        const float PicSize = 1360f; // l'image fait 1360 pixels : chaque pixel est agrandi 1 à 8 fois
         static readonly Vector2 View = new Vector2(1200f, 840f); // la fenêtre par laquelle on la regarde
         static float Half => P.Game.mapHalfSize;
         public int Zoom => zoom;
@@ -49,7 +49,7 @@ namespace Village.Plus
         readonly Image[] filterBack = new Image[FilterNames.Length];
         readonly List<RectTransform> pulses = new List<RectTransform>();
         Sprite drawn;
-        int zoom = 2;
+        int zoom = 3;
         float nextRefresh;
 
         static readonly (Vector2 pos, string name)[] Places =
@@ -102,7 +102,7 @@ namespace Village.Plus
             zoomText.rectTransform.Place(top, top, new Vector2(x + 80f, -600f), new Vector2(110f, 70f));
             var plus = UIFactory.MakeButton(panel, "+", () => SetZoom(zoom + 1), 40);
             plus.GetComponent<RectTransform>().Place(top, top, new Vector2(x + 194f, -600f), new Vector2(76f, 70f));
-            var me = UIFactory.MakeButton(panel, "Où suis-je ?", () => { if (zoom < 3) SetZoom(3); Center(Here); }, 25);
+            var me = UIFactory.MakeButton(panel, "Où suis-je ?", () => { if (zoom < 5) SetZoom(5); Center(Here); }, 25);
             me.GetComponent<RectTransform>().Place(top, top, new Vector2(x + 284f, -600f), new Vector2(w - 284f, 70f));
 
             flagText = UIFactory.Label(panel, "", 23, TextAnchor.UpperLeft);
@@ -142,7 +142,7 @@ namespace Village.Plus
         /// <summary>Change le zoom en gardant sous la souris le même endroit de la carte.</summary>
         public void SetZoom(int z, Vector2 fixedPoint)
         {
-            z = Mathf.Clamp(z, 1, 5);
+            z = Mathf.Clamp(z, 1, 8);
             Vector2 spot = (fixedPoint - content.anchoredPosition) / zoom;
             zoom = z;
             content.sizeDelta = new Vector2(PicSize, PicSize) * zoom;
@@ -207,7 +207,7 @@ namespace Village.Plus
                     var f = UIFactory.Icon(back.transform, "Tête", sprite);
                     f.rectTransform.Stretch(size * 0.14f);
                 }
-                if (zoom > 3 && !string.IsNullOrEmpty(name)) Name(world, name, -size * 0.5f - 11f, 19, UIFactory.TextColor);
+                if (zoom > 4 && !string.IsNullOrEmpty(name)) Name(world, name, -size * 0.5f - 11f, 19, UIFactory.TextColor);
             }
         }
 
@@ -236,9 +236,9 @@ namespace Village.Plus
 
             if (shown[3])
             {
-                if (zoom > 2) foreach (var (pos, name) in Places) Plate(pos, name);
-                for (int i = 0; i < BigMap.Lands.Length; i++) if (zoom > 2 || i >= BigMap.FirstFar) Plate(BigMap.Lands[i].center, SeenLand(i) ? BigMap.Lands[i].name : "? ? ?");
-                if (zoom > 2) Plate(LifeManager.PondRect.center + new Vector2(0f, -3f), "Étang");
+                if (zoom > 3) foreach (var (pos, name) in Places) Plate(pos, name);
+                for (int i = 0; i < BigMap.Lands.Length; i++) if (zoom > 3 || i >= BigMap.FirstFar) Plate(BigMap.Lands[i].center, SeenLand(i) ? BigMap.Lands[i].name : "? ? ?");
+                if (zoom > 3) Plate(LifeManager.PondRect.center + new Vector2(0f, -3f), "Étang");
             }
 
             int searched = 0, lands = 0;
@@ -394,7 +394,7 @@ namespace Village.Plus
 
     public static class MapArt
     {
-        const int N = 1200, Cell = 4; // 4 pixels par case, 300 cases
+        const int N = 1360, Cell = 2; // 2 pixels par case, 680 cases
         static readonly Dictionary<string, Sprite> cache = new Dictionary<string, Sprite>();
         static readonly Color32 Ink = PixelCanvas.Hex("3b2a26");
         static Color32 H(string hex) => PixelCanvas.Hex(hex);
@@ -471,7 +471,8 @@ namespace Village.Plus
             return all;
         });
 
-        static readonly string[] LandColors = { null, "5aaed0", "5f7a54", "ee7440", "b4dcf0", "eedcaa", "e6bd74", "6e5f64", "84925c", "62a854", "d69a54", "7f7fb0", "e8eff6", "c9a06a", "b8904e" };
+        static readonly string[] LandColors = { null, "5aaed0", "5f7a54", "ee7440", "b4dcf0", "eedcaa", "e6bd74", "6e5f64", "84925c", "62a854", "d69a54", "7f7fb0", "e8eff6", "c9a06a", "b8904e",
+            "7cbc58", "d2bc66", "4e6e56", "e8a8c0", "c86a42", "9a948c", "5a524c", "7cc0cc", "7a4a28" }; // prairie, savane, aiguilles, pétales, ocre, éboulis, roche, haut-fond, pont
 
         static Color32[] Ground(int season)
         {
@@ -510,7 +511,7 @@ namespace Village.Plus
                     if (land != Decor.Ground.Herbe)
                     {
                         col = landColors[(int)land];
-                        if (Decor.BiomeMap.Liquid(land)) { if (y % 5 == 0 && (x + y * 3) % 9 < 4) col = Color.Lerp(col, Color.white, 0.4f); }
+                        if (Decor.BiomeMap.Liquid(land) || land == Decor.Ground.Hautfond) { if (y % 5 == 0 && (x + y * 3) % 9 < 4) col = Color.Lerp(col, Color.white, 0.4f); }
                         else if (n + fine * 0.12f < 0.5f) col = Color.Lerp(col, Color.black, 0.07f);
                     }
                     col = Color.Lerp(col, paper, 0.16f + 0.05f * fine); // l'encre d'une vieille carte
@@ -534,23 +535,33 @@ namespace Village.Plus
             }
 
             // Les biomes : un petit dessin tous les quelques pas
-            for (int gy = -20; gy <= 20; gy++)
-                for (int gx = -20; gx <= 20; gx++)
+            for (int gy = -48; gy <= 48; gy++)
+                for (int gx = -48; gx <= 48; gx++)
                 {
                     int v = P.Hash(gx + "/" + gy);
                     var w = new Vector2(gx * 7f + v % 40 * 0.1f, gy * 7f + v / 40 % 40 * 0.1f);
-                    var b = Decor.BiomeMap.At(w);
-                    if (b == Decor.Biome.Village || Decor.BiomeMap.Cleared(w, -3f) || Decor.BiomeMap.OnRoad(w, 3f) || Decor.BiomeMap.Wet(w)) continue;
+                    var b = Decor.BiomeMap.PaysageAt(w);
+                    if (b == Decor.Paysage.Village || Decor.BiomeMap.Cleared(w, -3f) || Decor.BiomeMap.OnRoad(w, 3f) || Decor.BiomeMap.Wet(w)) continue;
                     int kind = v / 1600 % 10;
+                    if ((b == Decor.Paysage.Savane || b == Decor.Paysage.Prairie || b == Decor.Paysage.Glacier) && kind > 5) continue; // des terres plus nues
                     Stamp(w.x, w.y, (x, y) =>
                     {
-                        if (b == Decor.Biome.Neiges) { if (kind < 3) Mountain(c, x, y, 10 + kind, 3); else Pine(c, x, y, 3); }
-                        else if (b == Decor.Biome.Cendres) { if (kind < 4) Mountain(c, x, y, 9 + kind, 0); else Rock(c, x, y); }
-                        else if (b == Decor.Biome.Erables) Tree(c, x, y, 2, v);
-                        else if (b == Decor.Biome.Jungle) { Tree(c, x - 3, y + 2, 1, 1); Tree(c, x + 3, y, 1, 1); }
-                        else if (b == Decor.Biome.Marais) { if (kind < 6) Tree(c, x, y, 1, 1); else Rock(c, x, y); }
-                        else if (b == Decor.Biome.Champignons) c.Rect(x - 1, y, 3, 5, Ink).Rect(x - 5, y + 4, 11, 5, Ink).Rect(x - 3, y + 8, 7, 2, Ink).Rect(x, y, 1, 4, H("f6e9c8")).Rect(x - 4, y + 5, 9, 3, H(kind % 2 == 0 ? "dc4c54" : "9a62cc")).Rect(x - 2, y + 8, 5, 1, H(kind % 2 == 0 ? "ff8f80" : "d4a4f4")).Rect(x - 2, y + 6, 2, 1, H("fff6e4"));
-                        else if (b == Decor.Biome.Desert) { if (kind < 6) c.Rect(x - 1, y, 3, 9, Ink).Rect(x - 4, y + 3, 9, 3, Ink).Rect(x - 4, y + 4, 3, 4, Ink).Rect(x, y + 1, 1, 7, H("5aa868")).Rect(x - 3, y + 4, 7, 1, H("5aa868")).Rect(x - 3, y + 5, 1, 2, H("5aa868")); else Rock(c, x, y); }
+                        if (b == Decor.Paysage.Montagnes) Mountain(c, x, y, 11 + kind % 4, season);
+                        else if (b == Decor.Paysage.Taiga) Pine(c, x, y, kind < 4 ? 3 : season);
+                        else if (b == Decor.Paysage.Glacier) { if (kind < 2) Mountain(c, x, y, 9 + kind, 3); else Rock(c, x, y); }
+                        else if (b == Decor.Paysage.Savane) c.Rect(x, y, 1, 5, Ink).Rect(x - 5, y + 5, 11, 3, Ink).Rect(x - 4, y + 6, 9, 1, H("7f9a40")).Rect(x - 2, y + 6, 4, 1, H("a8c060"));
+                        else if (b == Decor.Paysage.Mangrove) { c.Rect(x - 2, y, 1, 2, Ink).Rect(x + 2, y, 1, 2, Ink); Tree(c, x, y + 2, 1, 1); }
+                        else if (b == Decor.Paysage.Prairie) Tree(c, x, y, season, 1);
+                        else if (b == Decor.Paysage.Bambous) { for (int k = -1; k <= 1; k++) c.Rect(x + k * 3 - 1, y, 3, 10 - k * k * 2, Ink).Rect(x + k * 3, y + 1, 1, 8 - k * k * 2, H("8cc05a")); }
+                        else if (b == Decor.Paysage.Cerisiers) Tree(c, x, y, season == 3 ? 3 : 0, 0);
+                        else if (b == Decor.Paysage.Canyon) { if (kind < 5) Mountain(c, x, y, 8 + kind, 0); else Rock(c, x, y); }
+                        else if (b == Decor.Paysage.Neiges) { if (kind < 3) Mountain(c, x, y, 10 + kind, 3); else Pine(c, x, y, 3); }
+                        else if (b == Decor.Paysage.Cendres) { if (kind < 4) Mountain(c, x, y, 9 + kind, 0); else Rock(c, x, y); }
+                        else if (b == Decor.Paysage.Erables) Tree(c, x, y, 2, v);
+                        else if (b == Decor.Paysage.Jungle) { Tree(c, x - 3, y + 2, 1, 1); Tree(c, x + 3, y, 1, 1); }
+                        else if (b == Decor.Paysage.Marais) { if (kind < 6) Tree(c, x, y, 1, 1); else Rock(c, x, y); }
+                        else if (b == Decor.Paysage.Champignons) c.Rect(x - 1, y, 3, 5, Ink).Rect(x - 5, y + 4, 11, 5, Ink).Rect(x - 3, y + 8, 7, 2, Ink).Rect(x, y, 1, 4, H("f6e9c8")).Rect(x - 4, y + 5, 9, 3, H(kind % 2 == 0 ? "dc4c54" : "9a62cc")).Rect(x - 2, y + 8, 5, 1, H(kind % 2 == 0 ? "ff8f80" : "d4a4f4")).Rect(x - 2, y + 6, 2, 1, H("fff6e4"));
+                        else if (b == Decor.Paysage.Desert) { if (kind < 6) c.Rect(x - 1, y, 3, 9, Ink).Rect(x - 4, y + 3, 9, 3, Ink).Rect(x - 4, y + 4, 3, 4, Ink).Rect(x, y + 1, 1, 7, H("5aa868")).Rect(x - 3, y + 4, 7, 1, H("5aa868")).Rect(x - 3, y + 5, 1, 2, H("5aa868")); else Rock(c, x, y); }
                         else if (kind < 6) c.Rect(x, y, 2, 8, Ink).Rect(x - 4, y + 6, 10, 4, Ink).Rect(x - 3, y + 7, 8, 2, H("5cb85a")).Rect(x - 1, y + 8, 4, 1, H("a8e08a"));
                         else Rock(c, x, y);
                     });
