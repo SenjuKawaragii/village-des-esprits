@@ -12,7 +12,7 @@ using Village.Story;
 
 namespace Village.Plus
 {
-    public enum ZoneKind { Foret, Mine, Temple, Tour, Sommet, Biome, Sable, Souvenir } // toujours ajouter à la fin
+    public enum ZoneKind { Foret, Mine, Temple, Tour, Sommet, Biome, Sable, Souvenir, Cascade, Enigme } // toujours ajouter à la fin
 
     /// <summary>
     /// Les zones d'aventure, construites loin du village (même scène) :
@@ -20,7 +20,8 @@ namespace Village.Plus
     /// - trois donjons courts, un par partie : la mine abandonnée (blocs à pousser), le temple englouti
     ///   (dalles à mémoriser), la tour des yokai (lanternes à allumer) ;
     /// - le sommet gelé, pour la fin de l'histoire de Rimuru ;
-    /// - les huit mini-donjons des biomes (voir ZonesBiome.cs).
+    /// - les huit mini-donjons des biomes (voir ZonesBiome.cs) ;
+    /// - les grottes derrière les cascades (ZonesFalls.cs) et les temples à blocs (ZonesPuzzle.cs).
     /// Comme dans la grotte : le temps du village s'arrête, la zone est refaite à chaque visite, et c'est en solo.
     /// </summary>
     public partial class Zones : MonoBehaviour
@@ -36,7 +37,8 @@ namespace Village.Plus
 
         /// <summary>Où l'on revient au village (c'est aussi la place sauvegardée).</summary>
         public static Vector2 ReturnPosition => Kind == ZoneKind.Sommet ? SummitGate + new Vector2(0f, -1.2f)
-            : Kind == ZoneKind.Biome ? BiomeReturn : Kind == ZoneKind.Sable ? SandReturn : Kind == ZoneKind.Souvenir ? Memories.Front : ForestGate + new Vector2(1.6f, 0f);
+            : Kind == ZoneKind.Biome ? BiomeReturn : Kind == ZoneKind.Sable ? SandReturn : Kind == ZoneKind.Souvenir ? Memories.Front
+            : Kind == ZoneKind.Cascade ? FallReturn : Kind == ZoneKind.Enigme ? PuzzleReturn : ForestGate + new Vector2(1.6f, 0f);
 
         public static readonly string[] DungeonNames = { "Mine abandonnée", "Temple englouti", "Tour des yokai" };
 
@@ -114,6 +116,8 @@ namespace Village.Plus
                 case ZoneKind.Biome: BuildBiomeDungeon(); arrival = At(3f, 3f); Light(BiomeLight, 0.4f); break;
                 case ZoneKind.Sable: BuildSandRoom(); arrival = At(3f, 6f); Light(new Color(0.85f, 0.65f, 0.45f), 0.35f); break;
                 case ZoneKind.Souvenir: BuildMemory(); arrival = At(3f, 7f); Light(new Color(1f, 0.86f, 0.64f), 0.85f); break;
+                case ZoneKind.Cascade: BuildFallCave(); arrival = At(FallW / 2f, 1.6f); Light(new Color(0.55f, 0.75f, 0.95f), 0.4f); break;
+                case ZoneKind.Enigme: BuildPuzzle(); arrival = PuzzleArrival; Light(PuzzleLight, 0.45f); break;
                 default: BuildSummit(); arrival = At(11f, 3f); Light(new Color(0.65f, 0.78f, 1f), 0.8f); break;
             }
             P.Teleport(arrival);
@@ -160,6 +164,7 @@ namespace Village.Plus
             plates.Clear();
             lanterns.Clear();
             ClearBiome();
+            ClearPuzzle();
             door = null;
             area?.Destroy();
             area = null;

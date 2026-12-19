@@ -253,6 +253,9 @@ namespace Village.Plus
 
             if (shown[2]) for (int i = 0; i < 8; i++) if (SeenLand(BigMap.FirstFar + i) && !Decor.Biomes.Opened(i)) Pin(Decor.BiomeMap.Chests[i], JournalArt.SwordChest(i % 5, false), 34f);
             if (shown[2]) for (int i = 0; i < 8; i++) if (SeenLand(BigMap.FirstFar + i)) Pin(Decor.BiomeMap.Dungeons[i], Zones.GateSprite(i), 30f);
+            if (shown[2]) for (int i = 0; i < Decor.BiomeMap.Temples.Length; i++) if (Fog.Seen(Decor.BiomeMap.Temples[i])) Pin(Decor.BiomeMap.Temples[i], LandmarkArt.TempleGate((int)Decor.BiomeMap.TempleBiomes[i]), 30f);
+            if (shown[2]) for (int i = 0; i < Decor.BiomeMap.Falls.Length; i++) if (Fog.Seen(Decor.BiomeMap.Falls[i])) Pin(Decor.BiomeMap.Falls[i], LandmarkArt.Fall((int)Decor.BiomeMap.At(Decor.BiomeMap.Falls[i]), false, 0), 26f);
+            if (shown[2]) for (int i = 0; i < Landmarks.OutdoorSteles; i++) if (Fog.Seen(Decor.BiomeMap.Steles[i])) Pin(Decor.BiomeMap.Steles[i], Story.StoryWorld.Stele(), 22f);
             if (shown[2]) foreach (var s in FoxStone.All) if (s != null && Fog.Seen(s.transform.position)) Pin((Vector2)s.transform.position + new Vector2(0f, 0.5f), s.GetComponent<SpriteRenderer>().sprite, 30f);
 
             if (shown[0])
@@ -280,6 +283,7 @@ namespace Village.Plus
             {
                 if (WorldEvents.Target.HasValue) Pin(WorldEvents.Target.Value, MapArt.Icon("rumeur"), 50f, true);
                 if (Treasure.StepArea.HasValue) Pin(Treasure.StepArea.Value, MapArt.Icon("zone"), 44f * zoom);
+                if (Bottles.Area.HasValue) Pin(Bottles.Area.Value, MapArt.Icon("zone"), 44f * zoom);
                 if (VillageLife.RumorTarget.HasValue) Pin(VillageLife.RumorTarget.Value, MapArt.Icon("rumeur"), 44f, true);
                 if (Surprises.Target.HasValue) Pin(Surprises.Target.Value, MapArt.Icon("rumeur"), 48f, true);
                 if (NightQuests.Target.HasValue) Pin(NightQuests.Target.Value, MapArt.Icon("rumeur"), 48f, true);

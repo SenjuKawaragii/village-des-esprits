@@ -50,6 +50,36 @@ namespace Village.Decor
 
         static readonly Vector2 Oasis = new Vector2(-6f, -120f);
 
+        /// <summary>Les cascades (idée 16) : deux dans les érables, les neiges, les champignons et la jungle. Seules quelques-unes cachent un passage.</summary>
+        public static readonly Vector2[] Falls =
+        {
+            new Vector2(138f, 74f), new Vector2(74f, 62f), new Vector2(44f, 104f), new Vector2(-14f, 80f),
+            new Vector2(-78f, 50f), new Vector2(-58f, 90f), new Vector2(-136f, -78f), new Vector2(-60f, -88f),
+        };
+        /// <summary>Le numéro du passage secret derrière chaque cascade (-1 = rien que de la roche).</summary>
+        public static readonly int[] FallSecret = { 0, -1, -1, 1, -1, 2, 3, -1 };
+
+        /// <summary>Les stèles de l'ancien monde (idée 17), une par biome, dans l'ordre des biomes.</summary>
+        public static readonly Vector2[] Steles =
+        {
+            new Vector2(74f, -14f), new Vector2(82f, 28f), new Vector2(-66f, 138f), new Vector2(-102f, 68f),
+            new Vector2(-80f, -10f), new Vector2(-106f, -64f), new Vector2(14f, -74f), new Vector2(90f, -56f),
+        };
+
+        /// <summary>Les temples à énigmes (idée 18) : neiges, jungle, désert, cendres.</summary>
+        public static readonly Vector2[] Temples = { new Vector2(20f, 74f), new Vector2(-78f, -46f), new Vector2(-20f, -78f), new Vector2(48f, -80f) };
+        public static readonly Biome[] TempleBiomes = { Biome.Neiges, Biome.Jungle, Biome.Desert, Biome.Cendres };
+
+        /// <summary>Les cachettes des messages en bouteille (idée 15), deux par biome.</summary>
+        public static readonly Vector2[] Hideouts =
+        {
+            new Vector2(114f, -42f), new Vector2(80f, 6f), new Vector2(108f, 68f), new Vector2(100f, 138f),
+            new Vector2(-28f, 106f), new Vector2(42f, 134f), new Vector2(-136f, 102f), new Vector2(-94f, 130f),
+            new Vector2(-112f, 36f), new Vector2(-104f, -26f), new Vector2(-104f, -138f), new Vector2(-54f, -114f),
+            new Vector2(-40f, -138f), new Vector2(12f, -138f), new Vector2(82f, -138f), new Vector2(62f, -110f),
+        };
+
+
         static float N(Vector2 p, float size, float shift) => VillageArt.Noise(p.x / size + shift, p.y / size + shift * 1.7f);
 
         public static Biome At(Vector2 p)
@@ -90,7 +120,7 @@ namespace Village.Decor
             return false;
         }
 
-        /// <summary>Près d'un grand lieu, d'un coffre ou d'un donjon : pas d'eau, pas de lave, et rien ne pousse.</summary>
+        /// <summary>Près d'un grand lieu, d'un coffre, d'un donjon, d'une cascade, d'une stèle, d'un temple ou d'une cachette : pas d'eau, pas de lave, et rien ne pousse.</summary>
         public static bool Cleared(Vector2 p, float extra = 0f)
         {
             foreach (var c in Centers) if (Vector2.Distance(p, c) < 12f + extra) return true;
@@ -98,6 +128,10 @@ namespace Village.Decor
             foreach (var c in Dungeons) if (Vector2.Distance(p, c) < 4.5f + extra) return true;
             foreach (var (c, _) in Islands) if (Vector2.Distance(p, c) < 2f + extra) return true;
             if (Vector2.Distance(p, Pier) < 3f + extra) return true;
+            foreach (var c in Falls) if (Vector2.Distance(p, c) < 4.5f + extra) return true;
+            foreach (var c in Steles) if (Vector2.Distance(p, c) < 2.5f + extra) return true;
+            foreach (var c in Temples) if (Vector2.Distance(p, c) < 6f + extra) return true;
+            foreach (var c in Hideouts) if (Vector2.Distance(p, c) < 2.5f + extra) return true;
             return false;
         }
 

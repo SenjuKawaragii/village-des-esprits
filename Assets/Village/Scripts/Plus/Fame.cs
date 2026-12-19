@@ -174,6 +174,12 @@ namespace Village.Plus
             new Title { name = "Campeur", how = "poser son campement", won = () => S.campSet },
             new Title { name = "Marin", how = "naviguer avec la barque", won = () => S.boatX != 0f || S.boatY != 0f },
             new Title { name = "Plein aux as", how = "avoir 5000 pièces sur soi", won = () => P.Inv != null && P.Inv.Coins >= 5000 },
+            new Title { name = "Arpenteur", how = "explorer un biome à 100 %", won = () => Explore.FullCount >= 1 },
+            new Title { name = "Arpenteur des huit terres", how = "explorer les huit biomes à 100 %", won = () => Explore.FullCount >= 8 },
+            new Title { name = "Chasseur de trésors", how = "déterrer cinq trésors des bouteilles", won = () => S.hideoutsDug >= 5 },
+            new Title { name = "Œil de lynx", how = "trouver les quatre passages des cascades", won = () => Bits(S.fallsFound) >= 4 },
+            new Title { name = "Lecteur de pierres", how = "lire les douze stèles de l'ancien monde", won = () => Landmarks.ReadCount >= Landmarks.SteleCount },
+            new Title { name = "Maître des blocs", how = "réussir les quatre temples à énigmes", won = () => Zones.TemplesDoneCount >= 4 },
         };
 
         public static bool Won(int i) => i >= 0 && i < 31 && (S.titlesWon & (1 << i)) != 0;

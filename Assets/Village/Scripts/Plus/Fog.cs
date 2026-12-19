@@ -10,7 +10,7 @@ namespace Village.Plus
     public class Fog : MonoBehaviour
     {
         public const int Size = 60, Words = (Size * Size + 31) / 32;
-        const float Step = 5f;        // tuiles par case
+        public const float Step = 5f; // tuiles par case
         const float Sight = 14f;      // ce que l'on voit autour de soi, en tuiles
 
         static PlusState S => P.S;
@@ -18,7 +18,7 @@ namespace Village.Plus
 
         static float Half => BigMap.Half;
 
-        static bool Get(int x, int y)
+        public static bool Get(int x, int y)
         {
             if (x < 0 || y < 0 || x >= Size || y >= Size) return true;
             if (S == null || S.fog == null || S.fog.Length != Words) return true;

@@ -138,6 +138,11 @@ namespace Village.Plus
         public float nightX, nightY;
         // Les souvenirs du passé déjà revécus (un bit chacun), et le nombre de « Nouvelle partie + »
         public int memoriesSeen, ngPlus;
+        // L'exploration des biomes (paliers déjà payés, voir Explore), les stèles lues, les passages des cascades trouvés
+        // et les temples à énigmes réussis (un bit chacun, voir Landmarks), les messages en bouteille (voir Bottles)
+        public int[] explored = new int[8];
+        public int stelesRead, fallsFound, templesDone;
+        public int bottleDay = -1, hideout = -1, bottlesRead, hideoutsDug;
 
         /// <summary>Les 12 premières compétences sont des talents, les suivantes des techniques.</summary>
         public const int PassiveCount = 12, SkillCount = 24;
@@ -171,6 +176,7 @@ namespace Village.Plus
             if (fog == null || fog.Length != Fog.Words) Array.Resize(ref fog, Fog.Words);
             if (biomeRep == null || biomeRep.Length != 8) Array.Resize(ref biomeRep, 8);
             if (farMail == null) farMail = new List<int>();
+            if (explored == null || explored.Length != 8) Array.Resize(ref explored, 8);
         }
     }
 
