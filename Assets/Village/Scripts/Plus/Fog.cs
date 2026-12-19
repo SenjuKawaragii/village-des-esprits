@@ -4,12 +4,13 @@ namespace Village.Plus
 {
     /// <summary>
     /// Le brouillard de la carte (idée 11) : tout est poussiéreux sur la carte (M) tant qu'on n'est pas passé à côté.
-    /// La carte est coupée en 60 × 60 cases de 5 × 5 tuiles ; chaque case découverte est un bit de la sauvegarde (fog).
+    /// La carte est coupée en 136 × 136 cases de 5 × 5 tuiles ; chaque case découverte est un bit de la sauvegarde (fog).
     /// Au début, les terres du village sont déjà connues. Une ancienne partie découvre aussi les lieux déjà trouvés.
     /// </summary>
     public class Fog : MonoBehaviour
     {
-        public const int Size = 60, Words = (Size * Size + 31) / 32;
+        public const int Size = 136, Words = (Size * Size + 31) / 32; // 680 cases de côté, une case de brouillard = 5 × 5 tuiles
+        const int OldSize = 60, OldWords = (OldSize * OldSize + 31) / 32; // l'ancienne carte (300 cases), au milieu de la nouvelle
         public const float Step = 5f; // tuiles par case
         const float Sight = 14f;      // ce que l'on voit autour de soi, en tuiles
 
@@ -31,6 +32,27 @@ namespace Village.Plus
             if (x < 0 || y < 0 || x >= Size || y >= Size) return;
             int i = y * Size + x;
             S.fog[i >> 5] |= 1 << (i & 31);
+        }
+
+        /// <summary>
+        /// Après un chargement : une partie faite avec l'ancienne carte (60 × 60 cases) garde ce qu'elle avait découvert,
+        /// recopié au milieu de la nouvelle (les cases ont la même taille, il suffit de les décaler).
+        /// </summary>
+        public static int[] Upgrade(int[] fog)
+        {
+            if (fog != null && fog.Length == Words) return fog;
+            var fresh = new int[Words];
+            if (fog == null || fog.Length != OldWords) return fresh;
+            int shift = (Size - OldSize) / 2;
+            for (int y = 0; y < OldSize; y++)
+                for (int x = 0; x < OldSize; x++)
+                {
+                    int i = y * OldSize + x;
+                    if ((fog[i >> 5] & (1 << (i & 31))) == 0) continue;
+                    int j = (y + shift) * Size + x + shift;
+                    fresh[j >> 5] |= 1 << (j & 31);
+                }
+            return fresh;
         }
 
         /// <summary>Cet endroit de la carte est-il découvert ?</summary>

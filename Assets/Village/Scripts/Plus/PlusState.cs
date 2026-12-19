@@ -125,7 +125,7 @@ namespace Village.Plus
         public bool campSet;
         public float campX, campY;
 
-        // Le brouillard de la carte : une case de 5 × 5 tuiles par bit (60 × 60 cases), voir Fog.cs
+        // Le brouillard de la carte : une case de 5 × 5 tuiles par bit (136 × 136 cases), voir Fog.cs
         public int[] fog = new int[Fog.Words];
         public bool fogReady;
         // La renommée dans chaque biome, les lettres des habitants lointains, les titres (voir Fame.cs)
@@ -173,7 +173,7 @@ namespace Village.Plus
             if (dungeonBest == null || dungeonBest.Length != 3) Array.Resize(ref dungeonBest, 3);
             if (biomeDungeonDay == null || biomeDungeonDay.Length != 8) Array.Resize(ref biomeDungeonDay, 8);
             if (biomeFinds == null) biomeFinds = new List<int>();
-            if (fog == null || fog.Length != Fog.Words) Array.Resize(ref fog, Fog.Words);
+            fog = Fog.Upgrade(fog); // l'ancienne carte (plus petite) est recopiée au milieu de la nouvelle
             if (biomeRep == null || biomeRep.Length != 8) Array.Resize(ref biomeRep, 8);
             if (farMail == null) farMail = new List<int>();
             if (explored == null || explored.Length != 8) Array.Resize(ref explored, 8);
