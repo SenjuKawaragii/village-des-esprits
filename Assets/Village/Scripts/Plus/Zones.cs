@@ -12,17 +12,18 @@ using Village.Story;
 
 namespace Village.Plus
 {
-    public enum ZoneKind { Foret, Mine, Temple, Tour, Sommet }
+    public enum ZoneKind { Foret, Mine, Temple, Tour, Sommet, Biome } // toujours ajouter à la fin
 
     /// <summary>
     /// Les zones d'aventure, construites loin du village (même scène) :
     /// - la forêt profonde, en quatre parties fermées par un rocher, une rivière et une brume ;
     /// - trois donjons courts, un par partie : la mine abandonnée (blocs à pousser), le temple englouti
     ///   (dalles à mémoriser), la tour des yokai (lanternes à allumer) ;
-    /// - le sommet gelé, pour la fin de l'histoire de Rimuru.
+    /// - le sommet gelé, pour la fin de l'histoire de Rimuru ;
+    /// - les huit mini-donjons des biomes (voir ZonesBiome.cs).
     /// Comme dans la grotte : le temps du village s'arrête, la zone est refaite à chaque visite, et c'est en solo.
     /// </summary>
-    public class Zones : MonoBehaviour
+    public partial class Zones : MonoBehaviour
     {
         public static Zones Instance { get; private set; }
         public static bool InZone => Instance != null && Instance.inside;
@@ -34,7 +35,8 @@ namespace Village.Plus
         public static readonly Vector2 SummitGate = new Vector2(8f, 33f);
 
         /// <summary>Où l'on revient au village (c'est aussi la place sauvegardée).</summary>
-        public static Vector2 ReturnPosition => Kind == ZoneKind.Sommet ? SummitGate + new Vector2(0f, -1.2f) : ForestGate + new Vector2(1.6f, 0f);
+        public static Vector2 ReturnPosition => Kind == ZoneKind.Sommet ? SummitGate + new Vector2(0f, -1.2f)
+            : Kind == ZoneKind.Biome ? BiomeReturn : ForestGate + new Vector2(1.6f, 0f);
 
         public static readonly string[] DungeonNames = { "Mine abandonnée", "Temple englouti", "Tour des yokai" };
 
@@ -74,6 +76,8 @@ namespace Village.Plus
             var path = P.Game.CreateSprite("Sentier du sommet", PlusArt.Door("8fb4d0"), SummitGate, transform);
             P.Solid(path.gameObject, 2f, 0.5f);
             P.Prop(path.gameObject, p => "Sentier du sommet gelé", p => RimuruStory.UseSummit());
+
+            BuildBiomeGates();
         }
 
         // ------------------------------------------------------------------ Entrer / sortir
@@ -107,6 +111,7 @@ namespace Village.Plus
                 case ZoneKind.Mine: BuildMine(); arrival = At(3f, 3f); Light(new Color(0.5f, 0.45f, 0.45f), 0.3f); break;
                 case ZoneKind.Temple: BuildTemple(); arrival = At(3f, 3f); Light(new Color(0.4f, 0.6f, 0.75f), 0.35f); break;
                 case ZoneKind.Tour: BuildTower(); arrival = At(3f, 3f); Light(new Color(0.55f, 0.4f, 0.65f), 0.35f); break;
+                case ZoneKind.Biome: BuildBiomeDungeon(); arrival = At(3f, 3f); Light(BiomeLight, 0.4f); break;
                 default: BuildSummit(); arrival = At(11f, 3f); Light(new Color(0.65f, 0.78f, 1f), 0.8f); break;
             }
             P.Teleport(arrival);
@@ -152,6 +157,7 @@ namespace Village.Plus
             blocks.Clear();
             plates.Clear();
             lanterns.Clear();
+            ClearBiome();
             door = null;
             area?.Destroy();
             area = null;
@@ -403,7 +409,7 @@ namespace Village.Plus
             door = null;
             AudioManager.Play(Sfx.Build);
             P.Say("La porte s'ouvre !", "Le mur s'enfonce dans le sol. Quelque chose remue dans la salle du fond…", 4f);
-            StartCoroutine(Ambush());
+            StartCoroutine(kind == ZoneKind.Biome ? BiomeGuards() : Ambush());
         }
 
         IEnumerator Ambush()
@@ -471,17 +477,24 @@ namespace Village.Plus
         void BuildMine()
         {
             BuildDungeon("Mine abandonnée", "Grotte", new Color(0.32f, 0.28f, 0.28f), "« Trois pierres, trois dalles. Pousse, ne tire pas. Si tout se bloque, le levier remet chaque pierre à sa place. »");
+            PushRoom(PlusArt.Block(), "Bloc de pierre", Rock);
+            Decorate(61);
+        }
+
+        /// <summary>L'énigme des blocs, dans la salle de gauche (aussi dans l'épave et la pyramide).</summary>
+        void PushRoom(Sprite blockSprite, string blockName, Sprite pillar)
+        {
             foreach (var c in new[] { new Vector2Int(5, 13), new Vector2Int(9, 13), new Vector2Int(13, 6) })
                 plates.Add((c, Put("Dalle", PlusArt.Plate(false), At(c.x + 0.5f, c.y), 0f, -50)));
             foreach (var c in new[] { new Vector2Int(5, 8), new Vector2Int(9, 10), new Vector2Int(10, 6) })
             {
-                var sr = Put("Bloc de pierre", PlusArt.Block(), At(c.x + 0.5f, c.y));
+                var sr = Put(blockName, blockSprite, At(c.x + 0.5f, c.y));
                 P.Solid(sr.gameObject, 0.95f, 0.9f);
                 var b = new Block { t = sr.transform, cell = c, start = c };
                 blocks.Add(b);
                 P.Prop(sr.gameObject, p => door == null ? null : "Pousser le bloc", p => Push(b, p));
             }
-            foreach (var c in Pillars) Put("Pilier", Rock, At(c.x + 0.5f, c.y), 0.95f);
+            foreach (var c in Pillars) Put("Pilier", pillar, At(c.x + 0.5f, c.y), 0.95f);
             var lever = Put("Levier", StoryWorld.Brazier(false), At(2f, 6f), 0.6f);
             P.Prop(lever.gameObject, p => door == null ? null : "Tirer le levier (remettre les blocs)", p =>
             {
@@ -490,7 +503,6 @@ namespace Village.Plus
                 CheckPlates();
                 return true;
             });
-            Decorate(61);
         }
 
         bool Push(Block b, PlayerInteractor p)
@@ -543,6 +555,13 @@ namespace Village.Plus
         void BuildTemple()
         {
             BuildDungeon("Temple englouti", "Grotte", new Color(0.2f, 0.32f, 0.4f), "« L'eau se souvient. Écoute la cloche, regarde les dalles s'éveiller, puis réveille-les dans le même ordre. »");
+            MelodyRoom(GameArt.Building(BuildingId.Clochette), "Cloche engloutie", "Faire sonner la cloche (écouter la mélodie)", 5);
+            Decorate(71);
+        }
+
+        /// <summary>L'énigme de la mélodie : écouter, puis réveiller les dalles dans le même ordre (aussi dans la grotte de glace et la hutte noyée).</summary>
+        void MelodyRoom(Sprite bellSprite, string bellName, string bellHint, int notes)
+        {
             for (int i = 0; i < PlateSpots.Length; i++)
             {
                 int index = i;
@@ -551,7 +570,7 @@ namespace Village.Plus
                 plates.Add((new Vector2Int(i, 0), sr));
             }
             melody.Clear();
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < notes; i++)
             {
                 int n;
                 do n = UnityEngine.Random.Range(0, 4); while (i > 0 && n == melody[i - 1]);
@@ -559,9 +578,8 @@ namespace Village.Plus
             }
             heard = -1;
             playing = false;
-            var bell = Put("Cloche engloutie", GameArt.Building(BuildingId.Clochette), At(9f, 10.5f), 0.8f);
-            P.Prop(bell.gameObject, p => door == null ? null : "Faire sonner la cloche (écouter la mélodie)", p => { if (!playing) StartCoroutine(PlayMelody()); return true; });
-            Decorate(71);
+            var bell = Put(bellName, bellSprite, At(9f, 10.5f), 0.8f);
+            P.Prop(bell.gameObject, p => door == null ? null : bellHint, p => { if (!playing) StartCoroutine(PlayMelody()); return true; });
         }
 
         IEnumerator PlayMelody()
@@ -612,6 +630,16 @@ namespace Village.Plus
         void BuildTower()
         {
             BuildDungeon("Tour des yokai", "Grotte", new Color(0.28f, 0.2f, 0.34f), "« Cinq flammes en cercle. Toucher l'une réveille aussi ses deux voisines… ou les endort. Que toutes brillent ! »");
+            RingRoom(PlusArt.Lantern, "Lanterne de pierre", "Toucher la lanterne", new Color(1f, 0.8f, 0.4f));
+            Decorate(81);
+        }
+
+        Func<bool, Sprite> ringLook = PlusArt.Lantern;
+
+        /// <summary>L'énigme des cinq flammes en cercle (aussi dans le sanctuaire rouge et la forge éteinte).</summary>
+        void RingRoom(Func<bool, Sprite> look, string name, string hint, Color flame)
+        {
+            ringLook = look;
             lit = new bool[5];
             // On part de lanternes allumées et on en touche au hasard : il y a toujours une solution
             for (int i = 0; i < 5; i++) lit[i] = true;
@@ -621,9 +649,9 @@ namespace Village.Plus
             {
                 int index = i;
                 float a = Mathf.PI / 2f + i * Mathf.PI * 2f / 5f;
-                var sr = Put("Lanterne de pierre", PlusArt.Lantern(lit[i]), At(9f + Mathf.Cos(a) * 4f, 9.5f + Mathf.Sin(a) * 3.6f), 0.7f);
-                lanterns.Add((sr, Glow(sr.transform, new Vector3(0f, 0.8f, 0f), new Color(1f, 0.8f, 0.4f), 3f, 1f)));
-                P.Prop(sr.gameObject, p => door == null ? null : "Toucher la lanterne", p =>
+                var sr = Put(name, look(lit[i]), At(9f + Mathf.Cos(a) * 4f, 9.5f + Mathf.Sin(a) * 3.6f), 0.7f);
+                lanterns.Add((sr, Glow(sr.transform, new Vector3(0f, 0.8f, 0f), flame, 3f, 1f)));
+                P.Prop(sr.gameObject, p => door == null ? null : hint, p =>
                 {
                     Toggle(index);
                     AudioManager.Play(Sfx.Spirit);
@@ -633,14 +661,13 @@ namespace Village.Plus
                 });
             }
             ShowLanterns();
-            Decorate(81);
         }
 
         void Toggle(int i) { foreach (int k in new[] { (i + 4) % 5, i, (i + 1) % 5 }) lit[k] = !lit[k]; }
 
         void ShowLanterns()
         {
-            for (int i = 0; i < lanterns.Count; i++) { lanterns[i].sr.sprite = PlusArt.Lantern(lit[i]); lanterns[i].light.enabled = lit[i]; }
+            for (int i = 0; i < lanterns.Count; i++) { lanterns[i].sr.sprite = ringLook(lit[i]); lanterns[i].light.enabled = lit[i]; }
         }
 
         // ------------------------------------------------------------------ Le sommet gelé (la fin de l'histoire de Rimuru)
