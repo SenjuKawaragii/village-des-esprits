@@ -20,14 +20,14 @@ Liste copiée le 17/12/2026. On les fait une par une, quand tu le dis. ✅ = cod
 ## L'exploration
 11. ✅ ⭐ Un brouillard sur la carte, qui s'efface en explorant — codé le 19/12/2026, pas encore testé
 12. ❌ ~~Des tours de guet qui révèlent la région~~ — abandonnée (19/12/2026)
-13. Des grottes au hasard, différentes chaque semaine
-14. Un pourcentage d'exploration par biome, avec récompenses
-15. Des messages en bouteille menant à des trésors
-16. Des passages secrets derrière les cascades
-17. Des stèles qui racontent l'ancien monde
-18. Des énigmes de temple avec blocs à pousser
-19. Un grappin
-20. Une pelle pour creuser partout
+13. ❌ ~~Des grottes au hasard, différentes chaque semaine~~ — abandonnée (19/12/2026)
+14. ✅ Un pourcentage d'exploration par biome, avec récompenses — codé le 19/12/2026, pas encore testé
+15. ✅ Des messages en bouteille menant à des trésors — codé le 19/12/2026, pas encore testé
+16. ✅ Des passages secrets derrière les cascades (quatre cascades sur huit) — codé le 19/12/2026, pas encore testé
+17. ✅ Des stèles qui racontent l'ancien monde — codé le 19/12/2026, pas encore testé
+18. ✅ Des énigmes de temple avec blocs à pousser — codé le 19/12/2026, pas encore testé
+19. ❌ ~~Un grappin~~ — abandonnée (19/12/2026)
+20. ❌ ~~Une pelle pour creuser partout~~ — abandonnée (19/12/2026)
 
 ## La bande
 21. ⭐ Recruter 2 coéquipiers parmi les habitants rencontrés
