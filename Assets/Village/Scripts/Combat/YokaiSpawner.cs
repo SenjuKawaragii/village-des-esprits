@@ -147,6 +147,7 @@ namespace Village.Combat
             go.AddComponent<PlayerMotor>();
             var y = go.AddComponent<Yokai>();
             y.Setup(kind, body, netId, puppet);
+            if (!puppet) Plus.NewGamePlus.Toughen(y); // plus solides en Nouvelle partie +
             return y;
         }
     }

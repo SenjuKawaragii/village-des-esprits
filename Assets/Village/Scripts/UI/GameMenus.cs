@@ -39,7 +39,9 @@ namespace Village.UI
             BuildOptions(canvas.transform);
             BuildJoin(canvas.transform);
 
-            ShowTitle();
+            // Nouvelle partie + : on vient de relancer la scène, la partie commence tout de suite
+            if (Plus.NewGamePlus.Pending()) NewGame();
+            else ShowTitle();
         }
 
         void Update()
