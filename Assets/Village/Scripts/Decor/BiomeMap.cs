@@ -34,6 +34,13 @@ namespace Village.Decor
             new Vector2(-134f, -32f), new Vector2(-72f, -134f), new Vector2(38f, -134f), new Vector2(134f, -70f),
         };
 
+        /// <summary>L'entrée du mini-donjon de chaque biome (voir Plus/ZonesBiome), sur la ligne du biome, plus loin que le grand lieu.</summary>
+        public static readonly Vector2[] Dungeons =
+        {
+            new Vector2(112f, -14f), new Vector2(126f, 124f), new Vector2(14f, 136f), new Vector2(-122f, 128f),
+            new Vector2(-134f, 12f), new Vector2(-130f, -124f), new Vector2(-14f, -138f), new Vector2(126f, -128f),
+        };
+
         static readonly Vector2 Oasis = new Vector2(-6f, -120f);
 
         static float N(Vector2 p, float size, float shift) => VillageArt.Noise(p.x / size + shift, p.y / size + shift * 1.7f);
@@ -76,11 +83,12 @@ namespace Village.Decor
             return false;
         }
 
-        /// <summary>Près d'un grand lieu ou d'un coffre : pas d'eau, pas de lave, et rien ne pousse.</summary>
+        /// <summary>Près d'un grand lieu, d'un coffre ou d'un donjon : pas d'eau, pas de lave, et rien ne pousse.</summary>
         public static bool Cleared(Vector2 p, float extra = 0f)
         {
             foreach (var c in Centers) if (Vector2.Distance(p, c) < 12f + extra) return true;
             foreach (var c in Chests) if (Vector2.Distance(p, c) < 4f + extra) return true;
+            foreach (var c in Dungeons) if (Vector2.Distance(p, c) < 4.5f + extra) return true;
             return false;
         }
 

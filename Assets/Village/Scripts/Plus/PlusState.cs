@@ -114,6 +114,9 @@ namespace Village.Plus
         public int biomeChests;  // les coffres anciens des biomes (un bit par coffre, voir Decor/Biomes)
         public int eventsDone;   // les événements réussis (voir WorldEvents)
         public int tripDay, tripState, tripCount, tripSeen, findMask;
+        // Les mini-donjons des biomes (voir ZonesBiome) : réussis (un bit par biome) et le jour du dernier coffre
+        public int biomeDungeons;
+        public int[] biomeDungeonDay = new int[8];
 
         /// <summary>Les 12 premières compétences sont des talents, les suivantes des techniques.</summary>
         public const int PassiveCount = 12, SkillCount = 24;
@@ -142,6 +145,7 @@ namespace Village.Plus
             if (armorOn == null || armorOn.Length != 5) Array.Resize(ref armorOn, 5);
             if (sideQuests == null) sideQuests = new List<QuestSave>();
             if (dungeonBest == null || dungeonBest.Length != 3) Array.Resize(ref dungeonBest, 3);
+            if (biomeDungeonDay == null || biomeDungeonDay.Length != 8) Array.Resize(ref biomeDungeonDay, 8);
         }
     }
 
