@@ -248,12 +248,12 @@ namespace Village.Plus
                 var d = RuinRooms.All[i];
                 if (Looted(i)) searched++;
                 bool repaired = d.site >= 0 && StoryManager.State.ruinsRepaired.Contains(d.site);
-                if (shown[2] && !repaired) Pin(d.door + new Vector2(0f, -1f), MapArt.Icon(Looted(i) ? "lieu_vu" : "lieu"), 26f);
+                if (shown[2] && !repaired && Fog.Seen(d.door)) Pin(d.door + new Vector2(0f, -1f), MapArt.Icon(Looted(i) ? "lieu_vu" : "lieu"), 26f);
             }
 
             if (shown[2]) for (int i = 0; i < 8; i++) if (SeenLand(BigMap.FirstFar + i) && !Decor.Biomes.Opened(i)) Pin(Decor.BiomeMap.Chests[i], JournalArt.SwordChest(i % 5, false), 34f);
             if (shown[2]) for (int i = 0; i < 8; i++) if (SeenLand(BigMap.FirstFar + i)) Pin(Decor.BiomeMap.Dungeons[i], Zones.GateSprite(i), 30f);
-            if (shown[2]) foreach (var s in FoxStone.All) if (s != null) Pin((Vector2)s.transform.position + new Vector2(0f, 0.5f), s.GetComponent<SpriteRenderer>().sprite, 30f);
+            if (shown[2]) foreach (var s in FoxStone.All) if (s != null && Fog.Seen(s.transform.position)) Pin((Vector2)s.transform.position + new Vector2(0f, 0.5f), s.GetComponent<SpriteRenderer>().sprite, 30f);
 
             if (shown[0])
             {
@@ -282,6 +282,7 @@ namespace Village.Plus
                 if (Treasure.StepArea.HasValue) Pin(Treasure.StepArea.Value, MapArt.Icon("zone"), 44f * zoom);
                 if (VillageLife.RumorTarget.HasValue) Pin(VillageLife.RumorTarget.Value, MapArt.Icon("rumeur"), 44f, true);
                 if (Surprises.Target.HasValue) Pin(Surprises.Target.Value, MapArt.Icon("rumeur"), 48f, true);
+                if (NightQuests.Target.HasValue) Pin(NightQuests.Target.Value, MapArt.Icon("rumeur"), 48f, true);
                 if (RimuruStory.Target.HasValue) Pin(RimuruStory.Target.Value, MapArt.Icon("quete_rimuru"), 48f, true);
                 var q = StoryManager.MapTarget;
                 if (q.HasValue) Pin(q.Value, MapArt.Icon("quete"), 48f, true);
@@ -300,7 +301,7 @@ namespace Village.Plus
             info.text = $"<color=#ffd98a>{LifeManager.SeasonName(LifeManager.CurrentSeason)}, jour {LifeManager.DayOfSeason}/{LifeManager.SeasonLength}</color>\n"
                 + $"Habitants : {(VillageManager.Instance != null ? VillageManager.Instance.Residents.Count : 0)}\n"
                 + $"Maisons et lieux du village réparés : {StoryManager.State.ruinsRepaired.Count}/{StoryWorld.Sites.Length}\n"
-                + $"Lieux abandonnés fouillés : {searched}/{RuinRooms.All.Length}  ·  terres : {lands}/{BigMap.Lands.Length}\nCoffres des grands yokai : {Vault.Count}/{Vault.Total}  ·  épées : {SwordChests.Count}/{SwordChests.Total}";
+                + $"Lieux abandonnés fouillés : {searched}/{RuinRooms.All.Length}  ·  terres : {lands}/{BigMap.Lands.Length}  ·  carte : {Fog.Percent} %\nCoffres des grands yokai : {Vault.Count}/{Vault.Total}  ·  épées : {SwordChests.Count}/{SwordChests.Total}";
             flagText.text = Flag.HasValue ? $"<color=#ff9ab8>Ton repère</color> : à {Mathf.RoundToInt(Vector2.Distance(Here, Flag.Value))} pas, {Direction(Flag.Value - Here)}.\nUne flèche rose t'y emmène."
                 : "Clique sur la carte pour poser un repère.\nMolette : zoomer. Glisser : se déplacer.";
             removeButton.gameObject.SetActive(Flag.HasValue);
@@ -615,6 +616,7 @@ namespace Village.Plus
 
             stamps.Sort((a, b) => b.y.CompareTo(a.y));
             foreach (var s in stamps) s.draw();
+            Fog.Dust(c, Cell); // ce qu'on n'a pas encore découvert reste poussiéreux
             Compass(c, N - 34, 34);
             return c.ToSprite("Carte", new Vector2(0.5f, 0.5f));
         }

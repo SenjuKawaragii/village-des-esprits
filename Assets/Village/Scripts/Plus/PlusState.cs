@@ -125,6 +125,20 @@ namespace Village.Plus
         public bool campSet;
         public float campX, campY;
 
+        // Le brouillard de la carte : une case de 5 × 5 tuiles par bit (60 × 60 cases), voir Fog.cs
+        public int[] fog = new int[Fog.Words];
+        public bool fogReady;
+        // La renommée dans chaque biome, les lettres des habitants lointains, les titres (voir Fame.cs)
+        public int[] biomeRep = new int[8];
+        public List<int> farMail = new List<int>();
+        public int farMailDay;
+        public int titlesWon, titleOn;
+        // Les quêtes de la nuit (voir NightQuests.cs)
+        public int nightQuest = -1, nightKey = -1, nightProgress, nightQuestsDone;
+        public float nightX, nightY;
+        // Les souvenirs du passé déjà revécus (un bit chacun), et le nombre de « Nouvelle partie + »
+        public int memoriesSeen, ngPlus;
+
         /// <summary>Les 12 premières compétences sont des talents, les suivantes des techniques.</summary>
         public const int PassiveCount = 12, SkillCount = 24;
 
@@ -154,6 +168,9 @@ namespace Village.Plus
             if (dungeonBest == null || dungeonBest.Length != 3) Array.Resize(ref dungeonBest, 3);
             if (biomeDungeonDay == null || biomeDungeonDay.Length != 8) Array.Resize(ref biomeDungeonDay, 8);
             if (biomeFinds == null) biomeFinds = new List<int>();
+            if (fog == null || fog.Length != Fog.Words) Array.Resize(ref fog, Fog.Words);
+            if (biomeRep == null || biomeRep.Length != 8) Array.Resize(ref biomeRep, 8);
+            if (farMail == null) farMail = new List<int>();
         }
     }
 

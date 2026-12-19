@@ -50,6 +50,11 @@ namespace Village.Plus
             go.AddComponent<Decor.BiomeLife>();
             go.AddComponent<Decor.Boat>();
             go.AddComponent<Camp>();
+            go.AddComponent<Fog>();
+            go.AddComponent<Fame>();
+            go.AddComponent<NightQuests>();
+            go.AddComponent<Memories>();
+            go.AddComponent<NewGamePlus>();
             go.AddComponent<WorldEvents>();
             go.AddComponent<VillageLife>();
             go.AddComponent<RimuruStory>();
