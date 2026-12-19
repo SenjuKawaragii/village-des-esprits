@@ -34,6 +34,7 @@ namespace Village.Building
                 case BuildingId.Dalles: return 2;
                 case BuildingId.Cloture: case BuildingId.Portail: return 3;
                 case BuildingId.Muret: return 4;
+                case BuildingId.Muraille: return 7;
                 case BuildingId.Haie: return 5;
                 case BuildingId.Ruisseau: case BuildingId.Passerelle: return 6;
                 default: return 0;
@@ -80,6 +81,7 @@ namespace Village.Building
                     case BuildingId.Dalles: return Ground(GameArt.CobblePixels(3), mask, H("4c4752"), "Dalles");
                     case BuildingId.Cloture: return Fence(mask);
                     case BuildingId.Muret: return Solid(mask, 4f, 2f, 6, colour == 1 ? new[] { "a8825a", "c9a474", "e6c998" } : new[] { "6b6676", "8f8a9a", "b9b4c2" }, true, "Muret");
+                    case BuildingId.Muraille: return Solid(mask, 1f, 1f, 13, new[] { "4a4656", "77728a", "a8a2b6" }, true, "Muraille");
                     case BuildingId.Haie: return Solid(mask, 3f, 3f, 8, new[] { "2f5c34", "437a3e", "66a04e" }, false, "Haie", colour == 1 ? "f4a0c0" : colour == 2 ? "fff4dc" : null);
                     case BuildingId.Ruisseau: return Stream(mask, false);
                     case BuildingId.Passerelle: return Stream(mask, true);
@@ -210,7 +212,7 @@ namespace Village.Building
         {
             var list = Colours(id);
             colour = list == null ? 0 : Mathf.Clamp(colour, 0, list.Length - 1);
-            if (Group(id) > 0) return Tile(id, id == BuildingId.Passerelle ? N | S : id == BuildingId.Cloture || id == BuildingId.Muret || id == BuildingId.Haie || id == BuildingId.Ruisseau ? E | W : 0, colour);
+            if (Group(id) > 0) return Tile(id, id == BuildingId.Passerelle ? N | S : id == BuildingId.Cloture || id == BuildingId.Muret || id == BuildingId.Muraille || id == BuildingId.Haie || id == BuildingId.Ruisseau ? E | W : 0, colour);
             switch (id)
             {
                 case BuildingId.GrandArbre: return PackArt.Load("Decor/GrandArbre" + (int)Life.LifeManager.CurrentSeason) ?? Pine();
@@ -238,6 +240,10 @@ namespace Village.Building
                 case BuildingId.Fontaine: return Fountain(0);
                 case BuildingId.ArbreVoeux: return WishTree();
                 case BuildingId.Confettis: return Cannon();
+                case BuildingId.MaisonConseil: return TownArt.CouncilHall();
+                case BuildingId.GrandMarche: return TownArt.GrandMarket();
+                case BuildingId.TourGuet: return TownArt.Watchtower();
+                case BuildingId.Chateau: return TownArt.Castle();
                 default: return null;
             }
         }

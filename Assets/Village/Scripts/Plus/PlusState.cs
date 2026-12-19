@@ -143,6 +143,9 @@ namespace Village.Plus
         public int[] explored = new int[8];
         public int stelesRead, fallsFound, templesDone;
         public int bottleDay = -1, hideout = -1, bottlesRead, hideoutsDug;
+        // La ville qui grandit (voir Town) : le rang du village (0 = hameau … 4 = capitale), et les piquets des habitants
+        public int townRank, ordersDone, ordersDay = -1;
+        public List<TownOrder> orders = new List<TownOrder>();
 
         /// <summary>Les 12 premières compétences sont des talents, les suivantes des techniques.</summary>
         public const int PassiveCount = 12, SkillCount = 24;
@@ -177,6 +180,8 @@ namespace Village.Plus
             if (biomeRep == null || biomeRep.Length != 8) Array.Resize(ref biomeRep, 8);
             if (farMail == null) farMail = new List<int>();
             if (explored == null || explored.Length != 8) Array.Resize(ref explored, 8);
+            if (orders == null) orders = new List<TownOrder>();
+            orders.RemoveAll(o => o == null);
         }
     }
 

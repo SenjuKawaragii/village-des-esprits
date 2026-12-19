@@ -301,7 +301,8 @@ namespace Village.Building
             if (info == null) { SetTool(Tool.None); return; }
             if (!Unlocked(info))
             {
-                HUD.Instance?.Toast($"{info.name} : se débloque plus tard dans l'histoire ({Story.StoryManager.QuestTitle(info.unlockQuest)}).", 4f);
+                if (!RankOk(info)) HUD.Instance?.Toast($"{info.name} : se débloque quand le village devient {Plus.Town.Names[Plus.Town.RankFor(info.id)].ToLower()} (Maison du conseil).", 4f);
+                else HUD.Instance?.Toast($"{info.name} : se débloque plus tard dans l'histoire ({Story.StoryManager.QuestTitle(info.unlockQuest)}).", 4f);
                 return;
             }
             SetTool(Tool.Place);
@@ -314,7 +315,22 @@ namespace Village.Building
 
         /// <summary>Débloqué par l'histoire ? (en coop chez un ami : tout est disponible)</summary>
         public static bool Unlocked(BuildingInfo info) =>
-            !info.hidden && (info.unlockQuest <= 0 || Network.NetSession.IsClientOnly || Story.StoryManager.State.quest >= info.unlockQuest);
+            !info.hidden && (info.unlockQuest <= 0 || Network.NetSession.IsClientOnly || Story.StoryManager.State.quest >= info.unlockQuest) && RankOk(info);
+
+        /// <summary>Le village a-t-il le rang qu'il faut ? (voir Plus/Town)</summary>
+        static bool RankOk(BuildingInfo info) => Network.NetSession.IsClientOnly || Plus.Town.RankFor(info.id) <= Plus.Town.Rank;
+
+        /// <summary>Pourrait-on poser ça ici, avec « margin » cases libres tout autour ? (pour les demandes des habitants)</summary>
+        public bool CanBuildAt(BuildingInfo b, Vector2Int o, int margin)
+        {
+            var around = new Vector2Int(margin, margin);
+            for (int x = -margin; x < b.size.x + margin; x++)
+                for (int y = -margin; y < b.size.y + margin; y++)
+                    if (occupied.ContainsKey(new Vector2Int(o.x + x, o.y + y))) return false;
+            if (!CanPlace(b, o, out _)) return false;
+            var center = new Vector2(o.x + b.size.x / 2f, o.y + b.size.y / 2f);
+            return Physics2D.OverlapBox(center, (Vector2)(b.size + around * 2) - new Vector2(0.2f, 0.2f), 0f) == null;
+        }
 
         void Flip()
         {
@@ -427,6 +443,7 @@ namespace Village.Building
             if (history.Count > 40) history.RemoveAt(0);
             Celebrate(step.b, selected);
             if (!selected.walkable) Villagers.VillageNews.Built(selected.id);
+            Plus.Town.Built(selected, o);
             if (Plus.Roles.Is(Plus.Role.Batisseur))
                 foreach (var c in selected.cost) if (c.amount >= 4) Plus.P.Give(c.item, c.amount / 4);
         }
@@ -653,6 +670,9 @@ namespace Village.Building
             {
                 float half = VillageGame.Instance.mapHalfSize;
                 if (o.x < -half || o.y < -half || o.x + b.size.x > half || o.y + b.size.y > half) { no = "C'est hors du village."; return false; }
+                // Les limites du village, qui reculent à chaque rang (voir Plus/Town)
+                if (!Network.NetSession.IsClientOnly && !Plus.Town.Inside(o, b.size) && !(moving != null && moving.origin == o)) { no = Plus.Town.OutsideText; return false; }
+                if (Plus.Town.Unique(b.id) && moving == null && Plus.Town.Count(b.id) > 0) { no = $"{b.name} : il n'y en a qu'un dans tout le village."; return false; }
             }
 
             for (int x = 0; x < b.size.x; x++)
@@ -876,7 +896,7 @@ namespace Village.Building
             {
                 bool open = Unlocked(e.info);
                 e.icon.color = open ? Color.white : new Color(0.15f, 0.15f, 0.2f, 0.8f);
-                e.cost.text = open ? CostLine(e.info) : "<color=#c0b4cc>Plus tard dans l'histoire</color>";
+                e.cost.text = open ? CostLine(e.info) : !RankOk(e.info) ? $"<color=#c0b4cc>Rang : {Plus.Town.Names[Plus.Town.RankFor(e.info.id)]}</color>" : "<color=#c0b4cc>Plus tard dans l'histoire</color>";
             }
             goalsText.text = "Défis " + BuilderGoals.Summary;
             var room = Interiors.InteriorManager.Current;

@@ -272,6 +272,8 @@ namespace Village
         LanternePierre, BancOmbrelle, Caisses, BoisEmpile, CharretteFleurs, PorteVillage, PetitTorii, ArcheLampions, Pagode, Moulin, BorneRenard, StatueKurama, Koinobori,
         // Loisirs
         Balancoire, Taiko, FeuDeCamp, Fontaine, ArbreVoeux, Confettis,
+        // La ville qui grandit (voir Plus/Town)
+        MaisonConseil, GrandMarche, Muraille, TourGuet, Chateau,
     }
 
     /// <summary>Les onglets du menu Construire.</summary>
@@ -459,6 +461,15 @@ namespace Village
             B(BuildingId.Fontaine, "Fontaine", "Lance une pièce : un vœu par jour peut se réaliser", BuildCategory.Loisirs, 2, 2, C(0, 25), beauty: 6, unlock: QPlace),
             B(BuildingId.ArbreVoeux, "Arbre à vœux", "Accroche un papier washi : un cadeau t'attend le lendemain", BuildCategory.Loisirs, 3, 1, C(15, 0, ItemId.Papier, 2), beauty: 5, unlock: QPlace),
             B(BuildingId.Confettis, "Canon à confettis", "Action : BOUM !", BuildCategory.Loisirs, 1, 1, C(5, 0, ItemId.Papier, 1), beauty: 1),
+
+            // ---- La ville qui grandit (voir Plus/Town : le rang du village débloque les suivantes)
+            B(BuildingId.MaisonConseil, "Maison du conseil", "Une seule : on y fait grandir le village (hameau, village, bourg, ville, capitale)", BuildCategory.Village, 4, 2, C(20, 30, ItemId.Planche, 10), beauty: 8, unlock: QPlace),
+            B(BuildingId.GrandMarche, "Grand marché", "Rang Bourg : 4 pièces par habitant chaque matin", BuildCategory.Village, 4, 2,
+                new[] { new Cost(ItemId.Bois, 20), new Cost(ItemId.Planche, 20), new Cost(ItemId.Brique, 15) }, null, 10),
+            B(BuildingId.Muraille, "Muraille", "Rang Ville : un rempart de pierre, qui se raccorde tout seul", BuildCategory.Village, 1, 1, C(0, 6), beauty: 0),
+            B(BuildingId.TourGuet, "Tour de guet", "Rang Ville : protège le quartier des yokai et tire deux flèches", BuildCategory.Village, 2, 2, C(10, 30, ItemId.Lingot, 4), beauty: 4),
+            B(BuildingId.Chateau, "Château", "Rang Capitale, un seul : la fierté du pays. Double les impôts", BuildCategory.Village, 6, 4,
+                new[] { new Cost(ItemId.Planche, 40), new Cost(ItemId.Brique, 60), new Cost(ItemId.LingotOr, 8), new Cost(ItemId.Cristal, 6) }, null, 40),
         };
 
         public static BuildingInfo Get(BuildingId id) => All[(int)id];

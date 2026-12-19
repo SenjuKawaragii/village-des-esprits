@@ -16,6 +16,19 @@ namespace Village.Combat
         const float HouseRadius = 6f;
 
         static readonly List<Vector2> houses = new List<Vector2>();
+        static readonly List<float> radius = new List<float>();   // la distance protégée de chaque point
+
+        /// <summary>Les grands bâtiments de la ville protègent plus loin (voir Plus/Town).</summary>
+        static float RadiusOf(BuildingId id)
+        {
+            switch (id)
+            {
+                case BuildingId.TourGuet: return 11f;
+                case BuildingId.Chateau: return 14f;
+                case BuildingId.MaisonConseil: case BuildingId.GrandMarche: return 9f;
+                default: return HouseRadius;
+            }
+        }
         static float nextLook;
 
         static void Look()
@@ -23,14 +36,16 @@ namespace Village.Combat
             if (Time.unscaledTime < nextLook && nextLook - Time.unscaledTime < 3f) return;
             nextLook = Time.unscaledTime + 2f;
             houses.Clear();
+            radius.Clear();
             if (BuildMode.Instance == null) return;
             foreach (var b in BuildMode.Instance.Buildings)
             {
                 if (b == null) continue;
                 var info = BuildingDatabase.Get(b.id);
-                if (info.Furniture || !(info.house || info.Enterable)) continue;
+                float r = RadiusOf(b.id);
+                if (info.Furniture || !(info.house || info.Enterable || r > HouseRadius)) continue;
                 var at = new Vector2(b.origin.x + info.size.x / 2f, b.origin.y + info.size.y / 2f);
-                if (!Core.Contains(at)) houses.Add(at);
+                if (!Core.Contains(at)) { houses.Add(at); radius.Add(r); }
             }
         }
 
@@ -39,7 +54,7 @@ namespace Village.Combat
         {
             if (p.x > Core.xMin - margin && p.x < Core.xMax + margin && p.y > Core.yMin - margin && p.y < Core.yMax + margin) return true;
             Look();
-            foreach (var h in houses) if (Vector2.Distance(p, h) < HouseRadius + margin) return true;
+            for (int i = 0; i < houses.Count; i++) if (Vector2.Distance(p, houses[i]) < radius[i] + margin) return true;
             return false;
         }
 

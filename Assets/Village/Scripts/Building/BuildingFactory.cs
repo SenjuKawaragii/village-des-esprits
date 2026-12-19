@@ -239,6 +239,24 @@ namespace Village.Building
                     break;
 
                 case BuildingId.Moulin: go.AddComponent<Mill>(); break;
+
+                // ---- La ville qui grandit (voir Plus/Town)
+                case BuildingId.MaisonConseil:
+                    go.AddComponent<Plus.CouncilHall>();
+                    foreach (float x in new[] { -1.2f, 1.2f }) NightLight.Create(go.transform, new Vector3(x, 0.9f, 0f), Warm, 2.2f, 0.8f);
+                    break;
+                case BuildingId.GrandMarche:
+                    go.AddComponent<Plus.GrandMarket>();
+                    foreach (float x in new[] { -1.6f, 1.6f }) NightLight.Create(go.transform, new Vector3(x, 1.4f, 0f), Warm, 2.5f, 0.9f);
+                    break;
+                case BuildingId.TourGuet:
+                    go.AddComponent<Plus.Watchtower>();
+                    NightLight.Create(go.transform, new Vector3(0f, 2.9f, 0f), Warm, 3f, 0.9f);
+                    break;
+                case BuildingId.Chateau:
+                    go.AddComponent<Plus.Castle>();
+                    foreach (var at in new[] { new Vector3(-2f, 2.4f, 0f), new Vector3(2f, 2.4f, 0f), new Vector3(0f, 4.2f, 0f), new Vector3(0f, 6f, 0f) }) NightLight.Create(go.transform, at, Warm, 3f, 0.9f);
+                    break;
                 case BuildingId.Balancoire: go.AddComponent<SwingRide>(); break;
                 case BuildingId.Taiko: go.AddComponent<TaikoDrum>(); break;
                 case BuildingId.ArbreVoeux: go.AddComponent<WishTree>(); break;

@@ -291,6 +291,7 @@ namespace Village.Plus
                 if (RimuruStory.Target.HasValue) Pin(RimuruStory.Target.Value, MapArt.Icon("quete_rimuru"), 48f, true);
                 var q = StoryManager.MapTarget;
                 if (q.HasValue) Pin(q.Value, MapArt.Icon("quete"), 48f, true);
+                foreach (var o in Town.Pins()) Pin(o.at, MapArt.Icon("lieu"), 40f);
             }
 
             if (Flag.HasValue) Pin(Flag.Value + new Vector2(1.1f, 3.2f) / zoom, MapArt.Icon("repere"), 44f);
@@ -304,7 +305,7 @@ namespace Village.Plus
             }
 
             info.text = $"<color=#ffd98a>{LifeManager.SeasonName(LifeManager.CurrentSeason)}, jour {LifeManager.DayOfSeason}/{LifeManager.SeasonLength}</color>\n"
-                + $"Habitants : {(VillageManager.Instance != null ? VillageManager.Instance.Residents.Count : 0)}\n"
+                + $"{Town.RankName} · habitants : {(VillageManager.Instance != null ? VillageManager.Instance.Residents.Count : 0)}\n"
                 + $"Maisons et lieux du village réparés : {StoryManager.State.ruinsRepaired.Count}/{StoryWorld.Sites.Length}\n"
                 + $"Lieux abandonnés fouillés : {searched}/{RuinRooms.All.Length}  ·  terres : {lands}/{BigMap.Lands.Length}  ·  carte : {Fog.Percent} %\nCoffres des grands yokai : {Vault.Count}/{Vault.Total}  ·  épées : {SwordChests.Count}/{SwordChests.Total}";
             flagText.text = Flag.HasValue ? $"<color=#ff9ab8>Ton repère</color> : à {Mathf.RoundToInt(Vector2.Distance(Here, Flag.Value))} pas, {Direction(Flag.Value - Here)}.\nUne flèche rose t'y emmène."
