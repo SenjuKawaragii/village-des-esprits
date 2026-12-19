@@ -134,7 +134,11 @@ namespace Village.Character
     /// <summary>Sauvegarde de l'apparence sur la machine (PlayerPrefs).</summary>
     public static class AppearanceStore
     {
-        const string Key = "village.apparence";
+        // Une apparence par emplacement de partie (le premier garde l'ancienne clé)
+        static string KeyOf(int slot) => slot <= 0 ? "village.apparence" : $"village.apparence.{slot + 1}";
+        static string Key => KeyOf(Village.Save.SaveSystem.Slot);
+
+        public static void Forget(int slot) { PlayerPrefs.DeleteKey(KeyOf(slot)); PlayerPrefs.Save(); }
 
         public static bool HasSaved => PlayerPrefs.HasKey(Key);
 

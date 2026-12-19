@@ -127,6 +127,7 @@ namespace Village.Plus
             WorldEvents.Refresh();
             Decor.Biomes.Refresh();
             Decor.Boat.Refresh();
+            Decor.BiomeLife.ResetAll();
             Camp.Refresh();
             Villagers.Friends.Refresh();
             Villagers.VillageNews.Reset();

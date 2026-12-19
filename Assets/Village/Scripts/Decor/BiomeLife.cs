@@ -55,6 +55,15 @@ namespace Village.Decor
         static bool jumping;
         public static bool Jumping => jumping;
 
+        /// <summary>Nouvelle partie ou chargement : rien ne passe d'une partie à l'autre (froid, tempêtes).</summary>
+        public static void ResetAll()
+        {
+            Exposure = 0f;
+            warned = false;
+            warmUntil = coolUntil = nextDrain = 0f;
+            for (int i = 0; i < 8; i++) { stormUntil[i] = 0f; stormNext[i] = Time.time + Random.Range(60f, 200f); }
+        }
+
         void Awake() => instance = this;
         void OnDestroy() { if (instance == this) instance = null; }
 

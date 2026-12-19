@@ -94,17 +94,30 @@ namespace Village.UI
             // Solo
             soloPage = Page(t, "Solo");
             PageTitle(soloPage, "Solo");
-            continueButton = MenuButton(soloPage, "Continuer", 0, () => StartGame(true, false));
-            continueInfo = SubLabel(continueButton);
-            MenuButton(soloPage, "Nouvelle partie", 1, () => StartGame(false, false));
-            MenuButton(soloPage, "Retour", 2, () => ShowPage(mainPage));
+            // Trois emplacements de partie, sans lien entre eux : une partie pleine se continue, une vide commence
+            for (int i = 0; i < SaveSystem.Slots; i++)
+            {
+                int slot = i;
+                slotButtons[i] = MenuButton(soloPage, $"Partie {i + 1}", i, () => PickSlot(slot));
+                slotInfos[i] = SubLabel(slotButtons[i]);
+                eraseButtons[i] = UIFactory.MakeButton(soloPage, "Effacer", () => EraseSlot(slot), 26);
+                eraseButtons[i].GetComponent<RectTransform>().Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(410f, 60f - i * 115f), new Vector2(170f, 70f));
+            }
+            continueButton = slotButtons[0];
+            MenuButton(soloPage, "Retour", SaveSystem.Slots, () => ShowPage(mainPage));
 
             // Multijoueur
             multiPage = Page(t, "Multijoueur");
             PageTitle(multiPage, "Multijoueur (jusqu'à 4)");
             hostContinueButton = MenuButton(multiPage, "Héberger ma partie", 0, () => StartGame(true, true));
             hostContinueInfo = SubLabel(hostContinueButton);
-            hostNewButton = MenuButton(multiPage, "Héberger une nouvelle partie", 1, () => StartGame(false, true));
+            hostNewButton = MenuButton(multiPage, "Héberger une nouvelle partie", 1, () =>
+            {
+                int free = SaveSystem.FreeSlot(); // jamais par-dessus une partie existante
+                if (free < 0) { multiInfo.text = "Les trois emplacements sont pleins : efface d'abord une partie (Solo → Effacer)."; return; }
+                SaveSystem.Slot = free;
+                StartGame(false, true);
+            });
             joinButton = MenuButton(multiPage, "Rejoindre un ami", 2, OpenJoin);
             MenuButton(multiPage, "Retour", 3, () => ShowPage(mainPage));
             multiInfo = UIFactory.Label(multiPage, "", 26);
@@ -113,6 +126,45 @@ namespace Village.UI
         }
 
         Transform mainPage, soloPage, multiPage;
+        readonly Button[] slotButtons = new Button[SaveSystem.Slots], eraseButtons = new Button[SaveSystem.Slots];
+        readonly Text[] slotInfos = new Text[SaveSystem.Slots];
+        int eraseArmed = -1;
+        float eraseUntil;
+
+        void RefreshSlots()
+        {
+            for (int i = 0; i < SaveSystem.Slots; i++)
+            {
+                bool full = SaveSystem.HasSaveIn(i);
+                slotButtons[i].GetComponentInChildren<Text>().text = full ? $"Partie {i + 1}" : $"Partie {i + 1} : nouvelle partie";
+                slotInfos[i].text = full ? SaveSystem.SaveSummary(i) : "Emplacement libre";
+                eraseButtons[i].gameObject.SetActive(full);
+                eraseButtons[i].GetComponentInChildren<Text>().text = eraseArmed == i ? "Sûr ?" : "Effacer";
+            }
+        }
+
+        /// <summary>Choisir un emplacement : on continue la partie qui s'y trouve, ou on en commence une nouvelle.</summary>
+        void PickSlot(int slot)
+        {
+            SaveSystem.Slot = slot;
+            StartGame(SaveSystem.HasSaveIn(slot), false);
+        }
+
+        /// <summary>Effacer demande deux clics (le second dans les 3 secondes).</summary>
+        void EraseSlot(int slot)
+        {
+            AudioManager.Play(Sfx.Click);
+            if (eraseArmed != slot || Time.unscaledTime > eraseUntil)
+            {
+                eraseArmed = slot;
+                eraseUntil = Time.unscaledTime + 3f;
+                RefreshSlots();
+                return;
+            }
+            eraseArmed = -1;
+            SaveSystem.Erase(slot);
+            RefreshSlots();
+        }
         Button firstMainButton, hostContinueButton, hostNewButton, joinButton;
         Text hostContinueInfo, multiInfo;
 
@@ -146,12 +198,12 @@ namespace Village.UI
             multiPage.gameObject.SetActive(page == multiPage);
 
             bool hasSave = SaveSystem.HasSave;
-            string summary = hasSave ? SaveSystem.SaveSummary() : "Aucune sauvegarde";
+            string summary = hasSave ? $"Partie {SaveSystem.Slot + 1} : {SaveSystem.SaveSummary()}" : "Aucune sauvegarde";
             if (page == soloPage)
             {
-                continueButton.interactable = hasSave;
-                continueInfo.text = summary;
-                Select(hasSave ? continueButton : null);
+                eraseArmed = -1;
+                RefreshSlots();
+                Select(slotButtons[SaveSystem.Slot]);
             }
             else if (page == multiPage)
             {

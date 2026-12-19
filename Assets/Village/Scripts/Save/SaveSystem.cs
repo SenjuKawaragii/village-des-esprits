@@ -70,8 +70,35 @@ namespace Village.Save
         /// <summary>Vrai une fois une partie lancée (nouvelle ou chargée) : on peut alors sauvegarder.</summary>
         public bool GameStarted { get; private set; }
 
-        public static string FilePath => Path.Combine(Application.persistentDataPath, "village_sauvegarde.json");
+        // Trois emplacements de partie, sans aucun lien entre eux. Le premier garde l'ancien nom de fichier (anciennes parties).
+        public const int Slots = 3;
+        const string SlotKey = "village.emplacement";
+
+        /// <summary>L'emplacement de la partie en cours (0, 1 ou 2), gardé sur la machine pour le prochain lancement.</summary>
+        public static int Slot
+        {
+            get => Mathf.Clamp(PlayerPrefs.GetInt(SlotKey, 0), 0, Slots - 1);
+            set { PlayerPrefs.SetInt(SlotKey, Mathf.Clamp(value, 0, Slots - 1)); PlayerPrefs.Save(); }
+        }
+
+        public static string PathOf(int slot) => Path.Combine(Application.persistentDataPath, slot <= 0 ? "village_sauvegarde.json" : $"village_sauvegarde_{slot + 1}.json");
+        public static string FilePath => PathOf(Slot);
         public static bool HasSave => File.Exists(FilePath);
+        public static bool HasSaveIn(int slot) => File.Exists(PathOf(slot));
+
+        /// <summary>Efface une partie (et l'apparence gardée pour cet emplacement).</summary>
+        public static void Erase(int slot)
+        {
+            if (HasSaveIn(slot)) File.Delete(PathOf(slot));
+            AppearanceStore.Forget(slot);
+        }
+
+        /// <summary>Le premier emplacement libre (-1 s'ils sont tous pris).</summary>
+        public static int FreeSlot()
+        {
+            for (int i = 0; i < Slots; i++) if (!HasSaveIn(i)) return i;
+            return -1;
+        }
 
         void Awake() => Instance = this;
 
@@ -292,12 +319,14 @@ namespace Village.Save
         }
 
         /// <summary>Texte affiché sur le bouton "Continuer" du menu principal.</summary>
-        public static string SaveSummary()
+        public static string SaveSummary() => SaveSummary(Slot);
+
+        public static string SaveSummary(int slot)
         {
-            if (!HasSave) return null;
+            if (!HasSaveIn(slot)) return null;
             try
             {
-                var d = JsonUtility.FromJson<SaveData>(File.ReadAllText(FilePath));
+                var d = JsonUtility.FromJson<SaveData>(File.ReadAllText(PathOf(slot)));
                 return $"{d.appearance.name} · jour {d.day} · {d.savedAt}";
             }
             catch
