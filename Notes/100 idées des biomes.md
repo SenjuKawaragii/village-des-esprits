@@ -8,14 +8,14 @@ Liste copiée le 17/12/2026. On les fait une par une, quand tu le dis. ✅ = cod
 ## Les biomes
 1. ✅ ⭐ Un mini-donjon par biome (grotte de glace, pyramide, épave…) — codé le 19/12/2026, pas encore testé, voir [[Refonte du village]]
 2. ✅ ⭐ Un boss yokai original par biome, avec son trophée — codé le 19/12/2026 avec l'idée 1, pas encore testé
-3. Dangers du pays : froid dans la neige, chaleur dans le désert
-4. Tempêtes de sable, blizzards et pluies de cendres
-5. Une barque pour naviguer, avec des îles au large
-6. Glisser sur les lacs gelés
-7. Des lianes pour traverser les rivières de la jungle
-8. Des sables mouvants qui mènent à des salles cachées
-9. Des champignons qui font rebondir
-10. Un campement à poser pour dormir n'importe où
+3. ✅ Dangers du pays : froid dans la neige, chaleur dans le désert — codé le 19/12/2026, pas encore testé
+4. ✅ Tempêtes de sable, blizzards et pluies de cendres — codé le 19/12/2026, pas encore testé
+5. ✅ Une barque pour naviguer, avec des îles au large — codé le 19/12/2026, pas encore testé
+6. ✅ Glisser sur les lacs gelés — codé le 19/12/2026, pas encore testé
+7. ✅ Des lianes pour traverser les rivières de la jungle — codé le 19/12/2026, pas encore testé
+8. ✅ Des sables mouvants qui mènent à des salles cachées — codé le 19/12/2026, pas encore testé
+9. ✅ Des champignons qui font rebondir — codé le 19/12/2026, pas encore testé
+10. ✅ Un campement à poser pour dormir n'importe où — codé le 19/12/2026, pas encore testé
 
 ## L'exploration
 11. ⭐ Un brouillard sur la carte, qui s'efface en explorant
