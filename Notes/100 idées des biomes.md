@@ -30,16 +30,16 @@ Liste copiée le 17/12/2026. On les fait une par une, quand tu le dis. ✅ = cod
 20. ❌ ~~Une pelle pour creuser partout~~ — abandonnée (19/12/2026)
 
 ## La bande
-21. ⭐ Recruter 2 coéquipiers parmi les habitants rencontrés
-22. Un talent par coéquipier : archer, garde, soigneur, ninja
-23. Des attaques combinées avec eux
-24. Des ordres simples : attaque, défends, reste
-25. Une quête personnelle pour chacun
-26. De l'équipement à leur donner
-27. Des discussions entre eux pendant la marche
-28. Une cabane de bande à améliorer
-29. Envoyer des coéquipiers en mission pendant ton absence
-30. Un rival qui revient te défier, toujours plus fort
+21. ✅ ⭐ Recruter 2 coéquipiers parmi les habitants rencontrés (ou les créer) — codé le 19/12/2026, pas encore testé, voir [[La bande]]
+22. ✅ Un talent par coéquipier : archer, garde, soigneur, ninja — codé le 19/12/2026, pas encore testé, voir [[La bande]]
+23. ✅ Des attaques combinées avec eux — codé le 19/12/2026, pas encore testé, voir [[La bande]]
+24. ❌ ~~Des ordres simples : attaque, défends, reste~~ — abandonnée (19/12/2026)
+25. ✅ Une quête personnelle pour chacun — codé le 19/12/2026, pas encore testé, voir [[La bande]]
+26. ✅ De l'équipement à leur donner — codé le 19/12/2026, pas encore testé, voir [[La bande]]
+27. ✅ Des discussions entre eux pendant la marche — codé le 19/12/2026, pas encore testé, voir [[La bande]]
+28. ✅ Une cabane de bande à améliorer — codé le 19/12/2026, pas encore testé, voir [[La bande]]
+29. ✅ Envoyer des coéquipiers en mission pendant ton absence — codé le 19/12/2026, pas encore testé, voir [[La bande]]
+30. ✅ Un rival qui revient te défier, toujours plus fort — codé le 19/12/2026, pas encore testé, voir [[La bande]]
 
 ## Le combat
 31. ⭐ Une parade au bon moment, qui étourdit l'ennemi

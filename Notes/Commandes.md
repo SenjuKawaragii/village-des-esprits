@@ -22,6 +22,7 @@ Retour à l'[[Accueil]]
 | Personnage | P | — | Bouton Perso |
 | Journal (quêtes, compétences, recettes, calendrier…) | J | — | Bouton Journal |
 | Carte | M | — | Bouton Carte |
+| La bande (coéquipiers, missions, cabane) | L | — | Journal → Bande, ou parler à la cabane |
 | Sac | I | — | Bouton Sac |
 | Coup spécial de l'arme en main | R | Gâchette droite (RT) | Bouton Spécial |
 | Techniques apprises (3 emplacements) | X, V, T | — | Boutons de technique |
