@@ -11,6 +11,7 @@ Coffre de notes du jeu. Ouvre ce dossier (`C:\Users\lerat\anime\Notes`) dans Obs
 - [[Coop en ligne]]
 - [[Monde des esprits]] (ancienne version)
 - [[Refonte du village]]
+- [[Ville et rangs]] : hameau → capitale, demandes des habitants, limites
 - [[Idées en suspens]]
 - [[Compte rendu]]
 - [[Graphismes]]
