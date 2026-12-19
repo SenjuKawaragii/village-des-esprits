@@ -1,6 +1,6 @@
 # Grande histoire (16/12/2026, compilée, pas encore testée en jeu)
 
-Retour à l'[[Accueil]] · [[Autres mondes]] · [[Combat et yokai]]
+Retour à l'[[Accueil]] · [[Autres mondes]] · [[Combat et yokai]] · La suite : [[Les Mille Lanternes]]
 
 **Attention, cette page raconte la fin.**
 
