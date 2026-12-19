@@ -28,7 +28,7 @@ namespace Village.Plus
         }
 
         static int Repaired => StoryManager.State != null && StoryManager.State.ruinsRepaired != null ? StoryManager.State.ruinsRepaired.Count : 0;
-        static bool StoryDone { get { var (done, total) = StoryManager.QuestCount; return total > 0 && done >= total; } }
+        static bool StoryDone => StoryManager.FirstBookDone; // le premier livre (Orochi) : la suite ne reprend rien
         static bool FoxFriend => Spirits.SpiritCompanion.Instance != null && Spirits.SpiritCompanion.Instance.Befriended;
 
         /// <summary>Toujours ajouter à la fin (la sauvegarde garde un bit par souvenir).</summary>

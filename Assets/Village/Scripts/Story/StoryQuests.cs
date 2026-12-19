@@ -274,9 +274,13 @@ namespace Village.Story
             var saga = Saga();
             foreach (var q in saga) q.objectives = Steps(q.steps);
             saga[saga.Length - 1].onComplete = () => StartCoroutine(Epilogue());
+            // La suite : « Les Mille Lanternes » (SagaLanterns.cs)
+            var lanterns = Lanterns();
+            foreach (var q in lanterns) q.objectives = Steps(q.steps);
             int first = quests.Length;
-            System.Array.Resize(ref quests, first + saga.Length);
+            System.Array.Resize(ref quests, first + saga.Length + lanterns.Length);
             saga.CopyTo(quests, first);
+            lanterns.CopyTo(quests, first + saga.Length);
         }
     }
 }

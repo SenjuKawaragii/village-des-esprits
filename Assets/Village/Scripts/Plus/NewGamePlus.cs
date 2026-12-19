@@ -28,7 +28,7 @@ namespace Village.Plus
             public int[] armorOn, armorRune, gearUp, gearRune;
         }
 
-        static bool StoryDone { get { var (done, total) = StoryManager.QuestCount; return total > 0 && done >= total; } }
+        static bool StoryDone => StoryManager.FirstBookDone; // le premier livre (Orochi) : la suite ne reprend rien
 
         /// <summary>On peut recommencer : l'histoire est finie, et on joue seul.</summary>
         public static bool Allowed => P.Started && StoryDone && !Network.NetSession.Active;

@@ -44,6 +44,8 @@ namespace Village.Story
         public string target;           // Vaincre : une espèce ou un monde (null = n'importe où)
         public Func<int> count;         // Compter
         public int amount = 1;
+        public Shot[] cine;             // une cinématique avant les répliques (ou avant le combat)
+        public Shot[] cineAfter;        // une cinématique à la fin de l'étape
 
         public int Target => kind == SagaKind.Chercher ? spots.Length : kind == SagaKind.Vaincre || kind == SagaKind.Compter ? amount : 1;
     }
@@ -120,7 +122,7 @@ namespace Village.Story
         void TickSaga()
         {
             if (fight != null) { TickFight(); if (fight != null) return; }
-            if (Time.time < nextStage || SceneUI.Playing) return;
+            if (Time.time < nextStage || SceneUI.Playing || Cinema.Playing) return;
             nextStage = Time.time + 0.25f;
             int i = ActiveStep(out var s);
             string key = "";
@@ -151,7 +153,7 @@ namespace Village.Story
                     if (!s.temp || !PackArt.Has) break;
                     var sheet = SideQuests.Sheet(s.who);
                     if (sheet == null) break;
-                    var npc = RealmNpc.Create(s.who, sheet, s.who == "Hoshin" ? new Color(0.75f, 0.92f, 1f, 0.82f) : Color.white, StageSpot(s.at), StageRoot, 0.5f);
+                    var npc = RealmNpc.Create(s.who, sheet, GuestTint(s.who), StageSpot(s.at), StageRoot, 0.5f);
                     npc.hint = () => $"Parler à {s.who}";
                     npc.talk = () => Speak(i, s);
                     npc.alert = () => true;
@@ -177,7 +179,7 @@ namespace Village.Story
                     {
                         if (fight != null || SceneUI.Playing) return false;
                         Vector2 at = mark.transform.position;
-                        Play(s.lines, null, _ => StartFight(i, s, at));
+                        Cinema.Play(s.cine, () => Play(s.lines, null, _ => StartFight(i, s, at)));
                         return true;
                     }, 1f);
                     props.Add(mark.gameObject);
@@ -199,12 +201,13 @@ namespace Village.Story
                 if (s.found[rank].IndexOf('|') > 0) Play(new[] { s.found[rank] }, null, _ => Recheck());
                 else P.Say("Indice", s.found[rank], 6f);
             }
+            if (rank + 1 >= s.spots.Length && s.after == null && s.cineAfter != null) { Cinema.Play(s.cineAfter, Recheck); return true; }
             if (rank + 1 >= s.spots.Length && s.after == null && s.found != null && i == quests[state.quest].objectives.Length - 1)
             {
                 nextCheck = Time.time + 5f; // le temps de lire le dernier indice avant la récompense
                 return true;
             }
-            if (rank + 1 >= s.spots.Length && s.after != null) Play(s.after, null, _ => Recheck());
+            if (rank + 1 >= s.spots.Length && s.after != null) Play(s.after, null, _ => Cinema.Play(s.cineAfter, Recheck));
             Recheck();
             return true;
         }
@@ -242,7 +245,7 @@ namespace Village.Story
                     return;
                 }
             }
-            Play(s.lines, s.choices, c =>
+            Cinema.Play(s.cine, () => Play(s.lines, s.choices, c =>
             {
                 void End()
                 {
@@ -250,11 +253,11 @@ namespace Village.Story
                     if (s.kind == SagaKind.Apporter && !P.Inv.Pay(s.cost)) return;
                     Note("e" + i);
                     AudioManager.Play(Sfx.Spirit);
-                    Recheck();
+                    Cinema.Play(s.cineAfter, Recheck);
                 }
                 if (s.replies != null && c >= 0 && c < s.replies.Length) Play(new[] { s.replies[c] }, null, _ => End());
                 else End();
-            });
+            }));
         }
 
         static Sprite note;
@@ -338,12 +341,13 @@ namespace Village.Story
                 fight = null;
                 SagaAlly.DismissAll();
                 Skills.AddXp(15);
-                Play(f.step.after, null, _ =>
+                var after = f.step;
+                Play(after.after, null, _ =>
                 {
                     if (state.quest != quest || Noted("e" + i) > 0) return;
                     Note("e" + i);
                     AudioManager.Play(Sfx.Spirit);
-                    Recheck();
+                    Cinema.Play(after.cineAfter, Recheck);
                 });
                 stage = "";
                 nextStage = Time.time + 1f;

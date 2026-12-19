@@ -149,7 +149,7 @@ namespace Village.Plus
 
         static int LandsFound { get { int n = 0; for (int i = 0; i < BigMap.Lands.Length; i++) if ((S.landsSeen & (1 << i)) != 0) n++; return n; } }
         static int RanksAtLeast(int r) { int n = 0; for (int b = 0; b < 8; b++) if (Rank(b) >= r) n++; return n; }
-        static bool StoryDone { get { var (done, total) = StoryManager.QuestCount; return total > 0 && done >= total; } }
+        static bool StoryDone => StoryManager.FirstBookDone; // le premier livre (Orochi) : la suite ne reprend rien
         static int Bits(int v) { int n = 0; for (int i = 0; i < 31; i++) if ((v & (1 << i)) != 0) n++; return n; }
 
         /// <summary>Toujours ajouter à la fin : la sauvegarde garde le numéro de chaque titre.</summary>

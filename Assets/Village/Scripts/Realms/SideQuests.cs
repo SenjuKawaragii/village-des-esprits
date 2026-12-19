@@ -1047,6 +1047,7 @@ namespace Village.Realms
             if (name == "Genzo") return Portrait(new Giver { sheet = "Master" });
             if (name == "Kurama") return KuramaArt.Portrait(KitsuPowers.Look, KitsuPowers.Tails);
             if (name == "Le visage") name = "Sora";
+            if (Story.StoryManager.IsGuest(name) && PackArt.Has) { var t = Sheet(name); var s = t != null ? PackArt.Instance.CharacterSheet(t) : null; if (s != null && s.Length > 0) return s[0]; }
             int perso = PersoArt.IndexOf(name);
             return perso >= 0 && PackArt.Has ? PackArt.Instance.CharacterSheet(PersoArt.Sheet(perso))[0] : null;
         }

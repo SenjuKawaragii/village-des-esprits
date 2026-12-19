@@ -757,7 +757,7 @@ namespace Village.Story
 
         void Check()
         {
-            if (Plus.SceneUI.Playing) return; // on finit d'abord la conversation
+            if (Plus.SceneUI.Playing || Cinema.Playing) return; // on finit d'abord la conversation (ou la cinématique)
             if (completing || !state.introDone || quests == null || state.quest >= quests.Length) { RefreshTracker(); return; }
             var q = quests[state.quest];
             bool all = true;

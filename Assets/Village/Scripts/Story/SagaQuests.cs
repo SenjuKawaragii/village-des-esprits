@@ -646,8 +646,8 @@ namespace Village.Story
             "Et Kurama s'endormit au milieu, une oreille levée. La gauche.",
             "On raconte qu'un jour, {nom} arriva dans un village en ruine, sous la tempête, et dit :",
             "« Je vais le reconstruire. Pierre après pierre. »",
-            "FIN",
-            "… Enfin. Il reste des radis à planter. Merci d'avoir joué.",
+            "FIN DU PREMIER LIVRE",
+            "… Mais le lendemain matin, au bord du monde, le brouillard se mit à reculer.",
         };
     }
 }
