@@ -229,6 +229,50 @@ namespace Village.Realms
             new Giver { id = "enji", name = "Enji", role = "dernier forgeron des cendres", world = "terres", sheet = "Samurai", tint = Hex("ffc8a8"), spot = new Vector2(103f, -97.6f),
                 hello = "« Elle ronfle, hein ? Cette forge, c'est ma grand-mère qui l'a allumée. Personne n'a osé l'éteindre. Enji. »",
                 lines = new[] { "« La cendre, c'est le souvenir du feu. Le feu, lui, n'a aucune mémoire. »", "« Ne marche pas sur l'orange. C'est le seul conseil que je donne. Il est très bon. »" } },
+
+            // Les villages de la grande histoire (Story/SagaVillages, Core/BigMap) : chacun n'est là qu'à partir de son acte
+            // Kazeno, dans la prairie du sud (acte IX)
+            new Giver { id = "fuku", name = "Fuku", role = "doyenne de Kazeno", world = "terres", sheet = "Villager5", tint = Hex("fff2e6"), spot = new Vector2(-7.4f, -171.2f), since = Story.StoryVillages.Kazeno,
+                hello = "« Encore des visiteurs ! Entrez, j'ai du thé. Il est chaud, maintenant. Je ne m'en lasse pas. Fuku, pour vous servir. »",
+                lines = new[] { "« Un thé trop chaud, c'est un thé qui a des choses à dire. »", "« Goemon m'a écrit sur un papier. Il croit que je ne sais pas. Je l'ai encadré. »", "« Le vent est revenu, et avec lui, les rhumes. On ne peut pas tout avoir. »" } },
+            new Giver { id = "goemon", name = "Goemon", role = "meunier de Kazeno", world = "terres", sheet = "Villager2", tint = Hex("f4ecd8"), spot = new Vector2(-16.4f, -167.2f), since = Story.StoryVillages.Kazeno,
+                hello = "« Attention, ça tourne ! Ha ! J'adore dire ça. Goemon, meunier. Ma farine rit, maintenant. »",
+                lines = new[] { "« Mille ans à pousser un moulin à la main. J'ai des bras de lutteur et un dos de grand-père. »", "« Une galette aux radis ? C'est la spécialité. Depuis la semaine dernière. »", "« Le vent, c'est comme un ami : on ne le voit pas, mais on sait qu'il est là quand le linge sèche. »" } },
+            new Giver { id = "haruka", name = "Haru", role = "gardienne du vent", world = "terres", sheet = "Villager3", tint = Hex("e4f4ff"), spot = new Vector2(-0.4f, -165.2f), since = Story.StoryVillages.Kazeno,
+                hello = "« Oh ! Bonjour. Pardon, je regardais le ciel. Je m'appelle Haru… je crois. C'est écrit sur ma porte. »",
+                lines = new[] { "« Le vent ne m'appartient pas. C'est moi qui lui appartiens. Mais on s'arrange. »", "« Je siffle toujours aussi faux. Le vent s'en fiche, il vient quand même. »", "« Si tu as besoin de moi, siffle dans la plume. Pas trop fort, ça me décoiffe. »" } },
+            new Giver { id = "sui", name = "Sui", role = "petite fille de Kazeno", world = "terres", sheet = "Boy", tint = Hex("ffe4e4"), spot = new Vector2(-14.4f, -177.2f), since = Story.StoryVillages.Kazeno,
+                hello = "« T'as un cerf-volant ? Non ? Moi j'en ai un ! Enfin, je crois. Je m'appelle Sui ! »",
+                lines = new[] { "« Le nœud qui ne casse jamais, c'est un secret. Tout le monde le connaît. »", "« Grande sœur fait monter douze cerfs-volants à la fois. Moi trois. Bientôt quatre. »", "« Kurama court plus vite que le vent. Le vent n'est pas d'accord. »" } },
+            new Giver { id = "yasuke", name = "Yasuke", role = "berger de Kazeno", world = "terres", sheet = "Hunter", tint = Hex("e8e0d0"), spot = new Vector2(12.6f, -171.2f), since = Story.StoryVillages.Kazeno,
+                hello = "« Hm. Des étrangers. Yasuke, berger. Ne fais pas peur aux moutons, ils ont eu une longue semaine. Un long millénaire, plutôt. »",
+                lines = new[] { "« Mes moutons aiment la chanson de Sora. Je ne le lui dirai jamais. »", "« Au printemps, on tond. Tout le monde. Même les gens qui ont l'air pressés. »", "« Pardonner, c'est comme tondre : on y va doucement, sinon on coupe trop court. »" } },
+            // Takemura, dans les bambous de l'ouest (acte X)
+            new Giver { id = "seijun", name = "Seijun", role = "gardien des mots", world = "terres", sheet = "OldMan3", tint = Hex("f0ece0"), spot = new Vector2(-238.4f, 34.8f), since = Story.StoryVillages.Takemura,
+                hello = "« … »  Le vieil homme ne lève pas les yeux. Il trace un trait au pinceau, le regarde, et recommence.",
+                lines = new[] { "« Un nom, c'est une maison. Construis-en beaucoup, pour ceux que tu aimes. »", "« Ton trait est trop pressé. Comme toi. Comme tous les héros. »", "« Haru sifflait pendant la leçon. Je le lui reproche depuis mille ans. Ça me tient en forme. »" } },
+            new Giver { id = "kaya", name = "Kaya", role = "calligraphe de Takemura", world = "terres", sheet = "Woman", tint = Hex("e8f0e0"), spot = new Vector2(-244.4f, 28.8f), since = Story.StoryVillages.Takemura,
+                hello = "« Bienvenue à Takemura ! Mon panneau te dit bonjour. Je crois. Je suis Kaya, calligraphe. »",
+                lines = new[] { "« Mon panneau dit « Bienvenue, et essuyez-vous les pieds ». J'avais oublié la deuxième partie. »", "« Une lettre bien écrite, ça se lit avec les yeux et avec le cœur. Le cœur lit plus lentement. »", "« Je fais des calligraphies de noms. Le tien a un petit renard dedans, tu as vu ? »" } },
+            new Giver { id = "tsuru", name = "Tsuru", role = "apprenti calligraphe", world = "terres", sheet = "Boy", tint = Hex("e0f0ff"), spot = new Vector2(-234.4f, 26.8f), since = Story.StoryVillages.Takemura,
+                hello = "« Je m'appelle Tsuru ! J'apprends à écrire ! Mes lettres s'enfuient, mais je cours vite ! »",
+                lines = new[] { "« J'ai écrit « Tsuru » tout seul ! Le T est un peu penché. C'est mon style. »", "« Le maître dit que mon trait est timide. Moi je dis qu'il est poli. »", "« Je tiens l'encrier. C'est le rôle le plus important. Après le pinceau. Et la feuille. »" } },
+            new Giver { id = "bunzo", name = "Bunzō", role = "papetier de Takemura", world = "terres", sheet = "Villager6", tint = Hex("f4f0e4"), spot = new Vector2(-242.4f, 40.8f), since = Story.StoryVillages.Takemura,
+                hello = "« Ne touche pas, c'est frais ! … Bon, touche, mais doucement. Bunzō, papetier. Le meilleur papier des bambous. »",
+                lines = new[] { "« Un bon papier, ça boit l'encre comme un chat boit le lait : sans en mettre partout. »", "« J'ai fait du papier pour mille ans de lettres. Rokuro dit qu'il en reste à livrer. »", "« Un mot, ça se froisse. Une feuille aussi. Un papetier, non : il a l'habitude. »" } },
+            // Sakurazaka, sous les cerisiers du nord-est (acte XI)
+            new Giver { id = "sakuya", name = "Sakuya", role = "gardienne des fêtes", world = "terres", sheet = "Princess", tint = Hex("ffe0ec"), spot = new Vector2(157.6f, 142.8f), since = Story.StoryVillages.Sakurazaka,
+                hello = "« Bonjour ! Vous avez un ourlet à reprendre ? Je suis Sakuya. Je couds… je crois que je couds. »",
+                lines = new[] { "« Une danse, ça ne s'oublie pas. Ça s'endort. »", "« Tessai m'a gardé une place au premier rang pendant mille ans. Je lui dois une danse. Et un ourlet. »", "« Il n'est jamais trop tard pour une fête. Il est parfois un peu tôt. »" } },
+            new Giver { id = "mochi", name = "Mochi", role = "pâtissier de Sakurazaka", world = "terres", sheet = "Villager4", tint = Hex("fff0f4"), spot = new Vector2(147.6f, 130.8f), since = Story.StoryVillages.Sakurazaka,
+                hello = "« Goûte ! Goûte ! Ensuite on parle ! Mochi, pâtissier ! Oui, comme les gâteaux. Mes parents avaient de la suite dans les idées. »",
+                lines = new[] { "« Aujourd'hui ! J'adore dire aujourd'hui ! Mille ans de demain, ça use. »", "« Mochi au radis de Kazeno. C'est meilleur que ça en a l'air. C'est difficile, remarque. »", "« Un mochi par maison. Il y a beaucoup de maisons. J'ai beaucoup de travail. »" } },
+            new Giver { id = "ennosuke", name = "Ennosuke", role = "maître du théâtre", world = "terres", sheet = "Master", tint = Hex("ffe8d8"), spot = new Vector2(150f, 136.8f), since = Story.StoryVillages.Sakurazaka,
+                hello = "« Silence dans la salle ! … Ah, c'est un visiteur. Pardon. Ennosuke, maître du théâtre des pétales. J'ai crié pendant mille ans, j'ai la voix qui fatigue. »",
+                lines = new[] { "« Musique ! Lumières ! … Non, rien, c'est l'habitude. »", "« Un spectacle, c'est mille répétitions pour une seule fois. Nous, on a fait les répétitions. »", "« Les feux d'artifice, c'est comme les applaudissements : on n'en a jamais assez. »" } },
+            new Giver { id = "koume", name = "Koume", role = "petite spectatrice", world = "terres", sheet = "Village6", tint = Hex("ffe8f0"), spot = new Vector2(161.6f, 138.8f), since = Story.StoryVillages.Sakurazaka,
+                hello = "« J'ai un billet ! Premier rang ! Tu veux le voir ? Ne le touche pas ! Je m'appelle Koume ! »",
+                lines = new[] { "« Mon billet est en deux morceaux, maintenant. C'est la preuve que j'y suis allée. »", "« Quand je serai grande, je danserai comme Dame Sakuya. Ou je vendrai des mochi. Les deux, peut-être. »", "« Sous le cerisier, il y avait une petite fille avec une ombrelle. Elle avait l'air seule. »" } },
         };
 
         // ------------------------------------------------------------------ Les terres autour du village
@@ -254,7 +298,7 @@ namespace Village.Realms
             return l.center + l.arrive + new Vector2(Roamer(g) * 0.5f - 1.3f, -0.6f);
         }
 
-        static string LandName(Giver g) => BigMap.Lands[LandOf(g)].name + (Roamer(g) >= 0 ? ", aujourd'hui" : "");
+        static string LandName(Giver g) => g.since > 0 ? Decor.BiomeMap.VillageNear(g.spot) : BigMap.Lands[LandOf(g)].name + (Roamer(g) >= 0 ? ", aujourd'hui" : "");
 
         static int LandsFound { get { int n = 0; for (int i = 0; i < BigMap.Lands.Length; i++) if ((P.S.landsSeen & (1 << i)) != 0) n++; return n; } }
 
@@ -977,6 +1021,9 @@ namespace Village.Realms
 
         public static Texture2D Sheet(string name)
         {
+            // Un habitant appelé par son nom (un allié, un portrait) : sa vraie planche
+            var who = System.Array.Find(Givers, g => g.name == name);
+            if (who != null && who.sheet != name) name = who.sheet;
             int perso = PersoArt.IndexOf(name);
             if (perso >= 0) return PersoArt.Sheet(perso);
             int i = PackArt.VillagerIndexOf(name);
@@ -1014,6 +1061,9 @@ namespace Village.Realms
         static readonly Dictionary<string, RealmNpc> there = new Dictionary<string, RealmNpc>();
         static bool Arrived(Giver g) => g.since == 0 || Village.Story.StoryManager.State.quest >= g.since;
 
+        /// <summary>Ce personnage est déjà arrivé dans l'histoire (sinon, sa maison est vide).</summary>
+        public static bool IsHere(string id) { var g = Find(id); return g == null || Arrived(g); }
+
         // Pour la grande histoire : qui est où
         public static string NameOf(string id) => Find(id)?.name;
         public static RealmManager.Place? PlaceOf(string id)
@@ -1021,11 +1071,17 @@ namespace Village.Realms
             if (id == "genzo") return RealmManager.Place.Village;
             if (id == "yoru" && RealmManager.Instance != null && RealmManager.Instance.Where == RealmManager.Place.Hub) return RealmManager.Place.Hub;
             string world = Find(id)?.world;
+            if (world == "terres") return RealmManager.Place.Village;
             return world == "montagne" ? RealmManager.Place.Mountain : world == "ville" ? RealmManager.Place.City : world == "mer" ? RealmManager.Place.Sea : world == "mine" ? RealmManager.Place.Mine : world == "volcan" ? RealmManager.Place.Volcano : world == "village" ? RealmManager.Place.Village : (RealmManager.Place?)null;
         }
         public static Vector2? SpotOf(string id)
         {
-            if (!RealmManager.InRealm) return instance != null && instance.here.TryGetValue(id, out var v) && v != null ? (Vector2?)v.transform.position : null;
+            if (!RealmManager.InRealm)
+            {
+                if (instance != null && instance.here.TryGetValue(id, out var v) && v != null) return v.transform.position;
+                var far = Find(id); // un habitant des terres, encore trop loin pour être là : sa maison
+                return far != null && far.world == "terres" ? SpotIn(far) : (Vector2?)null;
+            }
             if (id == "yoru") id = "yoru2";
             return there.TryGetValue(id, out var n) && n != null ? (Vector2?)n.transform.position : null;
         }
@@ -1047,7 +1103,7 @@ namespace Village.Realms
             if (name == "Genzo") return Portrait(new Giver { sheet = "Master" });
             if (name == "Kurama") return KuramaArt.Portrait(KitsuPowers.Look, KitsuPowers.Tails);
             if (name == "Le visage") name = "Sora";
-            if (Story.StoryManager.IsGuest(name) && PackArt.Has) { var t = Sheet(name); var s = t != null ? PackArt.Instance.CharacterSheet(t) : null; if (s != null && s.Length > 0) return s[0]; }
+            if (Story.StoryManager.IsGuest(name) && PackArt.Has) { var t = Sheet(Story.StoryManager.Guest(name)); var s = t != null ? PackArt.Instance.CharacterSheet(t) : null; if (s != null && s.Length > 0) return s[0]; }
             int perso = PersoArt.IndexOf(name);
             return perso >= 0 && PackArt.Has ? PackArt.Instance.CharacterSheet(PersoArt.Sheet(perso))[0] : null;
         }
@@ -1122,7 +1178,7 @@ namespace Village.Realms
             {
                 if (g.world != "terres") continue;
                 Vector2 at = SpotIn(g);
-                bool near = P.Outside && Vector2.Distance(P.Player.transform.position, at) < 28f;
+                bool near = P.Outside && Arrived(g) && Vector2.Distance(P.Player.transform.position, at) < 28f; // ceux des villages de l'histoire : seulement quand on y arrive
                 here.TryGetValue(g.id, out var npc);
                 if (near && npc == null) here[g.id] = Make(g, at, transform);
                 else if (!near && npc != null) { Destroy(npc.gameObject); here.Remove(g.id); }
@@ -1157,8 +1213,9 @@ namespace Village.Realms
             foreach (var g in Givers)
                 if (g.world == "terres")
                 {
+                    if (!Arrived(g)) continue;
                     // Visible dès qu'on connaît le lieu, ou quand on a quelque chose à lui porter
-                    if ((P.S.landsSeen & (1 << LandOf(g))) != 0 || System.Array.Exists(All, d => Waiting(d, g.id)))
+                    if (g.since > 0 || (P.S.landsSeen & (1 << LandOf(g))) != 0 || System.Array.Exists(All, d => Waiting(d, g.id)))
                         yield return (SpotIn(g), Portrait(g), Known(g.id) ? g.name : "", new Color(0.75f, 0.92f, 0.6f));
                 }
                 else if (instance.here.TryGetValue(g.id, out var n) && n != null)

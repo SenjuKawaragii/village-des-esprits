@@ -277,10 +277,15 @@ namespace Village.Story
             // La suite : « Les Mille Lanternes » (SagaLanterns.cs)
             var lanterns = Lanterns();
             foreach (var q in lanterns) q.objectives = Steps(q.steps);
+            // Puis les villages : Kazeno, Takemura, Sakurazaka (SagaVillages.cs)
+            var villages = VillageActs();
+            foreach (var q in villages) q.objectives = Steps(q.steps);
             int first = quests.Length;
-            System.Array.Resize(ref quests, first + saga.Length + lanterns.Length);
+            System.Array.Resize(ref quests, first + saga.Length + lanterns.Length + villages.Length);
             saga.CopyTo(quests, first);
             lanterns.CopyTo(quests, first + saga.Length);
+            villages.CopyTo(quests, first + saga.Length + lanterns.Length);
+            CheckVillageNumbers();
         }
     }
 }

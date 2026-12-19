@@ -239,6 +239,7 @@ namespace Village.Plus
                 if (zoom > 3) foreach (var (pos, name) in Places) Plate(pos, name);
                 for (int i = 0; i < BigMap.Lands.Length; i++) if (zoom > 3 || i >= BigMap.FirstFar) Plate(BigMap.Lands[i].center, SeenLand(i) ? BigMap.Lands[i].name : "? ? ?");
                 if (zoom > 3) Plate(LifeManager.PondRect.center + new Vector2(0f, -3f), "Étang");
+                for (int i = 0; i < Decor.BiomeMap.Villages.Length; i++) if (Story.StoryVillages.Known(i)) Plate(Decor.BiomeMap.Villages[i] + new Vector2(0f, 6f), Decor.BiomeMap.VillageNames[i]);
             }
 
             int searched = 0, lands = 0;
@@ -567,7 +568,7 @@ namespace Village.Plus
                     });
                 }
             foreach (var h in BigMap.Houses)
-                if (h.id != BuildingId.Etal)
+                if (h.id != BuildingId.Etal && h.look != "lanterne")
                 {
                     var home = h;
                     Stamp(h.at.x, h.at.y, (x, y) => { if (home.id == BuildingId.Pagode) Temple(c, x, y); else House(c, x, y, 13, home.look == "refuge" ? "dfe9f0" : home.look != null ? "c85a38" : roofs.TryGetValue(home.id, out var r) ? r : "bd4046", false); });

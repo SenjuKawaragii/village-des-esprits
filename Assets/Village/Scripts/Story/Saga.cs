@@ -357,7 +357,7 @@ namespace Village.Story
             foreach (var word in f.step.waves[f.wave].Split(' '))
             {
                 bool duel = word[0] == '!';
-                var info = CreatureDatabase.Get(duel ? word.Substring(1) : word);
+                var info = SagaFoe(duel ? word.Substring(1) : word);
                 if (info == null) continue;
                 Vector2 at = StageSpotNear(f.at, duel ? 2f : 5f);
                 Sparkles.Burst(at + new Vector2(0f, 0.5f), new[] { info.color, Color.white }, 16, 4f, 0.6f);

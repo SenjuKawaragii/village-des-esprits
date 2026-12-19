@@ -21,8 +21,10 @@ namespace Village
         public Vector2 at;     // le milieu du bas
         public int style;
         public bool smoke = true;
-        public string look;    // un autre dessin que celui du bâtiment : refuge, tente, epave, forge
+        public string look;    // un autre dessin que celui du bâtiment : refuge, tente, epave, forge, lanterne (Decor/GreatLantern)
         public string who, name, text;
+        public int litFrom;    // lanterne : allumée à partir de cette quête de l'histoire ; et « lit », ce qu'on lit alors
+        public string lit;
     }
 
     /// <summary>
@@ -96,6 +98,31 @@ namespace Village
             new LandHouse { id = BuildingId.Etal, at = new Vector2(11f, -107f), who = "sunao", name = "Étal de l'oasis", smoke = false },
             new LandHouse { id = BuildingId.MaisonBois, look = "forge", at = new Vector2(106f, -95f), who = "enji", name = "Vieille forge", smoke = false },
             new LandHouse { id = BuildingId.MaisonBois, look = "tente", at = new Vector2(93f, -96f), name = "Tente noircie", smoke = false, text = "Elle a brûlé trois fois. Elle a gagné les trois fois." },
+            // Les villages de la grande histoire (Story/SagaVillages) : Kazeno, dans la prairie du sud
+            new LandHouse { id = BuildingId.Moulin, at = new Vector2(-18f, -166f), who = "goemon", name = "Moulin de Goemon", smoke = false },
+            new LandHouse { id = BuildingId.MaisonBois, at = new Vector2(-9f, -170f), who = "fuku", name = "Maison de Fuku" },
+            new LandHouse { id = BuildingId.MaisonRouge, at = new Vector2(-2f, -164f), who = "haru", name = "Maison de Haru" },
+            new LandHouse { id = BuildingId.MaisonOrange, at = new Vector2(-16f, -176f), who = "sui", name = "Maison de Sui" },
+            new LandHouse { id = BuildingId.MaisonPierre, at = new Vector2(11f, -170f), who = "yasuke", name = "Bergerie de Yasuke" },
+            new LandHouse { id = BuildingId.Moulin, at = new Vector2(-24f, -182f), name = "Vieux moulin", smoke = false, text = "Ses ailes ne tournent plus. Le vent passe à côté, comme s'il ne le reconnaissait pas." },
+            new LandHouse { id = BuildingId.LanternePierre, look = "lanterne", at = new Vector2(-2f, -184f), name = "Grande lanterne de Kazeno", smoke = false, litFrom = Story.StoryVillages.LitKazeno,
+                text = "Éteinte. Sur la pierre, un nom a été gratté jusqu'à disparaître.", lit = "Elle brille. Sur la pierre, en lettres neuves : « Haru, gardienne du vent ». Le vent tourne autour, content." },
+            // Takemura, dans les bambous de l'ouest
+            new LandHouse { id = BuildingId.GrandeMaison, at = new Vector2(-240f, 36f), who = "seijun", name = "École de calligraphie" },
+            new LandHouse { id = BuildingId.MaisonPierre, at = new Vector2(-246f, 30f), who = "kaya", name = "Maison de Kaya" },
+            new LandHouse { id = BuildingId.MaisonBois, at = new Vector2(-236f, 28f), who = "tsuru", name = "Maison de Tsuru" },
+            new LandHouse { id = BuildingId.MaisonOrange, at = new Vector2(-244f, 42f), who = "bunzo", name = "Papeterie de Bunzō" },
+            new LandHouse { id = BuildingId.Pagode, at = new Vector2(-222f, 34f), name = "Temple des mots", smoke = false, text = "Sur les murs, des milliers de mots peints. La moitié sont devenus des taches d'encre qui tremblent." },
+            new LandHouse { id = BuildingId.LanternePierre, look = "lanterne", at = new Vector2(-232f, 24f), name = "Grande lanterne de Takemura", smoke = false, litFrom = Story.StoryVillages.LitTakemura,
+                text = "Éteinte. Quelqu'un a écrit un nom dessus à l'encre. L'encre a coulé.", lit = "Elle brille. Le nom est peint, d'une main sûre : « Seijun, gardien des mots »." },
+            // Sakurazaka, sous les cerisiers du nord-est
+            new LandHouse { id = BuildingId.GrandeMaison, at = new Vector2(148f, 138f), who = "ennosuke", name = "Théâtre des pétales" },
+            new LandHouse { id = BuildingId.MaisonRouge, at = new Vector2(156f, 144f), who = "sakuya", name = "Maison de Sakuya" },
+            new LandHouse { id = BuildingId.Echoppe, at = new Vector2(146f, 132f), who = "mochi", name = "Échoppe à mochi" },
+            new LandHouse { id = BuildingId.Auberge, at = new Vector2(148f, 126f), name = "Auberge de la veille", text = "Les chambres sont prêtes depuis mille ans. Les draps sentent encore la fleur de cerisier." },
+            new LandHouse { id = BuildingId.MaisonOrange, at = new Vector2(160f, 140f), who = "koume", name = "Maison de Koume" },
+            new LandHouse { id = BuildingId.LanternePierre, look = "lanterne", at = new Vector2(160f, 148f), name = "Grande lanterne de Sakurazaka", smoke = false, litFrom = Story.StoryVillages.LitSakurazaka,
+                text = "Éteinte. Des pétales sont collés sur le nom, comme pour le cacher.", lit = "Elle brille. Sous les pétales : « Sakuya, gardienne des fêtes »." },
         };
 
         /// <summary>Appelé par VillageGame, avant que les autres scripts ne démarrent.</summary>

@@ -81,11 +81,13 @@ namespace Village.Decor
                 Glow(go, new Vector3(-0.8f, 0.9f, 0f), warm, 1.8f, 0.8f);
                 Glow(go, new Vector3(0.8f, 0.9f, 0f), warm, 1.8f, 0.8f);
             }
+            if (h.look == "lanterne") go.AddComponent<GreatLantern>().from = h.litFrom;
             if (h.smoke) go.AddComponent<ChimneySmoke>().from = new Vector2(info.size.x * 0.22f, sr.sprite != null ? sr.sprite.bounds.max.y - 0.7f : 2.5f);
             P.Prop(go, p => h.who != null ? $"Frapper : {h.name}" : $"Regarder : {h.name}", p =>
             {
-                if (h.who != null) SideQuests.TalkTo(h.who);
-                else P.Say(h.name, h.text, 5f);
+                if (h.who != null && SideQuests.IsHere(h.who)) SideQuests.TalkTo(h.who);
+                else if (h.who != null) P.Say(h.name, "Personne ne répond. Derrière la porte, tout est immobile, comme dans un tableau oublié.", 5f);
+                else P.Say(h.name, h.lit != null && GreatLantern.IsLit(h.litFrom) ? h.lit : h.text, 5f);
                 return true;
             });
         }
@@ -98,6 +100,7 @@ namespace Village.Decor
                 case "tente": return VolcanoArt.Tent();
                 case "epave": return SeaArt.Ship();
                 case "forge": return VolcanoArt.AncientForge();
+                case "lanterne": return GreatLantern.Art(false);
                 default: return null;
             }
         }

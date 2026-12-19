@@ -236,10 +236,23 @@ namespace Village.Decor
             return false;
         }
 
-        /// <summary>Près d'un grand lieu, d'un coffre, d'un donjon, d'une cascade, d'une stèle, d'un temple ou d'une cachette : pas d'eau, pas de lave, et rien ne pousse.</summary>
+        /// <summary>Les trois villages de la grande histoire (actes IX à XI) : Kazeno dans la prairie, Takemura dans les bambous, Sakurazaka sous les cerisiers.</summary>
+        public static readonly Vector2[] Villages = { new Vector2(-6f, -172f), new Vector2(-231f, 37f), new Vector2(142f, 142f) };
+        public static readonly string[] VillageNames = { "Kazeno", "Takemura", "Sakurazaka" };
+
+        /// <summary>Le nom du village le plus proche.</summary>
+        public static string VillageNear(Vector2 p)
+        {
+            int best = 0;
+            for (int i = 1; i < Villages.Length; i++) if (Vector2.Distance(p, Villages[i]) < Vector2.Distance(p, Villages[best])) best = i;
+            return VillageNames[best];
+        }
+
+        /// <summary>Près d'un grand lieu, d'un village, d'un coffre, d'un donjon, d'une cascade, d'une stèle, d'un temple ou d'une cachette : pas d'eau, pas de lave, et rien ne pousse.</summary>
         public static bool Cleared(Vector2 p, float extra = 0f)
         {
             foreach (var c in Centers) if (Vector2.Distance(p, c) < 12f + extra) return true;
+            foreach (var c in Villages) if (Vector2.Distance(p, c) < 20f + extra) return true;
             foreach (var c in Chests) if (Vector2.Distance(p, c) < 4f + extra) return true;
             foreach (var c in Dungeons) if (Vector2.Distance(p, c) < 4.5f + extra) return true;
             foreach (var (c, _) in Islands) if (Vector2.Distance(p, c) < 2f + extra) return true;
