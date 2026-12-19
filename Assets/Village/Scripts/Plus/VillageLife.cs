@@ -712,9 +712,10 @@ namespace Village.Plus
     /// <summary>La boîte aux lettres : le courrier des villageois, et des petits mots aux amis en coop.</summary>
     public class Mailbox : MonoBehaviour, IInteractable
     {
-        public string Hint(PlayerInteractor p) => VillageLife.HasMail ? "Boîte aux lettres : du courrier !" : "Boîte aux lettres";
+        public string Hint(PlayerInteractor p) => Fame.HasFarMail ? "Boîte aux lettres : une lettre de loin !" : VillageLife.HasMail ? "Boîte aux lettres : du courrier !" : "Boîte aux lettres";
         public bool Interact(PlayerInteractor p)
         {
+            if (Fame.HasFarMail) { Fame.ReadFarMail(); return true; } // d'abord les lettres des habitants lointains
             if (!Network.NetSession.Active) { VillageLife.ReadMail(); return true; }
             PlusNet.OpenSocial();
             return true;

@@ -275,6 +275,7 @@ namespace Village.Decor
         {
             if (Taken(key)) return false;
             P.S.biomeFinds.Add(key);
+            Fame.Gain(key >= 30000 ? (int)Biome.Champignons : key >= 20000 ? (int)Biome.Cote : (int)Biome.Desert, 3);
             return true;
         }
 

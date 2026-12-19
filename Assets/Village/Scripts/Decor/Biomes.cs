@@ -436,6 +436,7 @@ namespace Village.Decor
         void Open(int i)
         {
             S.biomeChests |= 1 << i;
+            Fame.Gain(i, 20);
             ClearGuards();
             P.Inv.AddCoins(150);
             P.Give(Runes[i], 1);

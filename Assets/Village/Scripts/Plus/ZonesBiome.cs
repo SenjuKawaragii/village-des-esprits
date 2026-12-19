@@ -298,6 +298,7 @@ namespace Village.Plus
                 return;
             }
             S.biomeDungeons |= 1 << b;
+            Fame.Gain(b, 30);
             p.Inventory.AddCoins(250);
             P.Give(BiomeTrophies[b], 1);
             P.Give(loot, 4);

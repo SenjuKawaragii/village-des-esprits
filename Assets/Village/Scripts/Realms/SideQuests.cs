@@ -645,6 +645,9 @@ namespace Village.Realms
         static readonly HashSet<string> greeted = new HashSet<string>();
         static bool Known(string giver) { giver = Owner(giver); int since = Find(giver)?.since ?? 0; return (since > 0 && Village.Story.StoryManager.State.quest > since) || greeted.Contains(giver) || (giver == "yoru" ? P.S.ferrymanMet : P.S.sideQuests.Exists(s => s.id.StartsWith(giver))); }
 
+        /// <summary>On a déjà fait connaissance (pour les lettres des habitants lointains).</summary>
+        public static bool Met(string id) => Find(id) != null && Known(id);
+
         static void Talk(string id)
         {
             var g = Find(id);
@@ -734,6 +737,7 @@ namespace Village.Realms
             AudioManager.Play(Sfx.Spirit);
             if (P.Player != null) Sparkles.Burst((Vector2)P.Player.transform.position + new Vector2(0f, 1.2f), Sparkles.Party, 30, 5f, 1f, 3f);
             P.Say(g.name, $"{q.done}\n({got})", 9f);
+            Plus.Fame.QuestDone(Owner(q.giver));
         }
 
         // ------------------------------------------------------------------ Les boutiques

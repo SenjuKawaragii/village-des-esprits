@@ -99,7 +99,7 @@ namespace Village.Plus
         protected override Vector2 Size => new Vector2(1608f, 968f);
         protected override string Letter => "j";
 
-        static readonly string[] Tabs = { "Quêtes", "Compétences", "Recettes", "Yokai", "Collection", "Calendrier", "Coop", "Équipement", "Autres mondes", "Métiers" };
+        static readonly string[] Tabs = { "Quêtes", "Compétences", "Recettes", "Yokai", "Collection", "Calendrier", "Coop", "Équipement", "Autres mondes", "Métiers", "Renommée" };
         const float W = 1260f, HPage = 810f;
         static readonly Vector2 TopLeft = new Vector2(0f, 1f);
         static readonly Color Paper = new Color(0.2f, 0.17f, 0.27f), Shade = new Color(0.14f, 0.12f, 0.2f);
@@ -123,6 +123,7 @@ namespace Village.Plus
                 case 7: return ArsenalArt.ArmorIcon(1, 0);
                 case 8: return CreatureDatabase.Portrait("Boulotte");
                 case 9: return ItemDatabase.Icon(ItemId.LingotOr);
+                case 10: return MemoryArt.Stone();
                 default: return UIArt.Icon("perso");
             }
         }
@@ -133,7 +134,7 @@ namespace Village.Plus
             {
                 int index = i;
                 var b = UIFactory.MakeButton(panel, null, () => { tab = index; fade.alpha = 0f; Refresh(); }, 26, Tabs[i]);
-                b.GetComponent<RectTransform>().Place(TopLeft, TopLeft, new Vector2(20f, -90f - i * 75f), new Vector2(240f, 69f));
+                b.GetComponent<RectTransform>().Place(TopLeft, TopLeft, new Vector2(20f, -90f - i * 70f), new Vector2(240f, 64f)); // onze onglets : un peu plus serrés
                 UIFactory.Icon(b.transform, "Icône", TabIcon(i)).rectTransform.Place(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(12f, 2f), new Vector2(44f, 44f));
                 var t = UIFactory.Label(b.transform, Tabs[i], 25, TextAnchor.MiddleLeft);
                 t.rectTransform.Stretch(6f);
@@ -163,6 +164,7 @@ namespace Village.Plus
                 case 7: Equipment(); break;
                 case 8: OtherWorlds(); break;
                 case 9: JobsTab(); break;
+                case 10: FameTab(); break;
                 default: Coop(); break;
             }
         }
