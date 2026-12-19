@@ -20,6 +20,8 @@ namespace Village.UI
 
         bool AlwaysShow => forceShow || Application.isMobilePlatform;
 
+        void Awake() => FloatingStick.Install(controlsRoot);
+
         void Start() => Show(AlwaysShow);
 
         void Update()

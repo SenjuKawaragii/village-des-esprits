@@ -71,6 +71,26 @@ namespace Village.Combat
         float wanderTimer, animTime, flashUntil;
         bool vanishing;
 
+        float barredFor;
+        /// <summary>Dehors, sur la carte du village (les donjons et la grotte ne sont pas concernés).</summary>
+        bool Guarded => VillageGame.Instance != null && VillageGame.Instance.InsideMap(transform.position, -2f);
+
+        /// <summary>Plus aucun joueur dans les environs.</summary>
+        public bool Lost
+        {
+            get
+            {
+                if (persistent || !Guarded) return false;
+                Vector2 pos = transform.position;
+                var player = VillageGame.Instance.player;
+                if (player != null && Vector2.Distance(pos, player.transform.position) < 26f) return false;
+                if (NetSync.Instance != null)
+                    foreach (var rp in NetSync.Instance.Remotes) if (rp != null && Vector2.Distance(pos, rp.Position) < 26f) return false;
+                return true;
+            }
+        }
+        public void Fade() { if (!vanishing) StartCoroutine(Vanish(false)); }
+
         void OnEnable() { if (!All.Contains(this)) All.Add(this); }
         void OnDestroy() => All.Remove(this);
 
@@ -165,13 +185,30 @@ namespace Village.Combat
 
             if (!persistent && cycle != null && cycle.Darkness < 0.15f) { StartCoroutine(Vanish(false)); return; }
 
+            // Le village est protégé : s'il y est poussé, il lâche tout et ressort ; s'il n'y arrive pas, il s'évapore
+            bool barred = Guarded && VillageZone.Contains(transform.position);
+            if (barred)
+            {
+                act = Act.Libre;
+                barredFor += Time.deltaTime;
+                if (barredFor > 3f && !persistent) { StartCoroutine(Vanish(false)); return; }
+            }
+            else barredFor = 0f;
+
             if (hp > maxHp) maxHp = hp; // les chefs reçoivent leur vie juste après leur création
             if (TickBurn()) return;
             Vector2 pos = transform.position;
             Vector2 move = Vector2.zero;
             bool seen = FindTarget(pos, out var targetPos, out _, out _);
 
-            if (Acting(pos, seen, targetPos)) { }
+            if (seen && Guarded && VillageZone.Contains(targetPos)) // il ne poursuit personne dans le village
+            {
+                seen = false;
+                if (act == Act.Prepare) act = Act.Libre;
+            }
+
+            if (barred) move = VillageZone.WayOut(pos);
+            else if (Acting(pos, seen, targetPos)) { }
             else if (NearLantern(pos, lanternRadius, out var lantern))
             {
                 move = (pos - lantern).normalized; // la lumière le fait fuir
@@ -189,10 +226,14 @@ namespace Village.Combat
                 {
                     wanderTimer = Random.Range(1.5f, 3.5f);
                     wanderTarget = pos + Random.insideUnitCircle * 3f;
+                    if (Guarded && VillageZone.Contains(wanderTarget, 1f)) wanderTarget = pos + pos - wanderTarget;
                 }
                 Vector2 d = wanderTarget - pos;
                 if (d.magnitude > 0.3f) move = d.normalized * 0.5f;
             }
+
+            // Il s'arrête au bord du village
+            if (!barred && Guarded && move.sqrMagnitude > 0.01f && VillageZone.Contains(pos + move.normalized * 0.8f)) move = Vector2.zero;
 
             // Kurama Givre gèle les yokai autour de lui
             bool cold = Spirits.KitsuPowers.Chills(pos);

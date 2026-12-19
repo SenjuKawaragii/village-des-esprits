@@ -262,8 +262,8 @@ namespace Village.Realms
             // Garder le bouton appuyé continue de creuser
             if (!VillageGame.UIBlocking && p.Current is MineBlock b && Time.time > MineBlock.next && Weapons.Nearest(p.transform.position, 2.2f) == null)
             {
-                bool mouse = attack != null && attack.IsPressed() && (UnityEngine.EventSystems.EventSystem.current == null || !UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject());
-                if (mouse || (use != null && use.IsPressed()) || (HUD.Instance != null && HUD.Instance.ActionHeld)) b.Interact(p);
+                bool mouse = p.FingerDown || attack != null && attack.IsPressed() && (UnityEngine.EventSystems.EventSystem.current == null || !UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject());
+                if (mouse || (use != null && use.IsPressed()) || (HUD.Instance != null && HUD.Instance.ActionHeld)) { p.FaceAim(); b.Interact(p); }
             }
 
             if (Time.time < nextGlint) return;

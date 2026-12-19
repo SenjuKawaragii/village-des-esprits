@@ -1,0 +1,116 @@
+using UnityEngine;
+
+namespace Village.Decor
+{
+    public enum Biome { Village = -1, Cote, Erables, Neiges, Champignons, Marais, Jungle, Desert, Cendres }
+
+    /// <summary>Ce qu'il y a par terre. L'ordre compte : le plus grand passe par-dessus le plus petit, aux bords.</summary>
+    public enum Ground : byte { Herbe, Mer, Vase, Lave, Glace, Plage, Sable, Cendre, Marais, Jungle, Automne, Mousse, Neige, Chemin }
+
+    /// <summary>
+    /// Le plan des huit biomes, tout autour du village et de ses terres. Rien n'est enregistré : chaque point de la carte
+    /// se calcule toujours de la même façon (même carte à chaque partie, et chez tous les joueurs en coop).
+    /// Les biomes sont rangés comme une horloge : côte à l'est, érables au nord-est, neiges au nord, champignons au nord-ouest,
+    /// marais à l'ouest, jungle au sud-ouest, désert au sud, cendres au sud-est.
+    /// </summary>
+    public static class BiomeMap
+    {
+        /// <summary>En dessous, on est encore sur les terres du village.</summary>
+        public const float Inner = 60f;
+
+        public static readonly string[] Names = { "La côte", "La forêt d'érables", "Les terres de neige", "La forêt aux champignons", "Les marais", "La jungle", "Le désert", "Les terres de cendres" };
+
+        /// <summary>Le grand lieu de chaque biome (dans l'ordre des biomes).</summary>
+        public static readonly Vector2[] Centers =
+        {
+            new Vector2(106f, 4f), new Vector2(100f, 100f), new Vector2(0f, 110f), new Vector2(-100f, 100f),
+            new Vector2(-110f, 4f), new Vector2(-100f, -100f), new Vector2(4f, -112f), new Vector2(100f, -100f),
+        };
+
+        /// <summary>Le coffre ancien de chaque biome, loin du chemin.</summary>
+        public static readonly Vector2[] Chests =
+        {
+            new Vector2(111f, 38f), new Vector2(70f, 132f), new Vector2(-34f, 134f), new Vector2(-134f, 72f),
+            new Vector2(-134f, -32f), new Vector2(-72f, -134f), new Vector2(38f, -134f), new Vector2(134f, -70f),
+        };
+
+        static readonly Vector2 Oasis = new Vector2(-6f, -120f);
+
+        static float N(Vector2 p, float size, float shift) => VillageArt.Noise(p.x / size + shift, p.y / size + shift * 1.7f);
+
+        public static Biome At(Vector2 p)
+        {
+            float r = Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.y));
+            if (r < Inner) return Biome.Village;
+            if (r + (N(p, 11f, 310f) - 0.5f) * 13f < 68f) return Biome.Village;
+            float a = Mathf.Atan2(p.y, p.x) * Mathf.Rad2Deg / 45f + (N(p, 17f, 520f) - 0.5f) * 0.5f + (N(p, 6f, 730f) - 0.5f) * 0.16f;
+            return (Biome)((Mathf.RoundToInt(a) + 16) % 8);
+        }
+
+        static (Vector2 from, Vector2 dir, float len)[] roads;
+
+        /// <summary>Sur le chemin qui va du village au grand lieu de ce biome ?</summary>
+        public static bool OnRoad(Vector2 p, float width)
+        {
+            if (roads == null)
+            {
+                var all = new (Vector2, Vector2, float)[8];
+                for (int i = 0; i < 8; i++)
+                {
+                    Vector2 to = Centers[i], start = to * (Inner / Mathf.Max(Mathf.Abs(to.x), Mathf.Abs(to.y)));
+                    float length = (to - start).magnitude;
+                    all[i] = (start, (to - start) / length, length);
+                }
+                roads = all; // d'un coup : la carte se calcule sur un autre fil
+            }
+            for (int i = 0; i < 8; i++)
+            {
+                var (from, d, len) = roads[i];
+                float qx = p.x - from.x, qy = p.y - from.y, t = qx * d.x + qy * d.y;
+                if (t < -1f || t > len) continue;
+                float side = qx * -d.y + qy * d.x;
+                if (side > 4f + width || side < -4f - width) continue;
+                float k = Mathf.Clamp01(t / len);
+                if (Mathf.Abs(side - Mathf.Sin(k * 9f + i) * 4f * Mathf.Sin(k * Mathf.PI)) < width) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Près d'un grand lieu ou d'un coffre : pas d'eau, pas de lave, et rien ne pousse.</summary>
+        public static bool Cleared(Vector2 p, float extra = 0f)
+        {
+            foreach (var c in Centers) if (Vector2.Distance(p, c) < 12f + extra) return true;
+            foreach (var c in Chests) if (Vector2.Distance(p, c) < 4f + extra) return true;
+            return false;
+        }
+
+        public static Ground GroundAt(Vector2 p)
+        {
+            if (Mathf.Abs(p.x) < Inner - 1.5f && Mathf.Abs(p.y) < Inner - 1.5f) return Ground.Herbe;
+            if (OnRoad(p, 1.35f)) return Ground.Chemin;
+            var b = At(p);
+            if (b == Biome.Village) return Ground.Herbe;
+            bool dry = Cleared(p, (N(p, 4f, 90f) - 0.5f) * 3f);
+            float pool = N(p, 9f, 1200f) * 0.75f + N(p, 4f, 1500f) * 0.25f;
+            switch (b)
+            {
+                case Biome.Cote: return p.x > 124f + (N(p, 13f, 40f) - 0.5f) * 14f ? Ground.Mer : !dry && pool > 0.8f ? Ground.Mer : Ground.Plage;
+                case Biome.Erables: return Ground.Automne;
+                case Biome.Neiges: return !dry && pool > 0.66f ? Ground.Glace : Ground.Neige;
+                case Biome.Champignons: return Ground.Mousse;
+                case Biome.Marais: return !dry && pool > 0.6f ? Ground.Vase : Ground.Marais;
+                case Biome.Jungle: return !dry && Mathf.Abs(N(p, 15f, 2100f) - 0.5f) < 0.045f && N(p, 8f, 2300f) > 0.3f ? Ground.Mer : Ground.Jungle;
+                case Biome.Desert:
+                    Vector2 o = p - Oasis;
+                    return o.x * o.x / 30f + o.y * o.y / 12f < 1f ? Ground.Mer : Ground.Sable;
+                default: return !dry && pool > 0.72f ? Ground.Lave : Ground.Cendre;
+            }
+        }
+
+        public static bool Liquid(Ground g) => g == Ground.Mer || g == Ground.Vase || g == Ground.Lave;
+
+        /// <summary>De l'eau ou de la lave à cet endroit, ou juste à côté ?</summary>
+        public static bool Wet(Vector2 p) => Liquid(GroundAt(p)) || Liquid(GroundAt(p + new Vector2(0.9f, 0f))) || Liquid(GroundAt(p - new Vector2(0.9f, 0f)))
+            || Liquid(GroundAt(p + new Vector2(0f, 0.9f))) || Liquid(GroundAt(p - new Vector2(0f, 0.9f)));
+    }
+}

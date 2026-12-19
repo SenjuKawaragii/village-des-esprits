@@ -33,10 +33,13 @@ namespace Village.Plus
             gameObject.AddComponent<FlagArrow>();
         }
 
-        protected override Vector2 Size => new Vector2(1440f, 1000f);
+        protected override Vector2 Size => new Vector2(1840f, 1020f);
         protected override string Letter => "m";
 
-        const float ViewSize = 800f; // l'image fait 400 pixels : chaque pixel est agrandi 2, 4 ou 6 fois
+        const float PicSize = 1200f; // l'image fait 1200 pixels : chaque pixel est agrandi 1 à 5 fois
+        static readonly Vector2 View = new Vector2(1200f, 840f); // la fenêtre par laquelle on la regarde
+        static float Half => P.Game.mapHalfSize;
+        public int Zoom => zoom;
         static readonly string[] FilterNames = { "Habitants", "Quêtes et indices", "Lieux à visiter", "Noms des lieux" };
         static readonly bool[] shown = { true, true, true, true };
 
@@ -46,7 +49,7 @@ namespace Village.Plus
         readonly Image[] filterBack = new Image[FilterNames.Length];
         readonly List<RectTransform> pulses = new List<RectTransform>();
         Sprite drawn;
-        int zoom = 1;
+        int zoom = 2;
         float nextRefresh;
 
         static readonly (Vector2 pos, string name)[] Places =
@@ -62,19 +65,19 @@ namespace Village.Plus
         {
             title.text = "Carte du village";
             var frame = UIFactory.Panel(panel, "Cadre de la carte", Color.white).Skin(UIArt.Slot(), Color.white);
-            frame.rectTransform.Place(Vector2.zero, Vector2.zero, new Vector2(16f, 16f), new Vector2(ViewSize + 32f, ViewSize + 32f));
+            frame.rectTransform.Place(Vector2.zero, Vector2.zero, new Vector2(16f, 16f), View + new Vector2(32f, 32f));
             var hole = UIFactory.Panel(panel, "Vue", new Color(0.13f, 0.1f, 0.16f));
-            view = hole.rectTransform.Place(Vector2.zero, Vector2.zero, new Vector2(32f, 32f), new Vector2(ViewSize, ViewSize));
+            view = hole.rectTransform.Place(Vector2.zero, Vector2.zero, new Vector2(32f, 32f), View);
             hole.gameObject.AddComponent<RectMask2D>();
             hole.gameObject.AddComponent<MapPad>().map = this;
-            content = UIFactory.Rect("Contenu", view).Place(Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(ViewSize, ViewSize));
+            content = UIFactory.Rect("Contenu", view).Place(Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(PicSize, PicSize));
             picture = UIFactory.Panel(content, "Dessin", Color.white);
             picture.raycastTarget = false;
             picture.rectTransform.Stretch();
             marks = UIFactory.Rect("Repères", content).Stretch();
 
             // Colonne de droite
-            const float x = 880f, w = 496f;
+            const float x = 1276f, w = 496f;
             Vector2 top = new Vector2(0f, 1f);
             var card = UIFactory.Card(panel, "Aujourd'hui", new Color(1f, 1f, 1f, 0.09f));
             card.rectTransform.Place(top, top, new Vector2(x, -96f), new Vector2(w, 186f));
@@ -99,7 +102,7 @@ namespace Village.Plus
             zoomText.rectTransform.Place(top, top, new Vector2(x + 80f, -600f), new Vector2(110f, 70f));
             var plus = UIFactory.MakeButton(panel, "+", () => SetZoom(zoom + 1), 40);
             plus.GetComponent<RectTransform>().Place(top, top, new Vector2(x + 194f, -600f), new Vector2(76f, 70f));
-            var me = UIFactory.MakeButton(panel, "Où suis-je ?", () => { if (zoom == 1) SetZoom(2); Center(Here); }, 25);
+            var me = UIFactory.MakeButton(panel, "Où suis-je ?", () => { if (zoom < 3) SetZoom(3); Center(Here); }, 25);
             me.GetComponent<RectTransform>().Place(top, top, new Vector2(x + 284f, -600f), new Vector2(w - 284f, 70f));
 
             flagText = UIFactory.Label(panel, "", 23, TextAnchor.UpperLeft);
@@ -132,28 +135,28 @@ namespace Village.Plus
 
         // ------------------------------------------------------------------ Zoom et déplacement
 
-        Vector2 Pos(Vector2 world) => (world + new Vector2(40f, 40f)) / 80f * ViewSize * zoom;
+        Vector2 Pos(Vector2 world) => (world + new Vector2(Half, Half)) / (Half * 2f) * PicSize * zoom;
 
-        public void SetZoom(int z) => SetZoom(z, new Vector2(ViewSize, ViewSize) / 2f);
+        public void SetZoom(int z) => SetZoom(z, View / 2f);
 
         /// <summary>Change le zoom en gardant sous la souris le même endroit de la carte.</summary>
         public void SetZoom(int z, Vector2 fixedPoint)
         {
-            z = Mathf.Clamp(z, 1, 3);
+            z = Mathf.Clamp(z, 1, 5);
             Vector2 spot = (fixedPoint - content.anchoredPosition) / zoom;
             zoom = z;
-            content.sizeDelta = new Vector2(ViewSize, ViewSize) * zoom;
+            content.sizeDelta = new Vector2(PicSize, PicSize) * zoom;
             MoveTo(fixedPoint - spot * zoom);
             zoomText.text = "Zoom ×" + zoom;
             Markers();
         }
 
-        void Center(Vector2 world) => MoveTo(new Vector2(ViewSize, ViewSize) / 2f - Pos(world));
+        void Center(Vector2 world) => MoveTo(View / 2f - Pos(world));
 
         void MoveTo(Vector2 p)
         {
-            float min = ViewSize - ViewSize * zoom;
-            content.anchoredPosition = new Vector2(Mathf.Clamp(p.x, min, 0f), Mathf.Clamp(p.y, min, 0f));
+            Vector2 min = View - new Vector2(PicSize, PicSize) * zoom;
+            content.anchoredPosition = new Vector2(Mathf.Clamp(p.x, min.x, 0f), Mathf.Clamp(p.y, min.y, 0f));
         }
 
         public void Drag(Vector2 delta) => MoveTo(content.anchoredPosition + delta);
@@ -161,7 +164,7 @@ namespace Village.Plus
         /// <summary>Un clic sur la carte (en unités, depuis le coin en bas à gauche de la vue).</summary>
         public void Click(Vector2 point)
         {
-            Vector2 world = (point - content.anchoredPosition) / (ViewSize * zoom) * 80f - new Vector2(40f, 40f);
+            Vector2 world = (point - content.anchoredPosition) / (PicSize * zoom) * (Half * 2f) - new Vector2(Half, Half);
             if (Flag.HasValue && Vector2.Distance(Pos(Flag.Value), Pos(world)) < 34f) Flag = null;
             else if (P.Game.InsideMap(world, 1f)) Flag = world;
             Audio.AudioManager.Play(Audio.Sfx.Pickup);
@@ -204,7 +207,7 @@ namespace Village.Plus
                     var f = UIFactory.Icon(back.transform, "Tête", sprite);
                     f.rectTransform.Stretch(size * 0.14f);
                 }
-                if (zoom > 1 && !string.IsNullOrEmpty(name)) Name(world, name, -size * 0.5f - 11f, 19, UIFactory.TextColor);
+                if (zoom > 3 && !string.IsNullOrEmpty(name)) Name(world, name, -size * 0.5f - 11f, 19, UIFactory.TextColor);
             }
         }
 
@@ -215,6 +218,7 @@ namespace Village.Plus
             return v != null && v.target != null ? v.target.sprite : null;
         }
 
+        static bool SeenLand(int i) => (P.S.landsSeen & (1 << i)) != 0;
         static bool Looted(int i) => P.S.ruinsSearched.Contains(i);
 
         void Markers()
@@ -232,11 +236,13 @@ namespace Village.Plus
 
             if (shown[3])
             {
-                foreach (var (pos, name) in Places) Plate(pos, name);
-                Plate(LifeManager.PondRect.center + new Vector2(0f, -3f), "Étang");
+                if (zoom > 2) foreach (var (pos, name) in Places) Plate(pos, name);
+                for (int i = 0; i < BigMap.Lands.Length; i++) if (zoom > 2 || i >= BigMap.FirstFar) Plate(BigMap.Lands[i].center, SeenLand(i) ? BigMap.Lands[i].name : "? ? ?");
+                if (zoom > 2) Plate(LifeManager.PondRect.center + new Vector2(0f, -3f), "Étang");
             }
 
-            int searched = 0;
+            int searched = 0, lands = 0;
+            for (int i = 0; i < BigMap.Lands.Length; i++) if (SeenLand(i)) lands++;
             for (int i = 0; i < RuinRooms.All.Length; i++)
             {
                 var d = RuinRooms.All[i];
@@ -245,13 +251,14 @@ namespace Village.Plus
                 if (shown[2] && !repaired) Pin(d.door + new Vector2(0f, -1f), MapArt.Icon(Looted(i) ? "lieu_vu" : "lieu"), 26f);
             }
 
+            if (shown[2]) for (int i = 0; i < 8; i++) if (SeenLand(BigMap.FirstFar + i) && !Decor.Biomes.Opened(i)) Pin(Decor.BiomeMap.Chests[i], JournalArt.SwordChest(i % 5, false), 34f);
             if (shown[2]) foreach (var s in FoxStone.All) if (s != null) Pin((Vector2)s.transform.position + new Vector2(0f, 0.5f), s.GetComponent<SpriteRenderer>().sprite, 30f);
 
             if (shown[0])
             {
                 if (VillageManager.Instance != null)
                     foreach (var v in VillageManager.Instance.Residents)
-                        if (v != null) Face(v.transform.position.x < 60f ? (Vector2)v.transform.position : v.door, SpriteOf(v), v.villagerName, new Color(0.97f, 0.69f, 0.78f));
+                        if (v != null) Face(P.Game.InsideMap(v.transform.position, -1f) ? (Vector2)v.transform.position : v.door, SpriteOf(v), v.villagerName, new Color(0.97f, 0.69f, 0.78f));
                 var rim = RimuruNpc.Position;
                 if (rim.HasValue) Face(Beside(rim.Value, -1f), RimuruNpc.Picture, "Rimuru", new Color(0.56f, 0.85f, 1f));
                 for (int i = 0; i < Friends.Names.Length; i++)
@@ -270,7 +277,8 @@ namespace Village.Plus
 
             if (shown[1])
             {
-                if (Treasure.StepArea.HasValue) Pin(Treasure.StepArea.Value, MapArt.Icon("zone"), 110f * zoom);
+                if (WorldEvents.Target.HasValue) Pin(WorldEvents.Target.Value, MapArt.Icon("rumeur"), 50f, true);
+                if (Treasure.StepArea.HasValue) Pin(Treasure.StepArea.Value, MapArt.Icon("zone"), 44f * zoom);
                 if (VillageLife.RumorTarget.HasValue) Pin(VillageLife.RumorTarget.Value, MapArt.Icon("rumeur"), 44f, true);
                 if (Surprises.Target.HasValue) Pin(Surprises.Target.Value, MapArt.Icon("rumeur"), 48f, true);
                 if (RimuruStory.Target.HasValue) Pin(RimuruStory.Target.Value, MapArt.Icon("quete_rimuru"), 48f, true);
@@ -278,7 +286,7 @@ namespace Village.Plus
                 if (q.HasValue) Pin(q.Value, MapArt.Icon("quete"), 48f, true);
             }
 
-            if (Flag.HasValue) Pin(Flag.Value + new Vector2(0.45f, 1.3f) / zoom, MapArt.Icon("repere"), 44f);
+            if (Flag.HasValue) Pin(Flag.Value + new Vector2(1.1f, 3.2f) / zoom, MapArt.Icon("repere"), 44f);
             Face(Here, SpriteOf(P.Player), zoom > 1 ? "Toi" : "", Color.white, 48f);
             var dir = P.Player.Motor.Facing;
             var arrow = Pin(Here, MapArt.Icon("direction"), 22f);
@@ -291,7 +299,7 @@ namespace Village.Plus
             info.text = $"<color=#ffd98a>{LifeManager.SeasonName(LifeManager.CurrentSeason)}, jour {LifeManager.DayOfSeason}/{LifeManager.SeasonLength}</color>\n"
                 + $"Habitants : {(VillageManager.Instance != null ? VillageManager.Instance.Residents.Count : 0)}\n"
                 + $"Maisons et lieux du village réparés : {StoryManager.State.ruinsRepaired.Count}/{StoryWorld.Sites.Length}\n"
-                + $"Lieux abandonnés fouillés : {searched}/{RuinRooms.All.Length}\nCoffres des grands yokai : {Vault.Count}/{Vault.Total}  ·  épées : {SwordChests.Count}/{SwordChests.Total}";
+                + $"Lieux abandonnés fouillés : {searched}/{RuinRooms.All.Length}  ·  terres : {lands}/{BigMap.Lands.Length}\nCoffres des grands yokai : {Vault.Count}/{Vault.Total}  ·  épées : {SwordChests.Count}/{SwordChests.Total}";
             flagText.text = Flag.HasValue ? $"<color=#ff9ab8>Ton repère</color> : à {Mathf.RoundToInt(Vector2.Distance(Here, Flag.Value))} pas, {Direction(Flag.Value - Here)}.\nUne flèche rose t'y emmène."
                 : "Clique sur la carte pour poser un repère.\nMolette : zoomer. Glisser : se déplacer.";
             removeButton.gameObject.SetActive(Flag.HasValue);
@@ -300,7 +308,7 @@ namespace Village.Plus
         /// <summary>Un compagnon trop près de toi (ou avec toi dans une maison) est affiché juste à côté, pour que les ronds ne se cachent pas.</summary>
         Vector2 Beside(Vector2 p, float side)
         {
-            float gap = 4.6f / zoom;
+            float gap = 11f / zoom;
             return P.Game.InsideMap(p, -1f) && Vector2.Distance(p, Here) > gap ? p : Here + new Vector2(side * gap, 0f);
         }
 
@@ -336,18 +344,13 @@ namespace Village.Plus
         }
 
         public void OnPointerClick(PointerEventData e) { if (!e.dragging) map.Click(Local(e)); }
-        public void OnDrag(PointerEventData e) => map.Drag(e.delta / GetComponentInParent<Canvas>().rootCanvas.scaleFactor);
+        public void OnDrag(PointerEventData e) => map.Drag(e.delta / transform.lossyScale.x);
         public void OnScroll(PointerEventData e)
         {
             if (Mathf.Abs(e.scrollDelta.y) > 0.01f) map.SetZoom(MapZoomStep(e.scrollDelta.y), Local(e));
         }
 
-        int current = 1;
-        int MapZoomStep(float dy)
-        {
-            current = Mathf.RoundToInt(((RectTransform)transform.GetChild(0)).sizeDelta.x / ((RectTransform)transform).sizeDelta.x);
-            return current + (dy > 0f ? 1 : -1);
-        }
+        int MapZoomStep(float dy) => map.Zoom + (dy > 0f ? 1 : -1);
     }
 
     /// <summary>Dans le jeu : la flèche rose qui mène au repère posé sur la carte.</summary>
@@ -385,7 +388,7 @@ namespace Village.Plus
 
     public static class MapArt
     {
-        const int N = 400, Cell = 5; // 5 pixels par case, 80 cases
+        const int N = 1200, Cell = 4; // 4 pixels par case, 300 cases
         static readonly Dictionary<string, Sprite> cache = new Dictionary<string, Sprite>();
         static readonly Color32 Ink = PixelCanvas.Hex("3b2a26");
         static Color32 H(string hex) => PixelCanvas.Hex(hex);
@@ -431,7 +434,7 @@ namespace Village.Plus
 
         // ------------------------------------------------------------------ Le grand dessin
 
-        static int X(float world) => Mathf.RoundToInt((world + 40f) * Cell);
+        static int X(float world) => Mathf.RoundToInt((world + BigMap.Half) * Cell);
         static readonly Dictionary<BuildingId, string> roofs = new Dictionary<BuildingId, string>
         {
             { BuildingId.Maison, "516a90" }, { BuildingId.MaisonOrange, "db7236" }, { BuildingId.MaisonRouge, "bd4046" }, { BuildingId.MaisonBois, "bf9850" }, { BuildingId.MaisonPierre, "5b7c62" },
@@ -441,36 +444,80 @@ namespace Village.Plus
         /// <summary>Dessine toute la carte, avec l'état actuel du village.</summary>
         public static Sprite Draw()
         {
-            var c = new PixelCanvas(N, N);
             int season = (int)LifeManager.CurrentSeason;
+            var c = new PixelCanvas(N, N);
+            if (ground == null || groundSeason != season) { ground = Ground(season); groundSeason = season; }
+            return Stamps(c.Paste(ground), season);
+        }
+
+        static Color32[] ground; // l'herbe, l'eau et les chemins : longs à peindre, gardés pour toute la saison
+        static int groundSeason = -1;
+
+        const int M = N / 2;
+        static System.Threading.Tasks.Task<Decor.Ground[]> landTask;
+
+        /// <summary>Calcule le sol des biomes en arrière-plan, dès le lancement : la carte s'ouvre ensuite sans attendre. Il ne change jamais.</summary>
+        public static void Prepare() => landTask ??= System.Threading.Tasks.Task.Run(() =>
+        {
+            var all = new Decor.Ground[M * M]; // un carré de 2 pixels à la fois
+            for (int y = 0; y < M; y++)
+                for (int x = 0; x < M; x++) all[y * M + x] = Decor.BiomeMap.GroundAt(new Vector2((x * 2f + 1f) / Cell - BigMap.Half, (y * 2f + 1f) / Cell - BigMap.Half));
+            return all;
+        });
+
+        static readonly string[] LandColors = { null, "5aaed0", "5f7a54", "ee7440", "b4dcf0", "eedcaa", "e6bd74", "6e5f64", "84925c", "62a854", "d69a54", "7f7fb0", "e8eff6", "c9a06a" };
+
+        static Color32[] Ground(int season)
+        {
+            Prepare();
+            var lands = landTask.Result;
+            var landColors = new Color[LandColors.Length];
+            for (int i = 1; i < landColors.Length; i++) landColors[i] = H(LandColors[i]);
+            var px = new Color32[N * N];
             Color paper = H("ead8ac");
             Color[] grass = { H("94bd6a"), H("9dbb58"), H("c9a760"), H("e6ebee") };
             Color[] grass2 = { H("7fab5a"), H("88a94a"), H("b58f4c"), H("cfdbe4") };
             Color sand = H("dcb984"), sandD = H("a77f52");
-            var pond = LifeManager.PondRect;
+            var waters = new[] { LifeManager.PondRect, BigMap.Lake };
 
             for (int y = 0; y < N; y++)
                 for (int x = 0; x < N; x++)
                 {
-                    float wx = (x + 0.5f) / Cell - 40f, wy = (y + 0.5f) / Cell - 40f;
+                    float wx = (x + 0.5f) / Cell - BigMap.Half, wy = (y + 0.5f) / Cell - BigMap.Half;
+                    if ((x & 1 | y & 1) != 0 && Mathf.Max(Mathf.Abs(wx), Mathf.Abs(wy)) > 66f) { px[y * N + x] = px[(y & ~1) * N + (x & ~1)]; continue; } // au loin, deux fois moins fin
                     float n = Decor.VillageArt.Noise(wx * 0.28f + 60f, wy * 0.28f + 60f), fine = Decor.VillageArt.Noise(x * 0.4f, y * 0.4f);
                     Color col = n + fine * 0.12f > 0.58f ? grass[season] : grass2[season];
                     float d = 99f;
-                    foreach (var r in StoryWorld.Roads) d = Mathf.Min(d, Decor.VillageArt.BoxDistance(wx * 16f, wy * 16f, r, 8f));
+                    bool near = Mathf.Abs(wx) < 18f && Mathf.Abs(wy) < 18f; // les chemins sont tous au centre
+                    if (near) foreach (var r in StoryWorld.Roads) d = Mathf.Min(d, Decor.VillageArt.BoxDistance(wx * 16f, wy * 16f, r, 8f));
                     d += (fine - 0.5f) * 5f;
                     if (d < -2.5f) col = sand; else if (d < 1.5f) col = sandD;
-                    float pz = Decor.VillageArt.BoxDistance(wx * 16f, wy * 16f, StoryWorld.Plaza, 22f);
+                    float pz = !near ? 99f : Decor.VillageArt.BoxDistance(wx * 16f, wy * 16f, StoryWorld.Plaza, 22f);
                     if (pz < 0f) col = pz > -5f ? H("6f6876") : (x / 3 + y / 3) % 2 == 0 ? H("c6bfc6") : H("b3abb5");
                     // L'étang, avec une rive claire et des vagues
+                    foreach (var pond in waters)
+                    {
                     float ex = (wx - pond.center.x) / (pond.width * 0.5f), ey = (wy - pond.center.y) / (pond.height * 0.5f), e = ex * ex + ey * ey;
                     if (e < 1.28f) col = e > 1.05f ? H("5a7a8a") : e > 0.82f ? H("8fd0e4") : y % 5 == 0 && (x + y * 3) % 9 < 4 ? H("b8e6f2") : H("5aaed0");
+                    }
+                    var land = lands[y / 2 * M + x / 2];
+                    if (land != Decor.Ground.Herbe)
+                    {
+                        col = landColors[(int)land];
+                        if (Decor.BiomeMap.Liquid(land)) { if (y % 5 == 0 && (x + y * 3) % 9 < 4) col = Color.Lerp(col, Color.white, 0.4f); }
+                        else if (n + fine * 0.12f < 0.5f) col = Color.Lerp(col, Color.black, 0.07f);
+                    }
                     col = Color.Lerp(col, paper, 0.16f + 0.05f * fine); // l'encre d'une vieille carte
                     // Bords de parchemin usés
                     float border = Mathf.Min(Mathf.Min(x, N - 1 - x), Mathf.Min(y, N - 1 - y)) - 5f + (fine - 0.5f) * 5f;
                     if (border < 0f) col = border < -3.4f ? (Color)H("a8834f") : border < -2f ? (Color)H("c9a46c") : paper;
-                    c.Set(x, y, col);
+                    px[y * N + x] = col;
                 }
+            return px;
+        }
 
+        static Sprite Stamps(PixelCanvas c, int season)
+        {
             // Tout ce qui se dresse, du nord au sud
             var stamps = new List<(float y, Action draw)>();
             void Stamp(float x, float y, Action<int, int> draw)
@@ -480,12 +527,38 @@ namespace Village.Plus
                 stamps.Add((y, () => draw(px, py)));
             }
 
-            for (int i = 0; i < 9; i++) { float mx = -24f + i * 6.4f; if (Mathf.Abs(mx - 4f) > 4f) Stamp(mx, 35.5f + i % 2, (x, y) => Mountain(c, x, y, 11 + i1(mx) % 4, season)); }
-            for (int i = 0; i < 30; i++) { float wy = -18f + i * 1.35f; if (Mathf.Abs(wy - 6f) > 2.2f) Stamp(-37.2f + (i % 3) * 1.1f, wy, (x, y) => Pine(c, x, y, season)); }
+            // Les biomes : un petit dessin tous les quelques pas
+            for (int gy = -20; gy <= 20; gy++)
+                for (int gx = -20; gx <= 20; gx++)
+                {
+                    int v = P.Hash(gx + "/" + gy);
+                    var w = new Vector2(gx * 7f + v % 40 * 0.1f, gy * 7f + v / 40 % 40 * 0.1f);
+                    var b = Decor.BiomeMap.At(w);
+                    if (b == Decor.Biome.Village || Decor.BiomeMap.Cleared(w, -3f) || Decor.BiomeMap.OnRoad(w, 3f) || Decor.BiomeMap.Wet(w)) continue;
+                    int kind = v / 1600 % 10;
+                    Stamp(w.x, w.y, (x, y) =>
+                    {
+                        if (b == Decor.Biome.Neiges) { if (kind < 3) Mountain(c, x, y, 10 + kind, 3); else Pine(c, x, y, 3); }
+                        else if (b == Decor.Biome.Cendres) { if (kind < 4) Mountain(c, x, y, 9 + kind, 0); else Rock(c, x, y); }
+                        else if (b == Decor.Biome.Erables) Tree(c, x, y, 2, v);
+                        else if (b == Decor.Biome.Jungle) { Tree(c, x - 3, y + 2, 1, 1); Tree(c, x + 3, y, 1, 1); }
+                        else if (b == Decor.Biome.Marais) { if (kind < 6) Tree(c, x, y, 1, 1); else Rock(c, x, y); }
+                        else if (b == Decor.Biome.Champignons) c.Rect(x - 1, y, 3, 5, Ink).Rect(x - 5, y + 4, 11, 5, Ink).Rect(x - 3, y + 8, 7, 2, Ink).Rect(x, y, 1, 4, H("f6e9c8")).Rect(x - 4, y + 5, 9, 3, H(kind % 2 == 0 ? "dc4c54" : "9a62cc")).Rect(x - 2, y + 8, 5, 1, H(kind % 2 == 0 ? "ff8f80" : "d4a4f4")).Rect(x - 2, y + 6, 2, 1, H("fff6e4"));
+                        else if (b == Decor.Biome.Desert) { if (kind < 6) c.Rect(x - 1, y, 3, 9, Ink).Rect(x - 4, y + 3, 9, 3, Ink).Rect(x - 4, y + 4, 3, 4, Ink).Rect(x, y + 1, 1, 7, H("5aa868")).Rect(x - 3, y + 4, 7, 1, H("5aa868")).Rect(x - 3, y + 5, 1, 2, H("5aa868")); else Rock(c, x, y); }
+                        else if (kind < 6) c.Rect(x, y, 2, 8, Ink).Rect(x - 4, y + 6, 10, 4, Ink).Rect(x - 3, y + 7, 8, 2, H("5cb85a")).Rect(x - 1, y + 8, 4, 1, H("a8e08a"));
+                        else Rock(c, x, y);
+                    });
+                }
+            foreach (var h in BigMap.Houses)
+                if (h.id != BuildingId.Etal)
+                {
+                    var home = h;
+                    Stamp(h.at.x, h.at.y, (x, y) => { if (home.id == BuildingId.Pagode) Temple(c, x, y); else House(c, x, y, 13, home.look == "refuge" ? "dfe9f0" : home.look != null ? "c85a38" : roofs.TryGetValue(home.id, out var r) ? r : "bd4046", false); });
+                }
 
             foreach (var h in Harvestable.All)
             {
-                if (h == null || h.IsDepleted || !P.Game.InsideMap(h.transform.position)) continue;
+                if (h == null || h.IsDepleted || h.ownColor || !P.Game.InsideMap(h.transform.position)) continue;
                 var w = h.transform.position;
                 int v = Mathf.Abs(Mathf.RoundToInt(w.x * 7f + w.y * 13f));
                 if (h.drop == ItemId.Bois) Stamp(w.x, w.y, (x, y) => Tree(c, x, y, season, v)); else Stamp(w.x, w.y, (x, y) => Rock(c, x, y));
@@ -528,6 +601,16 @@ namespace Village.Plus
             Stamp(-28f, 19.5f, (x, y) => { for (int k = 0; k < 4; k++) Tomb(c, x - 9 + k * 6, y + k % 2 * 4); });
             Stamp(StoryWorld.TombPos.x, StoryWorld.TombPos.y, (x, y) => Tomb(c, x, y));
             if (Spirits.SpiritCompanion.Shrine != null) { var t = Spirits.SpiritCompanion.Shrine.transform.position; Stamp(t.x, t.y, (x, y) => Torii(c, x, y)); }
+
+            // Les lieux des nouvelles terres
+            Vector2 At(int i) => BigMap.Lands[i].center;
+            for (int i = 0; i < 14; i++) { float a = i / 14f * 6.283f; Vector2 p = At(1) + new Vector2(Mathf.Cos(a) * 7f, Mathf.Sin(a) * 5.5f); Stamp(p.x, p.y, (x, y) => c.Rect(x - 1, y, 3, 8, Ink).Rect(x, y, 1, 8, H("a9cf62")).Rect(x - 1, y + 5, 3, 2, H("6f9f3c"))); }
+            for (int i = 0; i < 12; i++) Stamp(At(2).x - 6.6f + i % 4 * 4.4f, At(2).y - 5.5f + i / 4 * 4.6f, (x, y) => Tree(c, x, y, season, 0));
+            for (int i = 0; i < 8; i++) { float a = i / 8f * 6.283f; Stamp(At(3).x + Mathf.Cos(a) * 5.4f, At(3).y + Mathf.Sin(a) * 4.4f, (x, y) => Tomb(c, x, y)); }
+            Stamp(At(4).x, At(4).y - 1f, (x, y) => c.Rect(x - 8, y + 1, 17, 8, H("5f5b6a")).Rect(x - 6, y, 13, 10, H("5f5b6a")).Rect(x - 6, y + 2, 13, 6, H("9ae6ec")));
+            if (season != 3) for (int i = 0; i < 40; i++) { var r = At(5) + new Vector2(Mathf.Cos(i * 2.4f) * 9f, Mathf.Sin(i * 2.4f) * 6f) * Mathf.Sqrt((i + 1) / 40f); int k = i; Stamp(r.x, r.y, (x, y) => c.Rect(x, y, 2, 2, H(k % 3 == 0 ? "ff9ac0" : k % 3 == 1 ? "fff0a0" : "c8a0ff"))); }
+            Stamp(At(6).x - 2f, At(6).y, (x, y) => c.Rect(x - 5, y, 11, 8, Ink).Rect(x - 4, y + 1, 9, 6, H("e0584e")).Rect(x - 1, y + 1, 3, 6, H("f6e9c8")));
+            for (int i = 0; i < 3; i++) Stamp(At(7).x, At(7).y - 6f + i * 5f, (x, y) => Torii(c, x, y));
 
             stamps.Sort((a, b) => b.y.CompareTo(a.y));
             foreach (var s in stamps) s.draw();

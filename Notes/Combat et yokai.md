@@ -35,6 +35,7 @@ Elles remplacent le sanglier, le samouraï et l'onibi dehors. Les anciens resten
 | Oni de pierre | 10 | 1 cœur | jour 5, rare | frappe le sol ; seul un gros coup l'interrompt |
 
 - Elles apparaissent à 9-12 cases du joueur, plus nombreuses chaque jour, et disparaissent à l'aube.
+- **Le village leur est interdit** (`Combat/VillageZone.cs`, 17/12/2026, pas encore testé) : ils n'y apparaissent pas, n'y entrent pas et n'y poursuivent personne. Zone : le vieux village, et 6 cases autour de chaque maison construite plus loin. On les chasse donc dehors, même pendant la nuit rouge.
 - **Les lanternes construites les repoussent.**
 - Vaincues, elles donnent des **âmes de yokai** (1 à 3), vendues 15 pièces chez la marchande.
 

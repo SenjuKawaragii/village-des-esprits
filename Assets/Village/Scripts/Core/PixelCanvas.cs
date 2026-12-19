@@ -31,6 +31,9 @@ namespace Village
             px[y * W + x] = c;
         }
 
+        /// <summary>Remplit tout d'un coup (même taille).</summary>
+        public PixelCanvas Paste(Color32[] all) { System.Array.Copy(all, px, px.Length); return this; }
+
         public Color32 Get(int x, int y) => (x < 0 || y < 0 || x >= W || y >= H) ? default : px[y * W + x];
 
         public bool IsEmpty(int x, int y) => Get(x, y).a == 0;
