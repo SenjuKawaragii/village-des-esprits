@@ -712,7 +712,7 @@ namespace Village.Realms
             AudioManager.Play(Sfx.YokaiDie);
             if (mode == CreatureMode.Boss)
             {
-                CombatFx.Stop(0.18f);
+                Story.Cinema.FinalBlow(this); // ralenti, éclair et coup final
                 CombatFx.Shake(0.35f);
                 Sparkles.Burst((Vector2)transform.position + new Vector2(0f, info.size * 0.5f), new[] { info.color, Color.white, new Color(1f, 0.85f, 0.4f) }, 60, 9f, 1.4f);
             }
