@@ -58,6 +58,10 @@ namespace Village.Plus
             new[] { "26161e", "4e3038", "8a5c60", "ff7a2a", "ffd25a" },
             new[] { "6a3a24", "b0703e", "f0dcc0", "d03a2a", "fff4e0" }, // fourrure (armure du climat, contre le froid)
             new[] { "3a6a9a", "7ab8e8", "e8f6ff", "40c8c0", "ffffff" }, // soie fraîche (contre la chaleur)
+            new[] { "7a1e14", "c8402a", "ff8a4a", "ffd04a", "3a1410" }, // braise (armures des éléments, voir Plus/Elements)
+            new[] { "1a4a7a", "2e7ac8", "8ad0ff", "e8f4ff", "163050" }, // marée
+            new[] { "5a4a14", "c8a42a", "fff07a", "6a5cff", "2a2418" }, // orage
+            new[] { "4a7a9a", "9ad4ec", "f0fcff", "5ab0e8", "ffffff" }, // givre
         };
 
         static void Line(PixelCanvas c, float x0, float y0, float x1, float y1, int w, Color32 col)
