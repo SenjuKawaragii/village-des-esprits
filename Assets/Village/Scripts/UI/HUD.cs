@@ -27,7 +27,7 @@ namespace Village.UI
         Text clock, hint, toast, selectedName, playerName, coins, dialogueName, dialogueText;
         GameObject dialogueRoot;
         CanvasGroup toastGroup, hintGroup;
-        RectTransform toastBox, hintBox, nameBox, card, menuRow, hintKey;
+        RectTransform toastBox, hintBox, nameBox, card, menuRow, sideRow, hintKey;
         /// <summary>La rangée des menus : l'équipe s'accroche dessous.</summary>
         public RectTransform MenuRow => menuRow;
         Image sky;
@@ -86,6 +86,7 @@ namespace Village.UI
             float h2 = 78f + rows * 46f;
             card.sizeDelta = new Vector2(Mathf.Max(360f, 44f + Mathf.Min(perRow, hearts.Length) * 50f), h2);
             menuRow.anchoredPosition = new Vector2(20f, -30f - h2);
+            if (sideRow != null) sideRow.anchoredPosition = new Vector2(32f + card.sizeDelta.x, -34f);
         }
 
         void RefreshHearts()
@@ -355,22 +356,23 @@ namespace Village.UI
             playerName.rectTransform.Place(TopLeft, TopLeft, new Vector2(30f, -18f), new Vector2(400f, 44f));
 
             // Les menus : une icône, son nom, et sa touche. (Sur téléphone il n'y a pas de clavier : ces boutons sont indispensables.)
-            menuRow = UIFactory.Rect("Menus", root).Place(TopLeft, TopLeft, new Vector2(20f, -154f), new Vector2(702f, 96f));
-            MenuIcon(0, "perso", "Perso", "P", () => CharacterCreatorUI.Instance?.Open());
-            MenuIcon(1, "construire", "Construire", "B", () => BuildMode.Instance?.Toggle());
-            MenuIcon(2, "journal", "Journal", "J", () => Plus.JournalUI.Instance?.Toggle());
-            MenuIcon(3, "carte", "Carte", "M", () => Plus.MapUI.Instance?.Toggle());
-            MenuIcon(4, "sac", "Sac", "I", () => Plus.BagUI.Instance?.Toggle());
-            MenuIcon(5, "fabriquer", "Fabriquer", "O", () => { if (!VillageGame.UIBlocking && Plus.P.Started) Life.Workbench.Open(player); });
-            MenuIcon(6, "menu", "Menu", "Échap", () => { if (!VillageGame.UIBlocking) GameMenus.Instance?.OpenPause(); });
+            // Sous la fiche : Perso, Journal, Carte. À droite de la fiche : Menu, Sac, Construction (qui contient aussi Fabriquer).
+            menuRow = UIFactory.Rect("Menus", root).Place(TopLeft, TopLeft, new Vector2(20f, -154f), new Vector2(300f, 96f));
+            MenuIcon(menuRow, 0, "perso", "Perso", "P", () => CharacterCreatorUI.Instance?.Open());
+            MenuIcon(menuRow, 1, "journal", "Journal", "J", () => Plus.JournalUI.Instance?.Toggle());
+            MenuIcon(menuRow, 2, "carte", "Carte", "M", () => Plus.MapUI.Instance?.Toggle());
+            sideRow = UIFactory.Rect("Menus à droite", root).Place(TopLeft, TopLeft, new Vector2(392f, -34f), new Vector2(300f, 96f));
+            MenuIcon(sideRow, 0, "menu", "Menu", "Échap", () => { if (!VillageGame.UIBlocking) GameMenus.Instance?.OpenPause(); });
+            MenuIcon(sideRow, 1, "sac", "Inventaire", "I", () => Plus.BagUI.Instance?.Toggle());
+            MenuIcon(sideRow, 2, "construire", "Construction", "B", () => { if (!VillageGame.UIBlocking) BuildMode.Instance?.Toggle(); });
         }
 
-        void MenuIcon(int index, string icon, string label, string key, System.Action click)
+        void MenuIcon(RectTransform row, int index, string icon, string label, string key, System.Action click)
         {
-            var b = UIFactory.MakeButton(menuRow, null, click, 20, $"Bouton {label}");
+            var b = UIFactory.MakeButton(row, null, click, 20, $"Bouton {label}");
             b.GetComponent<RectTransform>().Place(TopLeft, TopLeft, new Vector2(index * 102f, 0f), new Vector2(96f, 96f));
             UIFactory.Icon(b.transform, "Icône", UIArt.Icon(icon)).rectTransform.Place(Top, Top, new Vector2(0f, -9f), new Vector2(52f, 52f));
-            UIFactory.Label(b.transform, label, 17).rectTransform.Place(Bottom, Bottom, new Vector2(0f, 10f), new Vector2(96f, 24f));
+            UIFactory.Label(b.transform, label, label.Length > 9 ? 14 : 17).rectTransform.Place(Bottom, Bottom, new Vector2(0f, 10f), new Vector2(96f, 24f));
             var k = UIFactory.Label(b.transform, key, key.Length > 1 ? 13 : 17, TextAnchor.UpperRight);
             k.color = UIFactory.Gold;
             k.rectTransform.Stretch(9f);
