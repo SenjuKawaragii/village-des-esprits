@@ -143,7 +143,13 @@ namespace Village.Building
 
                 case BuildingId.Forge:
                     go.AddComponent<ForgeStation>();
-                    NightLight.Create(go.transform, new Vector3(0f, 0.6f, 0f), new Color(1f, 0.5f, 0.2f), 3f, 1.2f);
+                    // la forge dessinée en code : le feu danse, les étincelles sautent, la cheminée fume
+                    var forge = go.AddComponent<FrameLoop>();
+                    forge.frame = ForgeArt.Frame;
+                    forge.count = ForgeArt.Frames;
+                    forge.fps = 6f;
+                    go.AddComponent<Decor.ChimneySmoke>().from = new Vector2(0.47f, sr.sprite != null ? sr.sprite.bounds.max.y - 0.1f : 4f);
+                    NightLight.Create(go.transform, new Vector3(0.45f, 1.1f, 0f), new Color(1f, 0.5f, 0.2f), 3.5f, 1.4f);
                     break;
 
                 case BuildingId.Transporteur:

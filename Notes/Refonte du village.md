@@ -346,3 +346,9 @@ Pas encore testé en jeu : relu, et vérifié sans Unity (vérification partiell
 - Sauvegarde : `buildRecent`, `buildSeen`, `buildSeenInit` (contrôlés dans `Fix()` ; les anciennes parties marquent tout ce qui est déjà ouvert comme vu).
 - Code : `UI/HUD.cs` (boutons), `Building/BuildMode.cs` (catalogue), `Life/WorkbenchUI.cs` (onglet Construire).
 - **Pas vérifié** dans Unity : la mise en page, le tactile et la manette.
+
+## La nouvelle forge de Genzo
+- Dessinée en code (`Building/ForgeArt.cs`), animée en 4 images : toit de tuiles bleu ardoise aux coins relevés, cheminée de briques qui rougeoie et fume, four ouvert où le feu danse, étincelles, porte avec un noren indigo (marteau blanc), fenêtre, lanterne, râtelier d'épées, enclume avec une lame encore rouge, bac d'eau qui fume, lingots.
+- Branchée dans `BuildArt.Building` et `BuildingFactory` (FrameLoop, fumée, lumière la nuit). L'ancienne image du pack n'est plus utilisée.
+- Le dessin (52 × 68 px) dépasse un peu les 2 × 2 cases de la forge : l'emplacement ne change pas.
+- **Pas vérifié** dans Unity : la taille à l'écran, la place de la fumée et de la lumière.

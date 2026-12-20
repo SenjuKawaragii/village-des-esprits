@@ -219,6 +219,7 @@ namespace Village.Building
                 case BuildingId.Bambous: return VillageArt.Bamboo(colour);
                 case BuildingId.Parterre: return VillageArt.FlowerBed(colour);
                 case BuildingId.Jizo: return VillageArt.Jizo();
+                case BuildingId.Forge: return ForgeArt.Frame(0);
                 case BuildingId.LanternePierre: return VillageArt.StoneLantern();
                 case BuildingId.BancOmbrelle: return VillageArt.TeaBench();
                 case BuildingId.Caisses: return VillageArt.Crates();
