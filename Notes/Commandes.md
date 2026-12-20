@@ -23,6 +23,7 @@ Retour à l'[[Accueil]]
 | Personnage | P | — | Bouton Perso |
 | Journal (quêtes, compétences, recettes, calendrier…) | J | — | Bouton Journal |
 | Carte | M | — | Bouton Carte |
+| Carnet des animaux sauvages | — | — | Journal → Carnet |
 | La bande (coéquipiers, missions, cabane) | L | — | Journal → Bande, ou parler à la cabane |
 | Sac | I | — | Bouton Inventaire (à droite de la vie) |
 | Coup spécial de l'arme en main | R | Gâchette droite (RT) | Bouton Spécial |

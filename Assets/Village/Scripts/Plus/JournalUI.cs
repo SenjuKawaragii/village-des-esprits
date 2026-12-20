@@ -141,10 +141,13 @@ namespace Village.Plus
                 t.rectTransform.offsetMin = new Vector2(70f, 8f);
                 tabImages.Add(b.GetComponent<Image>());
             }
-            var photo = UIFactory.MakeButton(panel, "Photo (F)", () => { Close(); PhotoMode.Toggle(); }, 22);
-            photo.GetComponent<RectTransform>().Place(new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(20f, 20f), new Vector2(116f, 72f));
-            var band = UIFactory.MakeButton(panel, "Bande (L)", () => { Close(); Band.Open(); }, 22);
-            band.GetComponent<RectTransform>().Place(new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(144f, 20f), new Vector2(116f, 72f));
+            // En bas : la photo (F), la bande (L), et le carnet des animaux sauvages
+            var photo = UIFactory.MakeButton(panel, "Photo", () => { Close(); PhotoMode.Toggle(); }, 19);
+            photo.GetComponent<RectTransform>().Place(new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(20f, 20f), new Vector2(76f, 72f));
+            var band = UIFactory.MakeButton(panel, "Bande", () => { Close(); Band.Open(); }, 19);
+            band.GetComponent<RectTransform>().Place(new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(102f, 20f), new Vector2(76f, 72f));
+            var book = UIFactory.MakeButton(panel, "Carnet", () => { Close(); Decor.Wildlife.OpenCarnet(); }, 19);
+            book.GetComponent<RectTransform>().Place(new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(184f, 20f), new Vector2(76f, 72f));
             content = UIFactory.Rect("Contenu", panel);
             content.Place(TopLeft, TopLeft, new Vector2(280f, -90f), new Vector2(W, HPage));
             fade = content.gameObject.AddComponent<CanvasGroup>();

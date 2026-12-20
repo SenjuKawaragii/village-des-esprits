@@ -74,6 +74,9 @@ namespace Village.Plus
             go.AddComponent<Band>();
             go.AddComponent<Fights>();
             go.AddComponent<UltimateButton>();
+            go.AddComponent<Decor.Nature>();
+            go.AddComponent<Decor.Wildlife>();
+            go.AddComponent<Decor.Hamlets>();
         }
 
         bool hooked, coop;

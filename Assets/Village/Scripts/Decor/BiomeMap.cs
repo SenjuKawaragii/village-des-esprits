@@ -253,6 +253,7 @@ namespace Village.Decor
         {
             foreach (var c in Centers) if (Vector2.Distance(p, c) < 12f + extra) return true;
             foreach (var c in Villages) if (Vector2.Distance(p, c) < 20f + extra) return true;
+            foreach (var c in Hamlets.Centers) if (Vector2.Distance(p, c) < 23f + extra) return true; // les villages de la grande route
             foreach (var c in Chests) if (Vector2.Distance(p, c) < 4f + extra) return true;
             foreach (var c in Dungeons) if (Vector2.Distance(p, c) < 4.5f + extra) return true;
             foreach (var (c, _) in Islands) if (Vector2.Distance(p, c) < 2f + extra) return true;

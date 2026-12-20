@@ -158,6 +158,11 @@ namespace Village.Plus
         public List<int> buildRecent = new List<int>();
         public List<int> buildSeen = new List<int>();
         public bool buildSeenInit;
+        // La nature (voir Decor/Nature, Wildlife, Hamlets) : curiosités du jour, animaux rencontrés, villages découverts
+        public int curioDay = -1;
+        public List<int> curioDone = new List<int>();
+        public List<int> animalsSeen = new List<int>();
+        public int hamletsFound, hamletDay = -1, hamletDone;
 
         /// <summary>Les 12 premières compétences sont des talents, les suivantes des techniques.</summary>
         public const int PassiveCount = 12, SkillCount = 24;
@@ -205,6 +210,8 @@ namespace Village.Plus
             bandHut = Mathf.Clamp(bandHut, 0, 2);
             if (buildRecent == null) buildRecent = new List<int>();
             if (buildSeen == null) buildSeen = new List<int>();
+            if (curioDone == null) curioDone = new List<int>();
+            if (animalsSeen == null) animalsSeen = new List<int>();
         }
     }
 

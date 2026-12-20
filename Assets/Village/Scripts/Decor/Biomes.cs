@@ -193,6 +193,7 @@ namespace Village.Decor
             if (Mathf.Abs(o.x + Cell / 2f) < BiomeMap.Inner && Mathf.Abs(o.y + Cell / 2f) < BiomeMap.Inner) return; // les terres du village : déjà là
             Paint((int)o.x, (int)o.y);
             var keep = BiomeLife.Furnish(o, cx, cy, root.transform); // lianes, champignons rebondissants… avant les arbres
+            keep.AddRange(Nature.Dress(o, cx, cy, root.transform)); // prairies fleuries, curiosités
             Sow(o, cx, cy, root.transform, keep);
         }
 
@@ -260,6 +261,7 @@ namespace Village.Decor
                 var look = BiomeMap.PaysageAt(p);
                 if (Sparse(look, v)) continue; // la savane, la prairie, le glacier… sont plus dégagés
                 bool flat = i >= 34; // d'abord ce qui est solide, puis les petites choses au sol
+                if (!flat && i >= 18) continue; // moins d'arbres et de rochers qu'avant : le monde respire
                 bool free = true;
                 foreach (var u in used) if (Vector2.Distance(u, p) < (flat ? 1.1f : 2.5f)) { free = false; break; }
                 if (!free) continue;

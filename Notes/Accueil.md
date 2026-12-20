@@ -13,6 +13,7 @@ Coffre de notes du jeu. Ouvre ce dossier (`C:\Users\lerat\anime\Notes`) dans Obs
 - [[Refonte du village]]
 - [[Ville et rangs]] : hameau → capitale, demandes des habitants, limites
 - [[La bande]] : coéquipiers, talents, attaques combinées, cabane, missions, rival
+- [[Nature et villages du monde]] : forêt éclaircie, prairies, curiosités, animaux sauvages, sept villages
 - [[Idées en suspens]]
 - [[Compte rendu]]
 - [[Graphismes]]

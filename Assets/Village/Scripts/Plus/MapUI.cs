@@ -240,6 +240,7 @@ namespace Village.Plus
                 for (int i = 0; i < BigMap.Lands.Length; i++) if (zoom > 3 || i >= BigMap.FirstFar) Plate(BigMap.Lands[i].center, SeenLand(i) ? BigMap.Lands[i].name : "? ? ?");
                 if (zoom > 3) Plate(LifeManager.PondRect.center + new Vector2(0f, -3f), "Étang");
                 for (int i = 0; i < Decor.BiomeMap.Villages.Length; i++) if (Story.StoryVillages.Known(i)) Plate(Decor.BiomeMap.Villages[i] + new Vector2(0f, 6f), Decor.BiomeMap.VillageNames[i]);
+                for (int i = 0; i < Decor.Hamlets.Centers.Length; i++) if (Decor.Hamlets.Found(i)) Plate(Decor.Hamlets.Centers[i] + new Vector2(0f, 14f), Decor.Hamlets.Names[i]);
             }
 
             int searched = 0, lands = 0;
