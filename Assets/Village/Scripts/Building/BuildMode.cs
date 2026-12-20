@@ -791,7 +791,7 @@ namespace Village.Building
             craftImg.color = new Color(0.34f, 0.46f, 0.62f);
 
             // Au-dessus des cases : le filtre et les pages
-            filterButton = UIFactory.MakeButton(panel, "", () => { onlyPossible = !onlyPossible; page = 0; Reshow(); }, 21);
+            filterButton = UIFactory.MakeButton(panel, "Tout voir", () => { onlyPossible = !onlyPossible; page = 0; Reshow(); }, 21);
             filterButton.GetComponent<RectTransform>().Place(TL, TL, new Vector2(GridX, Top), new Vector2(300f, 52f));
             filterText = filterButton.GetComponentInChildren<Text>();
             prevPage = UIFactory.MakeButton(panel, "◀", () => { page--; Reshow(); }, 26);
