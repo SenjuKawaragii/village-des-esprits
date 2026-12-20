@@ -42,16 +42,16 @@ Liste copiée le 17/12/2026. On les fait une par une, quand tu le dis. ✅ = cod
 30. ✅ Un rival qui revient te défier, toujours plus fort — codé le 19/12/2026, pas encore testé, voir [[La bande]]
 
 ## Le combat
-31. ⭐ Une parade au bon moment, qui étourdit l'ennemi
-32. Des éléments forts et faibles : feu, eau, foudre, glace
-33. Des ennemis d'élite avec un pouvoir au hasard
-34. Une jauge de combo qui augmente le butin
-35. Une attaque ultime avec Kurama
-36. Un mannequin d'entraînement qui affiche les dégâts
-37. Des contrats de chasse avec primes
-38. Des embuscades sur les chemins, la nuit
-39. Des armes qui gagnent leur propre niveau
-40. Des armures complètes avec bonus d'ensemble
+31. ✅ ⭐ Une parade au bon moment, qui étourdit l'ennemi — codé le 20/12/2026, pas encore testé, voir [[Combat et yokai]]
+32. ✅ Des éléments forts et faibles : feu, eau, foudre, glace — codé le 20/12/2026, pas encore testé, voir [[Combat et yokai]]
+33. ❌ ~~Des ennemis d'élite avec un pouvoir au hasard~~ — abandonnée (20/12/2026)
+34. ❌ ~~Une jauge de combo qui augmente le butin~~ — abandonnée (20/12/2026)
+35. ✅ Une attaque ultime avec Kurama — codé le 20/12/2026, pas encore testé, voir [[Combat et yokai]]
+36. ❌ ~~Un mannequin d'entraînement qui affiche les dégâts~~ — abandonnée (20/12/2026)
+37. ✅ Des contrats de chasse avec primes (avis de recherche et prime de la semaine, en plus du contrat des autres mondes) — codé le 20/12/2026, pas encore testé, voir [[Combat et yokai]]
+38. ✅ Des embuscades sur les chemins, la nuit — codé le 20/12/2026, pas encore testé, voir [[Combat et yokai]]
+39. ❌ ~~Des armes qui gagnent leur propre niveau~~ — abandonnée (20/12/2026)
+40. ✅ Des armures complètes avec bonus d'ensemble (existaient déjà ; ajout des armures des quatre éléments) — codé le 20/12/2026, pas encore testé, voir [[Combat et yokai]]
 
 ## Les événements
 41. ⭐ Une invasion à repousser dans un biome, contre la montre

@@ -132,3 +132,19 @@ L'armure se voit sur le personnage. Code : `Plus/Arsenal.cs`, `Plus/ArsenalArt.c
 - D'autres yokai : kappa, tengu, kitsune sauvage, oni (boss)
 - Des armes à améliorer chez une forgeronne
 - Kurama qui aide pendant les combats
+
+## Nouveautés du combat (20/12/2026, idées 31, 32, 35, 37, 38, 40)
+Code : `Plus/Parry.cs`, `Plus/Elements.cs`, `Plus/KuramaUltimate.cs`, `Plus/Hunts.cs`, armures dans `Plus/Arsenal.cs`.
+
+- **Parade (31)** : donner un coup de sabre juste avant qu'un ennemi frappe au corps à corps (un quart de seconde avant). Son coup est annulé, il est **étourdi** 2,5 s (1 s pour un chef), avec des étoiles au-dessus de la tête, et prend **deux fois plus de dégâts** pendant ce temps. Pas de nouvelle touche. Les tirs ne se parent pas. Marche aussi sur les créatures des autres mondes et sur Kaguro.
+- **Éléments (32)** : l'eau éteint le feu, le feu fait fondre la glace, la glace arrête la foudre, la foudre électrise l'eau. Fort contre l'ennemi = une fois et demie les dégâts ; même élément = moitié.
+  - Ton sabre : élément de l'arme en main (lame de braise = feu, lame des marées = eau, croc de foudre = foudre, armes de glace…), sinon l'armure des éléments complète, sinon une rune (feu, glace, foudre).
+  - Les ennemis : onibi et lanternes = feu, kappa et parapluies = eau, tengu = foudre. Les autres prennent l'élément de leur pays (neiges = glace, cendres et désert = feu, côte et marais = eau, jungle = foudre). Les créatures des autres mondes gardent leur type.
+- **Attaque ultime avec Kurama (35)** : tes coups, les parades et les ennemis vaincus remplissent une jauge (le bouton rond « Kurama »). Pleine : **Espace** (ou le bouton). Un immense renard de lumière apparaît, trois vagues frappent tout autour (9 cases). Élément : forme braise = feu, forme givre = glace, sinon celui du sabre. Plus de queues = plus fort. Tu es protégé pendant ce temps.
+- **Primes (37)**, au tableau du village, en plus du contrat des autres mondes :
+  - un **avis de recherche** chaque jour : un yokai d'élite (plus grand, plus solide) dans un des huit pays. On l'accepte, on y va, il apparaît, une traînée dorée y mène. Prime en pièces, une rune, des objets du pays ; tous les 5 : 2 diamants ;
+  - la **prime de la semaine** : vaincre un nombre de yokai d'une même sorte (180 pièces et une rune).
+- **Embuscades (38)** : la nuit, sur les chemins, loin du village : des yokai jaillissent tout autour (2 fois par nuit au plus). Tous vaincus : pièces, âmes de yokai, parfois un talisman. S'enfuir à 30 cases met fin à l'embuscade.
+- **Armures complètes (40)** : les bonus à 3 et 5 pièces existaient déjà. Ajout de 4 **armures des éléments** (braise, marée, orage, givre), à l'établi → Armures des éléments. 3 pièces : les ennemis de cet élément font un quart de cœur de moins ; 5 pièces : le sabre prend l'élément, +1 dégât.
+
+Pas encore testé dans Unity : la fenêtre de parade (peut-être trop courte ou trop longue), les éléments, la jauge et le bouton de Kurama (place sur téléphone), les primes, les embuscades, les nouvelles armures.

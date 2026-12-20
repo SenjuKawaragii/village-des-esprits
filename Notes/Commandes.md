@@ -29,6 +29,8 @@ Retour à l'[[Accueil]]
 | Fabriquer, depuis n'importe où | O | — | Icône marteau en haut |
 | Monter sur Kurama (à 5 queues) | Y | — | Bouton Monter |
 | Esquive (dès le début) | Maj gauche | Gâchette gauche (LT) | Bouton Esquive |
+| Parade (frapper juste avant le coup d'un ennemi) | comme Agir | comme Agir | Bouton Action |
+| Attaque ultime avec Kurama (jauge pleine) | Espace | — | Bouton rond Kurama |
 | Sifflet de Yoru (carrefour des portails, retour) | G | — | Parler à Yoru, portails |
 | Carnet des créatures | C (hors construction) | — | Journal → Autres mondes |
 | Mode photo (Échap pour quitter) | F | — | Journal → Mode photo |
