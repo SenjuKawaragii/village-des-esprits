@@ -131,6 +131,7 @@ namespace Village.Combat
                 return false;
             }
             queued = false;
+            Plus.Parry.Swung(); // un coup juste avant celui de l'ennemi = une parade
             Combo = Time.time < comboUntil ? (Combo + 1) % 3 : 0;
             bool last = Combo == 2;
             var blade = Blades.Held(owner); // l'épée en main change tout l'enchaînement
@@ -168,6 +169,7 @@ namespace Village.Combat
                 if (d == null || !done.Add(d)) continue;
                 // Les créatures à capturer ne prennent que le coup normal : on ne veut pas les mettre KO par surprise
                 int power = d is Yokai || (d is Realms.RealmCreature rc && rc.IsEnemy) ? (hit + (last ? 1 : 0) + Blades.Bonus(blade) + Plus.Upgrades.Bonus(weapon)) * (boosted ? 2 : 1) : hit;
+                if (d is Yokai || d is Plus.BandRival || (d is Realms.RealmCreature foe && foe.IsEnemy)) power = Plus.Elements.Strike(power, d, blade, Plus.Foes.At(d));
                 Yokai.Heavy = big;
                 d.TakeHit(power, transform.position);
                 Yokai.Heavy = false;
@@ -188,6 +190,7 @@ namespace Village.Combat
             if (boosted) boostUntil = 0f;
             Blades.OnSwing(blade, owner, last);
             Plus.Band.OnPlayerHit(last, Hand); // la bande : la jauge de l'attaque combinée
+            Plus.KuramaUltimate.Add(last ? 4f : 2f); // la jauge de l'attaque ultime avec Kurama
             Plus.Weapons.Charge(0.5f);
             AudioManager.Play(Sfx.Hit);
             if (big) AudioManager.Play(Sfx.Drum);

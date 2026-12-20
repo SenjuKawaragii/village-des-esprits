@@ -16,7 +16,7 @@ namespace Village.Plus
     /// Chaque victoire le fait revenir plus fort (plus de vie, des attaques en ligne puis en cercle) quelques jours plus tard.
     /// Si tu t'éloignes, si tu tombes ou si ça dure trop, il s'en va et revient deux jours après.
     /// </summary>
-    public class BandRival : MonoBehaviour, IDamageable
+    public class BandRival : MonoBehaviour, IDamageable, IStunnable
     {
         public static BandRival Current { get; private set; }
         const string Name = "Kaguro";
@@ -147,6 +147,7 @@ namespace Village.Plus
                 pos = p - to.normalized * 3f;
                 move = Vector2.zero;
             }
+            if (Time.time < stunUntil) move = Vector2.zero;
             Vector2 next = pos + move * (3.4f + 0.15f * Level) * Time.deltaTime;
             if (BiomeMap.Blocked(next)) next = pos;
             rb.position = next;
@@ -154,7 +155,7 @@ namespace Village.Plus
             visual.externalMoving = move.sqrMagnitude > 0.01f;
             visual.externalFacing = to;
 
-            if (Time.time > nextCast) Cast(p, pos);
+            if (Time.time > nextCast && Time.time > stunUntil) Cast(p, pos);
         }
 
         /// <summary>Ses attaques : des cercles rouges, puis des lignes, puis des anneaux.</summary>
@@ -192,9 +193,19 @@ namespace Village.Plus
             foreach (var m in Band.Mates) if (m != null && Vector2.Distance(m.transform.position, at) < radius + 0.3f) m.Hurt(2);
         }
 
+        float stunUntil;
+        public void Stun(float seconds)
+        {
+            if (!Alive) return;
+            stunUntil = Time.time + seconds;
+            nextCast = Mathf.Max(nextCast, stunUntil + 0.5f);
+            StunStars.Show(transform, seconds, 1.9f);
+        }
+
         public void TakeHit(int damage, Vector2 from)
         {
             if (!Alive) return;
+            if (Time.time < stunUntil) damage *= 2;
             hp -= damage;
             flashUntil = Time.time + 0.12f;
             CombatFx.Hit(transform.position, damage, damage > 3);

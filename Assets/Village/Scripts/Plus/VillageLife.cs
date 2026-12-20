@@ -522,6 +522,7 @@ namespace Village.Plus
                     sb.Append((S.boardMask & (1 << i)) != 0 ? "✔ " : "• ").Append($"{n} {ItemDatabase.Name(item)} → {coins} pièces\n");
                 }
                 if (Contracts.Line is string hunt) sb.Append(hunt + "\n");
+                sb.Append(Bounty.Line + "\n").Append(Bounty.TallyLine + "\n");
                 sb.Append($"Cette semaine : {Mathf.Min(S.weekDone, WeekGoal)}/{WeekGoal} demandes pour la grosse récompense");
                 return sb.ToString();
             }
@@ -557,6 +558,8 @@ namespace Village.Plus
                 });
             }
             entries.Add(Contracts.Entry());
+            entries.Add(Bounty.Entry());
+            entries.Add(Bounty.TallyEntry());
             entries.Add(new ShopUI.Entry { label = () => $"Cette semaine : {Mathf.Min(S.weekDone, WeekGoal)}/{WeekGoal} demandes  →  150 pièces, 2 cristaux, 2 lingots", onClick = () => { } });
             entries.Add(new ShopUI.Entry { label = () => S.rumorKind < 0 || S.rumorLeft <= 0 ? "Rumeurs : rien de nouveau aujourd'hui" : "Écouter les rumeurs…", onClick = () => { if (HearRumor()) ShopUI.Instance.Close(); } });
             ShopUI.Instance?.Open("Tableau des demandes", entries);

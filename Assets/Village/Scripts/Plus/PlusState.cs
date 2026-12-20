@@ -149,6 +149,11 @@ namespace Village.Plus
         // La bande (voir Band) : les coéquipiers, le niveau de la cabane (0 à 2), et le rival Kaguro
         public List<BandMember> band = new List<BandMember>();
         public int bandHut, rivalWins, rivalDay = -1;
+        // Le combat (voir Parry, Elements, KuramaUltimate, Hunts) : messages déjà vus, primes et embuscades
+        public bool elementsTold, ultimateTold;
+        public int parries, ambushesWon;
+        public int wantedDay = -1, wantedState, wantedSeed, wantedDone;
+        public int tallyWeek = -1, tallyKind, tallyCount;
 
         /// <summary>Les 12 premières compétences sont des talents, les suivantes des techniques.</summary>
         public const int PassiveCount = 12, SkillCount = 24;

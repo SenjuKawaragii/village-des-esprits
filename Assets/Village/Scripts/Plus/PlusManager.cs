@@ -72,6 +72,8 @@ namespace Village.Plus
             go.AddComponent<Spirits.Mount>();
             go.AddComponent<Town>();
             go.AddComponent<Band>();
+            go.AddComponent<Fights>();
+            go.AddComponent<UltimateButton>();
         }
 
         bool hooked, coop;
@@ -137,6 +139,7 @@ namespace Village.Plus
             Bottles.Refresh();
             Town.Refresh();
             Band.Refresh();
+            Fights.Refresh();
             Villagers.Friends.Refresh();
             Villagers.VillageNews.Reset();
             Spirits.KitsuPowers.Apply();

@@ -108,6 +108,7 @@ namespace Village.Combat
                 return false;
             }
             if (Time.time < invulnerableUntil || Time.time < protectedUntil || Quarters <= 0 || VillageGame.UIBlocking) return false;
+            if (Plus.Parry.Try(from)) { invulnerableUntil = Time.time + 0.4f; return false; } // paré au bon moment
             if (Plus.Arsenal.Dodges)
             {
                 invulnerableUntil = Time.time + 0.5f;
@@ -120,7 +121,7 @@ namespace Village.Combat
                 invulnerableUntil = Time.time + invulnerableSeconds;
                 return false;
             }
-            quarters = Mathf.Max(1, quarters - DamageReduction - Plus.Skills.Rank(Plus.Skill.Garde) - (Plus.Roles.Is(Plus.Role.Gardien) ? 1 : 0) - Plus.Arsenal.Absorb() - Plus.Band.Guard);
+            quarters = Mathf.Max(1, quarters - DamageReduction - Plus.Skills.Rank(Plus.Skill.Garde) - (Plus.Roles.Is(Plus.Role.Gardien) ? 1 : 0) - Plus.Arsenal.Absorb() - Plus.Band.Guard - Plus.Elements.Resist(from));
 
             Quarters = Mathf.Max(0, Quarters - quarters);
             invulnerableUntil = Time.time + invulnerableSeconds;

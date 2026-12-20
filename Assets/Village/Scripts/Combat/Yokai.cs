@@ -31,7 +31,7 @@ namespace Village.Combat
     /// qui suit ce que l'hôte envoie ; un coup de sabre sur une marionnette est envoyé à l'hôte.
     /// </summary>
     [RequireComponent(typeof(PlayerMotor))]
-    public class Yokai : MonoBehaviour, IAfflicted
+    public class Yokai : MonoBehaviour, IAfflicted, Plus.IStunnable
     {
         public YokaiKind kind;
         public int hp = 2;
@@ -471,7 +471,7 @@ namespace Village.Combat
                     Go(Act.Repos, kind == YokaiKind.Oni ? 1.2f : kind == YokaiKind.Samourai ? 0.65f : 0.85f);
                     return true;
                 case Act.Repos:
-                    if (Time.time < actUntil) return true;
+                    if (Time.time < actUntil || Time.time < stunUntil) return true; // (étourdi : il attend)
                     act = Act.Libre;
                     nextAttack = Time.time + Random.Range(0.8f, 1.7f);
                     return false;
@@ -654,10 +654,23 @@ namespace Village.Combat
             TakeHitFrom(damage, from, LocalHitter, Heavy);
         }
 
+        float stunUntil;
+        /// <summary>Paré au bon moment (voir Plus/Parry) : il reste sur place, et prend deux fois plus de dégâts.</summary>
+        public void Stun(float seconds)
+        {
+            if (!Alive || puppet) return;
+            if (Boss) seconds = Mathf.Min(seconds, 1f);
+            stunUntil = Time.time + seconds;
+            Go(Act.Repos, seconds);
+            motor.SetMoveInput(Vector2.zero);
+            Plus.StunStars.Show(transform, seconds, 1.5f);
+        }
+
         /// <summary>Un coup de sabre (d'ici, ou d'un ami en coop : "hitter" = son numéro).</summary>
         public void TakeHitFrom(int damage, Vector2 from, ulong hitter, bool heavy)
         {
             if (!Alive || puppet) return;
+            if (Time.time < stunUntil) damage *= 2; // étourdi par une parade
             lastHitter = hitter;
             if (hp > maxHp) maxHp = hp;
             hp -= damage;

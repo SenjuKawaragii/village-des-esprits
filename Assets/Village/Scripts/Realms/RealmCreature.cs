@@ -24,7 +24,7 @@ namespace Village.Realms
     /// Elle se déplace avec un PlayerMotor, comme le joueur et les yokai.
     /// </summary>
     [RequireComponent(typeof(PlayerMotor))]
-    public class RealmCreature : MonoBehaviour, IAfflicted
+    public class RealmCreature : MonoBehaviour, IAfflicted, Plus.IStunnable
     {
         public CreatureInfo info;
         public CreatureMode mode;
@@ -163,10 +163,23 @@ namespace Village.Realms
 
         // ------------------------------------------------------------------ Comportement
 
+        float stunUntil;
+        /// <summary>Paré au bon moment (voir Plus/Parry) : il reste sur place, et prend deux fois plus de dégâts.</summary>
+        public void Stun(float seconds)
+        {
+            if (!IsEnemy) return;
+            if (BossMode) seconds = Mathf.Min(seconds, 1f);
+            stunUntil = Time.time + seconds;
+            Go(Act.Repos, seconds);
+            motor.SetMoveInput(Vector2.zero);
+            Plus.StunStars.Show(transform, seconds, 1.2f + info.size * 0.3f);
+        }
+
         void Update()
         {
             if (leaving) return;
             if (TickBurn()) return;
+            if (Time.time < stunUntil) { motor.SetMoveInput(Vector2.zero); RefreshBar(); return; }
             var player = Player;
             Vector2 pos = transform.position;
             Vector2 move = Vector2.zero;
@@ -667,6 +680,7 @@ namespace Village.Realms
         public void TakeHit(int dmg, Vector2 from)
         {
             if (!Alive || (mode == CreatureMode.Wild && act == Act.Ombre)) return;
+            if (Time.time < stunUntil) dmg *= 2; // étourdi par une parade
             CombatFx.Hit(transform.position, dmg, dmg > Plus.Skills.Damage);
             flashUntil = Time.time + 0.12f;
             barUntil = Time.time + 4f;
