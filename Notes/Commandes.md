@@ -12,7 +12,8 @@ Retour à l'[[Accueil]]
 | Créature suivante | Tab | — | Équipe → Au combat avec moi |
 | Entrer dans un bâtiment | E devant la porte, ou marcher vers elle | Y, ou marcher vers elle | Bouton Action, ou marcher vers elle |
 | Choisir un objet | 1 à 0, molette | LB / RB | Toucher une case |
-| Construire | B | Select | Bouton Construire |
+| Construction (bâtir, et l'onglet Fabriquer) | B | Select | Bouton Construction (à droite de la vie) |
+| Choisir dans le catalogue | Survoler pour voir, clic pour prendre ; molette = pages | Croix directionnelle, A | Un appui pour voir, un deuxième pour prendre |
 | Poser une construction | Clic gauche (garder pour tracer) ou E | Y / Triangle | Toucher l'endroit, puis Poser |
 | Retourner une construction | R | Gâchette droite (RT) | Bouton Retourner |
 | Changer sa couleur | C | Bouton Couleur | Bouton Couleur |
@@ -23,10 +24,10 @@ Retour à l'[[Accueil]]
 | Journal (quêtes, compétences, recettes, calendrier…) | J | — | Bouton Journal |
 | Carte | M | — | Bouton Carte |
 | La bande (coéquipiers, missions, cabane) | L | — | Journal → Bande, ou parler à la cabane |
-| Sac | I | — | Bouton Sac |
+| Sac | I | — | Bouton Inventaire (à droite de la vie) |
 | Coup spécial de l'arme en main | R | Gâchette droite (RT) | Bouton Spécial |
 | Techniques apprises (3 emplacements) | X, V, T | — | Boutons de technique |
-| Fabriquer, depuis n'importe où | O | — | Icône marteau en haut |
+| Fabriquer, depuis n'importe où | O | — | Construction → onglet Fabriquer |
 | Monter sur Kurama (à 5 queues) | Y | — | Bouton Monter |
 | Esquive (dès le début) | Maj gauche | Gâchette gauche (LT) | Bouton Esquive |
 | Parade (frapper juste avant le coup d'un ennemi) | comme Agir | comme Agir | Bouton Action |

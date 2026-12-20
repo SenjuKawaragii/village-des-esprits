@@ -257,10 +257,11 @@ namespace Village.Building
         {
             if (MenuOpen) { Close(); return; }
             menu.SetActive(true);
+            FirstLook();
             // Dedans : seulement les meubles. Dehors : tout sauf les meubles.
             bool inside = Interiors.InteriorManager.Inside;
             if (inside != (tab == BuildCategory.Meubles)) { page = 0; ShowTab(inside ? BuildCategory.Meubles : BuildCategory.Village); }
-            else ShowTab(tab);
+            else Reshow();
             SetTool(Tool.None);
         }
 
@@ -439,6 +440,7 @@ namespace Village.Building
                 Remove(old);
             }
             step.b = Place(selected, o, false, style);
+            Remember(selected.id);
             history.Add(step);
             if (history.Count > 40) history.RemoveAt(0);
             Celebrate(step.b, selected);
@@ -701,81 +703,111 @@ namespace Village.Building
         }
 
         // ------------------------------------------------------------------ Le catalogue
+        // Une grande fenêtre : les onglets à gauche (avec Récents, et Fabriquer qui ouvre l'établi), les constructions en cases
+        // au milieu, et à droite la fiche de celle qu'on regarde : ce qu'elle apporte, ce qu'elle coûte, pourquoi elle est fermée.
+        // Souris : survoler montre la fiche, cliquer construit. Au doigt : un appui montre la fiche, un deuxième construit.
 
         static readonly BuildCategory[] TabOrder = { BuildCategory.Village, BuildCategory.Maisons, BuildCategory.Nature, BuildCategory.Deco, BuildCategory.Loisirs, BuildCategory.Ferme, BuildCategory.Meubles };
         static readonly string[] TabNames = { "Village", "Maisons", "Nature", "Déco", "Loisirs", "Ferme", "Meubles" };
-        const int Columns = 7, PerPage = Columns * 2;
-        const float EntryW = 180f, EntryH = 170f, Gap = 10f;
+        const int Columns = 4, Rows = 3, PerPage = Columns * Rows, MaxRecent = 12;
+        const float EntryW = 186f, EntryH = 196f, Gap = 10f, WinW = 1640f, WinH = 900f;
+        const float TabX = 36f, GridX = 300f, CardX = 1098f, Top = -140f;
+        static readonly Color TileColor = new Color(0.2f, 0.16f, 0.25f, 1f), TileChosen = new Color(0.45f, 0.3f, 0.26f, 1f),
+            TabOn = new Color(0.86f, 0.55f, 0.32f), TabOff = new Color(0.42f, 0.3f, 0.3f), Green = new Color(0.36f, 0.62f, 0.34f), Grey = new Color(0.4f, 0.36f, 0.4f);
 
         int page;
-        Button prevPage, nextPage;
-        Text pageText, beautyText, infoText, goalsText;
+        bool recents, onlyPossible;
+        Button prevPage, nextPage, filterButton;
+        Text pageText, beautyText, infoText, goalsText, filterText;
         BuildCategory tab = BuildCategory.Village;
-        RectTransform gridRect;
-        readonly List<Image> tabButtons = new List<Image>();
-        readonly List<(BuildingInfo info, Image icon, Text cost)> entries = new List<(BuildingInfo, Image, Text)>();
+        RectTransform gridRect, recentTab;
+        readonly List<(BuildCategory cat, RectTransform rt, Image img)> tabButtons = new List<(BuildCategory, RectTransform, Image)>();
+        Image recentImg;
+        class Entry { public BuildingInfo info; public Image card, icon, mark; public Text cost, badge; }
+        readonly List<Entry> entries = new List<Entry>();
+
+        // La fiche de droite
+        BuildingInfo focus;
+        RectTransform sheet, sheetIcon;
+        Text sheetTags, sheetLock;
+        Button sheetBuild;
+        readonly List<(Cost cost, Text text)> sheetCosts = new List<(Cost, Text)>();
 
         GameObject menu;
         Image catalogue, bar, barIcon;
-        Text barTitle, barText, colourText;
+        Text barTitle, barText;
         Button flipButton, colourButton;
+
+        static Vector2 TL => new Vector2(0f, 1f);
 
         void BuildMenu()
         {
             var canvas = UIFactory.CreateCanvas("Menu construction", 20);
             canvas.transform.SetParent(transform, false);
             menu = canvas.gameObject;
-            Vector2 top = new Vector2(0f, 1f), topRight = new Vector2(1f, 1f), bottom = new Vector2(0.5f, 0f), left = new Vector2(0f, 0.5f), right = new Vector2(1f, 0.5f);
+            Vector2 mid = new Vector2(0.5f, 0.5f), topRight = new Vector2(1f, 1f), bottom = new Vector2(0.5f, 0f), left = new Vector2(0f, 0.5f), right = new Vector2(1f, 0.5f);
 
-            float totalW = Columns * EntryW + (Columns - 1) * Gap + 84f;
-            float totalH = 2 * EntryH + Gap + 262f;
             catalogue = UIFactory.Panel(canvas.transform, "Catalogue", UIFactory.PanelColor);
-            catalogue.rectTransform.Place(bottom, bottom, new Vector2(0f, 170f), new Vector2(totalW, totalH));
+            catalogue.rectTransform.Place(mid, mid, new Vector2(0f, 10f), new Vector2(WinW, WinH));
             var panel = catalogue.transform;
 
-            // Les outils, tout en haut
-            string[] names = { "Déplacer", "Copier", "Démolir" };
-            Tool[] tools = { Tool.Move, Tool.Copy, Tool.Remove };
-            for (int i = 0; i < 3; i++)
-            {
-                var t = tools[i];
-                UIFactory.MakeButton(panel, names[i], () => SetTool(t), 25).GetComponent<RectTransform>().Place(top, top, new Vector2(42f + i * 172f, -28f), new Vector2(164f, 56f));
-            }
-            UIFactory.MakeButton(panel, "Annuler (U)", Undo, 25).GetComponent<RectTransform>().Place(top, top, new Vector2(558f, -28f), new Vector2(184f, 56f));
-            var goals = UIFactory.MakeButton(panel, "Défis", BuilderGoals.Show, 25);
-            goals.GetComponent<RectTransform>().Place(top, top, new Vector2(750f, -28f), new Vector2(184f, 56f));
-            goalsText = goals.GetComponentInChildren<Text>();
-            beautyText = UIFactory.Label(panel, "", 24, TextAnchor.MiddleRight);
+            // En-tête : le titre, l'état du village, les outils et les défis
+            UIFactory.Icon(panel, "Marteau", UIArt.Icon("construire")).rectTransform.Place(TL, TL, new Vector2(34f, -24f), new Vector2(72f, 72f));
+            var title = UIFactory.Label(panel, "Construction", 46, TextAnchor.MiddleLeft).AsTitle();
+            title.color = UIFactory.AccentColor;
+            title.rectTransform.Place(TL, TL, new Vector2(122f, -22f), new Vector2(460f, 60f));
+            beautyText = UIFactory.Label(panel, "", 21, TextAnchor.MiddleLeft);
             beautyText.color = UIFactory.Gold;
-            beautyText.rectTransform.Place(topRight, topRight, new Vector2(-66f, -28f), new Vector2(380f, 56f));
+            beautyText.horizontalOverflow = HorizontalWrapMode.Overflow;
+            beautyText.rectTransform.Place(TL, TL, new Vector2(124f, -84f), new Vector2(500f, 32f));
 
-            // Onglets (l'onglet Meubles prend la place des autres quand on est à l'intérieur)
+            string[] names = { "Déplacer", "Copier", "Démolir", "Annuler (U)" };
+            System.Action[] acts = { () => SetTool(Tool.Move), () => SetTool(Tool.Copy), () => SetTool(Tool.Remove), Undo };
+            for (int i = 0; i < names.Length; i++)
+                UIFactory.MakeButton(panel, names[i], acts[i], 23).GetComponent<RectTransform>().Place(TL, TL, new Vector2(640f + i * 160f, -30f), new Vector2(150f, 58f));
+            var goals = UIFactory.MakeButton(panel, "Défis", BuilderGoals.Show, 23);
+            goals.GetComponent<RectTransform>().Place(TL, TL, new Vector2(1280f, -30f), new Vector2(230f, 58f));
+            goalsText = goals.GetComponentInChildren<Text>();
+            UIFactory.MakeButton(panel, "X", Close, 32).GetComponent<RectTransform>().Place(topRight, topRight, new Vector2(-30f, -30f), new Vector2(70f, 70f));
+
+            // Les onglets, à gauche
+            recentTab = TabButton(panel, "Récents", UIArt.Icon("journal"), () => { page = 0; ShowRecents(); }, out recentImg);
             for (int i = 0; i < TabOrder.Length; i++)
             {
                 var cat = TabOrder[i];
-                var b = UIFactory.MakeButton(panel, TabNames[i], () => { page = 0; ShowTab(cat); }, 26);
-                int slot = cat == BuildCategory.Meubles ? 0 : i;
-                b.GetComponent<RectTransform>().Place(top, top, new Vector2(42f + slot * 164f, -92f), new Vector2(158f, 58f));
-                tabButtons.Add(b.GetComponent<Image>());
+                BuildingInfo first = null;
+                foreach (var info in BuildingDatabase.All) if (!info.hidden && info.category == cat) { first = info; break; }
+                var rt = TabButton(panel, TabNames[i], first != null ? GameArt.Building(first.id) : null, () => { page = 0; ShowTab(cat); }, out var img);
+                tabButtons.Add((cat, rt, img));
             }
-            prevPage = UIFactory.MakeButton(panel, "◀", () => { page--; ShowTab(tab); }, 28);
-            prevPage.GetComponent<RectTransform>().Place(topRight, topRight, new Vector2(-210f, -92f), new Vector2(64f, 58f));
+            // Fabriquer : l'établi fait partie de la construction
+            var craft = TabButton(panel, "Fabriquer (O)", UIArt.Icon("fabriquer"), () =>
+            {
+                var who = player != null ? player : Plus.P.Player;
+                Close();
+                Life.Workbench.Open(who);
+            }, out var craftImg);
+            craft.anchoredPosition = new Vector2(TabX, Top - 8 * 78f - 12f);
+            craftImg.color = new Color(0.34f, 0.46f, 0.62f);
+
+            // Au-dessus des cases : le filtre et les pages
+            filterButton = UIFactory.MakeButton(panel, "", () => { onlyPossible = !onlyPossible; page = 0; Reshow(); }, 21);
+            filterButton.GetComponent<RectTransform>().Place(TL, TL, new Vector2(GridX, Top), new Vector2(300f, 52f));
+            filterText = filterButton.GetComponentInChildren<Text>();
+            prevPage = UIFactory.MakeButton(panel, "◀", () => { page--; Reshow(); }, 26);
+            prevPage.GetComponent<RectTransform>().Place(TL, TL, new Vector2(GridX + 774f - 210f, Top), new Vector2(64f, 52f));
             pageText = UIFactory.Label(panel, "", 22);
-            pageText.rectTransform.Place(topRight, topRight, new Vector2(-122f, -92f), new Vector2(76f, 58f));
-            nextPage = UIFactory.MakeButton(panel, "▶", () => { page++; ShowTab(tab); }, 28);
-            nextPage.GetComponent<RectTransform>().Place(topRight, topRight, new Vector2(-42f, -92f), new Vector2(64f, 58f));
+            pageText.rectTransform.Place(TL, TL, new Vector2(GridX + 774f - 142f, Top), new Vector2(76f, 52f));
+            nextPage = UIFactory.MakeButton(panel, "▶", () => { page++; Reshow(); }, 26);
+            nextPage.GetComponent<RectTransform>().Place(TL, TL, new Vector2(GridX + 774f - 64f, Top), new Vector2(64f, 52f));
 
             gridRect = UIFactory.Rect("Grille", panel);
-            gridRect.Place(top, top, new Vector2(42f, -162f), new Vector2(totalW - 84f, 2 * EntryH + Gap));
+            gridRect.Place(TL, TL, new Vector2(GridX, Top - 64f), new Vector2(Columns * EntryW + (Columns - 1) * Gap, Rows * EntryH + (Rows - 1) * Gap));
 
-            // Une ligne d'explication sur ce que la souris survole
-            var line = UIFactory.Card(panel, "Explication", new Color(1f, 1f, 1f, 0.09f));
-            line.raycastTarget = false;
-            line.rectTransform.Place(bottom, bottom, new Vector2(0f, 30f), new Vector2(totalW - 84f, 60f));
-            infoText = UIFactory.Label(line.transform, "", 23);
-            infoText.rectTransform.Stretch(6f);
-
-            UIFactory.MakeButton(panel, "X", Close, 32).GetComponent<RectTransform>().Place(topRight, new Vector2(0.5f, 0.5f), new Vector2(-8f, -8f), new Vector2(60f, 60f));
+            // Une ligne d'aide sous les cases
+            infoText = UIFactory.Label(panel, "", 19);
+            infoText.color = new Color(0.86f, 0.8f, 0.9f);
+            infoText.rectTransform.Place(TL, TL, new Vector2(GridX, Top - 64f - Rows * EntryH - (Rows - 1) * Gap - 8f), new Vector2(774f, 56f));
 
             // La petite barre, quand on a un outil en main
             bar = UIFactory.Panel(canvas.transform, "Barre de construction", UIFactory.PanelColor);
@@ -799,6 +831,19 @@ namespace Village.Building
             RefreshPanels();
         }
 
+        RectTransform TabButton(Transform panel, string label, Sprite icon, System.Action click, out Image img)
+        {
+            var b = UIFactory.MakeButton(panel, null, click, 22, "Onglet " + label);
+            img = b.GetComponent<Image>();
+            var rt = img.rectTransform.Place(TL, TL, new Vector2(TabX, Top), new Vector2(244f, 70f));
+            UIFactory.Icon(b.transform, "Image", icon).rectTransform.Place(left2, left2, new Vector2(12f, 0f), new Vector2(50f, 50f));
+            var t = UIFactory.Label(b.transform, label, 23, TextAnchor.MiddleLeft);
+            t.rectTransform.Stretch(4f);
+            t.rectTransform.offsetMin = new Vector2(72f, 4f);
+            return rt;
+        }
+        static Vector2 left2 => new Vector2(0f, 0.5f);
+
         /// <summary>Le catalogue quand on choisit, la petite barre quand on construit (on voit mieux le village).</summary>
         void RefreshPanels()
         {
@@ -821,15 +866,53 @@ namespace Village.Building
                 : tool == Tool.Copy ? "Clique sur une construction pour en poser une pareille." : "Clique sur une construction : la moitié des matériaux revient.";
         }
 
+        void Reshow() { if (recents) ShowRecents(); else ShowTab(tab); }
+
         void ShowTab(BuildCategory cat)
         {
             tab = cat;
-            foreach (Transform child in gridRect) Destroy(child.gameObject);
-            entries.Clear();
-
+            recents = false;
             var list = new List<BuildingInfo>();
             foreach (var info in BuildingDatabase.All)
                 if (!info.hidden && info.category == cat) list.Add(info);
+            Fill(list, cat == BuildCategory.Meubles);
+        }
+
+        /// <summary>Les dernières constructions posées (meubles dedans, le reste dehors).</summary>
+        void ShowRecents()
+        {
+            recents = true;
+            bool inside = Interiors.InteriorManager.Inside;
+            var list = new List<BuildingInfo>();
+            var s = Plus.P.S;
+            if (s != null && s.buildRecent != null)
+                foreach (int id in s.buildRecent)
+                {
+                    var info = BuildingDatabase.Get((BuildingId)id);
+                    if (info != null && !info.hidden && info.Furniture == inside) list.Add(info);
+                }
+            Fill(list, inside);
+        }
+
+        /// <summary>Ce qu'on peut poser tout de suite : débloqué, payable, et pas déjà unique au village.</summary>
+        bool Possible(BuildingInfo info) => Unlocked(info) && CanAfford(info.cost) && !(Plus.Town.Unique(info.id) && Plus.Town.Count(info.id) > 0);
+
+        void Fill(List<BuildingInfo> all, bool furnishing)
+        {
+            foreach (Transform child in gridRect) Destroy(child.gameObject);
+            entries.Clear();
+
+            // Le filtre, puis ce qui est ouvert d'abord (le reste garde son ordre)
+            var open = new List<BuildingInfo>();
+            var shut = new List<BuildingInfo>();
+            foreach (var info in all)
+            {
+                if (onlyPossible && !Possible(info)) continue;
+                (Unlocked(info) ? open : shut).Add(info);
+            }
+            open.AddRange(shut);
+            var list = open;
+
             int pages = Mathf.Max(1, (list.Count + PerPage - 1) / PerPage);
             page = Mathf.Clamp(page, 0, pages - 1);
             prevPage.gameObject.SetActive(pages > 1);
@@ -837,36 +920,198 @@ namespace Village.Building
             pageText.text = pages > 1 ? $"{page + 1}/{pages}" : "";
             prevPage.interactable = page > 0;
             nextPage.interactable = page < pages - 1;
+            filterText.text = onlyPossible ? "Seulement les possibles ✓" : "Tout voir";
+            filterButton.GetComponent<Image>().color = onlyPossible ? Green : UIFactory.ButtonColor;
 
             for (int k = page * PerPage; k < list.Count && k < (page + 1) * PerPage; k++)
             {
                 var info = list[k];
                 int i = k - page * PerPage, col = i % Columns, row = i / Columns;
-                var btn = UIFactory.MakeButton(gridRect, null, () => Select(info), 22, info.name);
-                btn.GetComponent<RectTransform>().Place(new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(col * (EntryW + Gap), -row * (EntryH + Gap)), new Vector2(EntryW, EntryH));
-                btn.gameObject.AddComponent<HoverInfo>().over = () => Explain(info);
+                var btn = UIFactory.MakeButton(gridRect, null, () => Tap(info), 22, info.name);
+                var card = btn.GetComponent<Image>().Skin(UIArt.Soft(), TileColor);
+                card.rectTransform.Place(TL, TL, new Vector2(col * (EntryW + Gap), -row * (EntryH + Gap)), new Vector2(EntryW, EntryH));
+                btn.gameObject.AddComponent<HoverInfo>().over = () => { if (HUD.Instance == null || !HUD.Instance.Touch) Focus(info); }; // au doigt, l'appui fait aussi « survoler »
 
-                var icon = UIFactory.Icon(btn.transform, "Image", GameArt.Building(info.id));
-                icon.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(120f, 84f));
-                UIFactory.Label(btn.transform, info.name, 21).rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 42f), new Vector2(EntryW - 8f, 46f));
-                var cost = UIFactory.Label(btn.transform, "", 17);
-                cost.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 6f), new Vector2(EntryW - 8f, 40f));
-                entries.Add((info, icon, cost));
+                var e = new Entry { info = info, card = card };
+                e.icon = UIFactory.Icon(btn.transform, "Image", GameArt.Building(info.id));
+                e.icon.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -14f), new Vector2(132f, 92f));
+                var name = UIFactory.Label(btn.transform, info.name, 19);
+                name.resizeTextForBestFit = true;
+                name.resizeTextMinSize = 13;
+                name.resizeTextMaxSize = 19;
+                name.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 48f), new Vector2(EntryW - 10f, 40f));
+                e.cost = UIFactory.Label(btn.transform, "", 15);
+                e.cost.resizeTextForBestFit = true;
+                e.cost.resizeTextMinSize = 11;
+                e.cost.resizeTextMaxSize = 15;
+                e.cost.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 6f), new Vector2(EntryW - 10f, 42f));
+                e.mark = UIFactory.Panel(btn.transform, "Possible", new Color(0.66f, 0.91f, 0.6f));
+                e.mark.sprite = UIArt.Round();
+                e.mark.raycastTarget = false;
+                e.mark.rectTransform.Place(TL, TL, new Vector2(12f, -12f), new Vector2(16f, 16f));
+                e.badge = UIFactory.Label(btn.transform, "", 15, TextAnchor.UpperRight);
+                e.badge.rectTransform.Place(Vector2.one, Vector2.one, new Vector2(-10f, -8f), new Vector2(120f, 26f));
+                entries.Add(e);
             }
-            bool furnishing = cat == BuildCategory.Meubles;
-            for (int t = 0; t < tabButtons.Count; t++)
+
+            // Les onglets : à l'intérieur, Récents et Meubles ; dehors, tout le reste
+            int slot = 1;
+            recentTab.anchoredPosition = new Vector2(TabX, Top);
+            recentImg.color = recents ? TabOn : TabOff;
+            foreach (var (cat, rt, img) in tabButtons)
             {
-                tabButtons[t].gameObject.SetActive(furnishing == (TabOrder[t] == BuildCategory.Meubles));
-                tabButtons[t].color = TabOrder[t] == cat ? UIFactory.AccentColor * 0.8f : UIFactory.ButtonColor;
+                bool shown = furnishing == (cat == BuildCategory.Meubles);
+                rt.gameObject.SetActive(shown);
+                if (shown) rt.anchoredPosition = new Vector2(TabX, Top - slot++ * 78f);
+                img.color = !recents && cat == tab ? TabOn : TabOff;
             }
-            infoText.text = furnishing ? "Choisis un meuble, puis clique dans la pièce pour le poser." : "Choisis une construction, puis clique dans le village. Les matériaux du coffre comptent aussi.";
+
+            infoText.text = list.Count == 0
+                ? (recents ? "Rien encore : ce que tu poses apparaîtra ici." : "Rien de possible ici pour l'instant. Touche « Tout voir » pour voir ce qu'il manque.")
+                : furnishing ? "Survole un meuble pour voir sa fiche, clique pour le poser dans la pièce. Au doigt : un appui pour voir, un deuxième pour poser."
+                : "Survole pour voir la fiche, clique pour construire. Au doigt : un appui pour voir, un deuxième pour construire. Les matériaux du coffre comptent aussi.";
+
+            // La fiche garde ce qu'on regardait s'il est encore là, sinon la première case
+            BuildingInfo keep = null;
+            foreach (var e in entries) if (e.info == focus) keep = focus;
+            nextCosts = 0f;
+            Focus(keep ?? (entries.Count > 0 ? entries[0].info : null), true);
         }
 
-        void Explain(BuildingInfo info)
+        /// <summary>Un appui sur une case : la première fois on regarde, la deuxième on la prend en main.</summary>
+        void Tap(BuildingInfo info)
         {
-            string extra = info.comfort > 0 ? $"  ·  confort +{info.comfort}" : info.beauty > 0 ? $"  ·  beauté +{info.beauty}" : "";
+            if (focus == info) Select(info);
+            else Focus(info);
+        }
+
+        /// <summary>Remplit la fiche de droite.</summary>
+        void Focus(BuildingInfo info, bool force = false)
+        {
+            if (info == focus && !force && sheet != null) return;
+            focus = info;
+            sheetCosts.Clear();
+            if (sheet != null) Destroy(sheet.gameObject);
+            sheet = null;
+            sheetIcon = null;
+            if (info == null) return;
+            Seen(info.id);
+
+            var card = UIFactory.Card(catalogue.transform, "Fiche", new Color(0.15f, 0.11f, 0.19f, 1f));
+            sheet = card.rectTransform;
+            sheet.Place(TL, TL, new Vector2(CardX, Top), new Vector2(506f, 732f));
+            Vector2 top = new Vector2(0.5f, 1f), bottom = new Vector2(0.5f, 0f);
+
+            var slot = UIFactory.Panel(sheet, "Case", Color.white).Skin(UIArt.Slot(), Color.white);
+            slot.raycastTarget = false;
+            slot.rectTransform.Place(top, top, new Vector2(0f, -18f), new Vector2(240f, 190f));
+            sheetIcon = UIFactory.Icon(slot.transform, "Image", GameArt.Building(info.id)).rectTransform;
+            sheetIcon.Stretch(18f);
+
+            var name = UIFactory.Label(sheet, info.name, 32);
+            name.fontStyle = FontStyle.Bold;
+            name.resizeTextForBestFit = true;
+            name.resizeTextMinSize = 20;
+            name.resizeTextMaxSize = 32;
+            name.rectTransform.Place(top, top, new Vector2(0f, -216f), new Vector2(470f, 44f));
+            sheetTags = UIFactory.Label(sheet, "", 19);
+            sheetTags.color = UIFactory.Gold;
+            sheetTags.rectTransform.Place(top, top, new Vector2(0f, -262f), new Vector2(470f, 28f));
+            var about = UIFactory.Label(sheet, info.description ?? "", 21);
+            about.color = new Color(0.86f, 0.8f, 0.9f);
+            about.resizeTextForBestFit = true;
+            about.resizeTextMinSize = 15;
+            about.resizeTextMaxSize = 21;
+            about.rectTransform.Place(top, top, new Vector2(0f, -294f), new Vector2(470f, 82f));
+            var stats = UIFactory.Label(sheet, Stats(info), 19);
+            stats.color = new Color(0.72f, 0.86f, 1f);
+            stats.rectTransform.Place(top, top, new Vector2(0f, -380f), new Vector2(470f, 30f));
+
+            int n = Mathf.Min(info.cost != null ? info.cost.Length : 0, 4);
+            for (int i = 0; i < n; i++)
+            {
+                var c = info.cost[i];
+                var row = UIFactory.Card(sheet, "Coût", new Color(0.25f, 0.19f, 0.3f, 1f));
+                row.raycastTarget = false;
+                row.rectTransform.Place(top, top, new Vector2(0f, -420f - i * 60f), new Vector2(470f, 54f));
+                UIFactory.Icon(row.transform, "Matière", ItemDatabase.Icon(c.item)).rectTransform.Place(left2, left2, new Vector2(12f, 0f), new Vector2(40f, 40f));
+                var what = UIFactory.Label(row.transform, ItemDatabase.Name(c.item), 22, TextAnchor.MiddleLeft);
+                what.rectTransform.Stretch(4f);
+                what.rectTransform.offsetMin = new Vector2(64f, 2f);
+                var have = UIFactory.Label(row.transform, "", 24, TextAnchor.MiddleRight);
+                have.rectTransform.Stretch(4f);
+                have.rectTransform.offsetMax = new Vector2(-16f, -2f);
+                sheetCosts.Add((c, have));
+            }
+            if (n == 0)
+            {
+                var free = UIFactory.Label(sheet, "Gratuit !", 24);
+                free.color = new Color(0.66f, 0.91f, 0.6f);
+                free.rectTransform.Place(top, top, new Vector2(0f, -420f), new Vector2(470f, 54f));
+            }
+
+            sheetLock = UIFactory.Label(sheet, "", 19);
+            sheetLock.rectTransform.Place(bottom, bottom, new Vector2(0f, 110f), new Vector2(470f, 46f));
+            sheetBuild = UIFactory.MakeButton(sheet, info.Furniture ? "Poser" : "Construire", () => Select(focus), 32);
+            sheetBuild.GetComponent<RectTransform>().Place(bottom, bottom, new Vector2(0f, 22f), new Vector2(400f, 82f));
+            nextCosts = 0f;
+        }
+
+        /// <summary>« 2×2 · Beauté +5 · 3 couleurs · Un habitant peut y vivre »</summary>
+        static string Stats(BuildingInfo info)
+        {
+            var parts = new List<string> { $"Taille {info.size.x}×{info.size.y}" };
+            if (info.comfort > 0) parts.Add($"Confort +{info.comfort}");
+            if (info.beauty > 0) parts.Add($"Beauté +{info.beauty}");
             var colours = BuildArt.Colours(info.id);
-            infoText.text = $"<color=#ffd98a>{info.name}</color> : {info.description}  ·  {info.size.x}×{info.size.y}{extra}{(colours != null ? $"  ·  {colours.Length} couleurs" : "")}";
+            if (colours != null) parts.Add($"{colours.Length} couleurs");
+            if (info.house) parts.Add("Un habitant peut y vivre");
+            else if (info.Enterable) parts.Add("On peut y entrer");
+            else if (info.walkable) parts.Add("On marche dessus");
+            return string.Join("  ·  ", parts);
+        }
+
+        /// <summary>Pourquoi on ne peut pas (ou rien si c'est possible).</summary>
+        string Blocked(BuildingInfo info)
+        {
+            if (!RankOk(info)) return $"Se débloque quand le village devient {Plus.Town.Names[Plus.Town.RankFor(info.id)].ToLower()} (Maison du conseil).";
+            if (!Unlocked(info)) return $"Se débloque plus tard dans l'histoire : {Story.StoryManager.QuestTitle(info.unlockQuest)}.";
+            if (Plus.Town.Unique(info.id) && Plus.Town.Count(info.id) > 0) return "Il n'y en a qu'un dans tout le village, et il est déjà construit.";
+            if (!CanAfford(info.cost)) return "Il manque : " + MissingText(info.cost);
+            return null;
+        }
+
+        // ------------------------------------------------------------------ Nouveautés et récents (gardés dans la sauvegarde)
+
+        static bool IsSeen(BuildingId id) { var s = Plus.P.S; return s == null || s.buildSeen == null || s.buildSeen.Contains((int)id); }
+
+        static void Seen(BuildingId id)
+        {
+            var s = Plus.P.S;
+            if (s == null || s.buildSeen == null || s.buildSeen.Contains((int)id)) return;
+            if (!Unlocked(BuildingDatabase.Get(id))) return; // une construction fermée reste « nouvelle » jusqu'à son ouverture
+            s.buildSeen.Add((int)id);
+        }
+
+        /// <summary>La première fois : tout ce qui est déjà ouvert compte comme vu (seules les vraies nouveautés brillent).</summary>
+        static void FirstLook()
+        {
+            var s = Plus.P.S;
+            if (s == null || s.buildSeenInit) return;
+            if (s.buildSeen == null) s.buildSeen = new List<int>();
+            foreach (var info in BuildingDatabase.All)
+                if (!info.hidden && Unlocked(info) && !s.buildSeen.Contains((int)info.id)) s.buildSeen.Add((int)info.id);
+            s.buildSeenInit = true;
+        }
+
+        static void Remember(BuildingId id)
+        {
+            var s = Plus.P.S;
+            if (s == null) return;
+            if (s.buildRecent == null) s.buildRecent = new List<int>();
+            s.buildRecent.Remove((int)id);
+            s.buildRecent.Insert(0, (int)id);
+            if (s.buildRecent.Count > MaxRecent) s.buildRecent.RemoveRange(MaxRecent, s.buildRecent.Count - MaxRecent);
         }
 
         /// <summary>« 12/20 Bois » : ce qu'on a (sac et coffre) sur ce qu'il faut.</summary>
@@ -890,17 +1135,55 @@ namespace Village.Building
                 if (selected != null && moving == null) barText.text = CostLine(selected) + (Paintable(selected) ? "   (garde le clic pour tracer)" : "");
                 return;
             }
-            if (Time.unscaledTime < nextCosts && entries.Count > 0 && entries[0].cost != null && entries[0].cost.text.Length > 0) return;
+            // La molette tourne les pages quand la souris est sur la fenêtre
+            var mouse = Mouse.current;
+            if (mouse != null && OverUI())
+            {
+                float wheel = mouse.scroll.ReadValue().y;
+                if (wheel > 0.1f && prevPage.gameObject.activeSelf && prevPage.interactable) { page--; Reshow(); }
+                else if (wheel < -0.1f && nextPage.gameObject.activeSelf && nextPage.interactable) { page++; Reshow(); }
+            }
+            // La fiche respire un peu
+            if (sheetIcon != null) sheetIcon.localScale = Vector3.one * (1f + 0.025f * Mathf.Sin(Time.unscaledTime * 2.4f));
+
+            if (Time.unscaledTime < nextCosts) return;
             nextCosts = Time.unscaledTime + 0.25f;
             foreach (var e in entries)
             {
                 bool open = Unlocked(e.info);
                 e.icon.color = open ? Color.white : new Color(0.15f, 0.15f, 0.2f, 0.8f);
-                e.cost.text = open ? CostLine(e.info) : !RankOk(e.info) ? $"<color=#c0b4cc>Rang : {Plus.Town.Names[Plus.Town.RankFor(e.info.id)]}</color>" : "<color=#c0b4cc>Plus tard dans l'histoire</color>";
+                e.cost.text = open ? (e.info.cost.Length == 0 ? "<color=#b2ffb2>Gratuit</color>" : CostLine(e.info))
+                    : !RankOk(e.info) ? $"<color=#c0b4cc>Rang : {Plus.Town.Names[Plus.Town.RankFor(e.info.id)]}</color>" : "<color=#c0b4cc>Plus tard dans l'histoire</color>";
+                e.mark.enabled = Possible(e.info);
+                e.card.color = e.info == focus ? TileChosen : TileColor;
+                var fan = open ? Villagers.Wishes.WhoWants(e.info.id) : null;
+                e.badge.text = fan != null ? "<color=#ff9ab8>♥ Souhait</color>" : open && !IsSeen(e.info.id) ? "<color=#ffd973>Nouveau !</color>"
+                    : Plus.Town.Count(e.info.id) > 0 ? $"<color=#c8bcd0>x{Plus.Town.Count(e.info.id)}</color>" : "";
             }
             goalsText.text = "Défis " + BuilderGoals.Summary;
             var room = Interiors.InteriorManager.Current;
-            beautyText.text = room != null ? $"Confort de la pièce : {Interiors.InteriorManager.Comfort(room)}" : $"Beauté du village : {BuildingDatabase.Beauty(placed)}";
+            beautyText.text = room != null ? $"Confort de la pièce : {Interiors.InteriorManager.Comfort(room)}"
+                : $"{Plus.Town.RankName}  ·  Beauté {BuildingDatabase.Beauty(placed)}  ·  {placed.Count} constructions";
+
+            // La fiche : ce qu'on a de chaque matière, les étiquettes, et pourquoi c'est fermé
+            if (focus == null || sheet == null) return;
+            foreach (var (cost, text) in sheetCosts)
+            {
+                int have = Have(cost.item);
+                text.text = $"{Mathf.Min(have, 999)} / {cost.amount}";
+                text.color = have >= cost.amount ? new Color(0.66f, 0.91f, 0.6f) : new Color(1f, 0.69f, 0.6f);
+            }
+            var tags = new List<string>();
+            var who = Unlocked(focus) ? Villagers.Wishes.WhoWants(focus.id) : null;
+            if (who != null) tags.Add($"♥ Souhait de {who.villagerName}");
+            if (Unlocked(focus) && !IsSeen(focus.id)) tags.Add("Nouveau");
+            if (Plus.Town.Unique(focus.id)) tags.Add("Unique");
+            int built = Plus.Town.Count(focus.id);
+            tags.Add(built > 0 ? $"Déjà {built} au village" : "Pas encore au village");
+            sheetTags.text = string.Join("  ·  ", tags);
+            string no = Blocked(focus);
+            sheetLock.text = no == null ? "<color=#b2ffb2>Tout est prêt !</color>" : $"<color=#ff9a9a>{no}</color>";
+            sheetBuild.GetComponent<Image>().color = no == null ? Green : Grey;
         }
     }
 

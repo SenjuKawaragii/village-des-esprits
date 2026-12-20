@@ -88,6 +88,21 @@ namespace Village.Life
                 t.rectTransform.Stretch(6f);
                 t.rectTransform.offsetMin = new Vector2(86f, 4f);
             }
+            // L'établi fait partie de la construction : un onglet pour y revenir
+            var back = UIFactory.MakeButton(panel.transform, null, () =>
+            {
+                Close();
+                var build = global::Village.Building.BuildMode.Instance;
+                if (build != null && !build.MenuOpen) build.Toggle();
+            }, 26, "Onglet Construire");
+            var backImg = back.GetComponent<Image>();
+            backImg.color = new Color(0.34f, 0.46f, 0.62f);
+            backImg.rectTransform.Place(TopLeft, TopLeft, new Vector2(40f, -164f - Tabs.Length * 102f - 12f), new Vector2(280f, 92f));
+            UIFactory.Icon(back.transform, "Image", UIArt.Icon("construire")).rectTransform.Place(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(16f, 0f), new Vector2(56f, 56f));
+            var bt = UIFactory.Label(back.transform, "Construire (B)", 26, TextAnchor.MiddleLeft);
+            bt.rectTransform.Stretch(6f);
+            bt.rectTransform.offsetMin = new Vector2(86f, 4f);
+
             body = UIFactory.Rect("Contenu", panel.transform);
             body.Place(TopLeft, TopLeft, new Vector2(344f, -164f), new Vector2(1156f, 660f));
             root.SetActive(false);

@@ -154,6 +154,10 @@ namespace Village.Plus
         public int parries, ambushesWon;
         public int wantedDay = -1, wantedState, wantedSeed, wantedDone;
         public int tallyWeek = -1, tallyKind, tallyCount;
+        // La fenêtre de construction (voir BuildMode) : les dernières constructions posées, et celles déjà regardées
+        public List<int> buildRecent = new List<int>();
+        public List<int> buildSeen = new List<int>();
+        public bool buildSeenInit;
 
         /// <summary>Les 12 premières compétences sont des talents, les suivantes des techniques.</summary>
         public const int PassiveCount = 12, SkillCount = 24;
@@ -199,6 +203,8 @@ namespace Village.Plus
                 m.mission = Mathf.Clamp(m.mission, -1, 7);
             }
             bandHut = Mathf.Clamp(bandHut, 0, 2);
+            if (buildRecent == null) buildRecent = new List<int>();
+            if (buildSeen == null) buildSeen = new List<int>();
         }
     }
 

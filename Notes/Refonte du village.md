@@ -332,3 +332,17 @@ Pas encore testé en jeu : relu, et vérifié sans Unity (vérification partiell
 - Aperçu calculé hors du jeu : `Images/monde-680.png` (nord en haut).
 - Code : `Decor/BiomeMap.cs` (climat, `Paysage`, `Classify`, routes, rivières), `Decor/Biomes.cs` (chargement par morceaux, décor), `Decor/BiomeArt.cs`, `Decor/WildArt.cs`, `Plus/Fog.cs` (136 × 136, `Upgrade`), `Plus/MapUI.cs`. Nouvelles valeurs à la fin de `Ground` ; `Paysage` est nouveau.
 - **À vérifier en jeu** : la fluidité sur téléphone (surtout en marchant vite), le temps d'ouverture de la carte, qu'on puisse aller partout (rien de bloqué par l'eau ou la roche), les couleurs et les dessins des nouveaux paysages, les ponts, et que les morceaux effacés reviennent bien.
+
+## Nouvelle fenêtre de construction et boutons de l'écran (20 décembre 2026)
+- **Boutons** : sous la vie, Perso, Journal et Carte. À droite de la vie, Menu, Inventaire et Construction.
+  - Le bouton Fabriquer a disparu : l'établi est maintenant un onglet de la construction (la touche O marche toujours).
+- **Fenêtre Construction**, au milieu de l'écran :
+  - À gauche, les onglets avec une image : Récents (les 12 dernières constructions posées), Village, Maisons, Nature, Déco, Loisirs, Ferme. À l'intérieur : Récents et Meubles. En bas, Fabriquer ouvre l'établi, qui a un onglet « Construire (B) » pour revenir.
+  - Au milieu, 12 cases par page (molette ou flèches pour tourner) : image, nom, matériaux (vert si on les a), point vert si c'est possible maintenant, et une étiquette « ♥ Souhait » (un habitant le veut), « Nouveau ! » (débloqué et jamais regardé) ou le nombre déjà posé.
+  - Bouton « Seulement les possibles » pour ne voir que ce qu'on peut poser tout de suite. Ce qui est fermé passe à la fin.
+  - À droite, la fiche : grande image, description, taille, beauté ou confort, couleurs, si un habitant peut y vivre, chaque matériau (ce qu'on a / ce qu'il faut), et la raison si c'est impossible (rang du village, histoire, unique, ce qui manque). Gros bouton Construire.
+  - En haut : rang et beauté du village, Déplacer, Copier, Démolir, Annuler, Défis.
+- Souris : survoler montre la fiche, cliquer prend la construction. Au doigt : un appui pour voir, un deuxième pour prendre.
+- Sauvegarde : `buildRecent`, `buildSeen`, `buildSeenInit` (contrôlés dans `Fix()` ; les anciennes parties marquent tout ce qui est déjà ouvert comme vu).
+- Code : `UI/HUD.cs` (boutons), `Building/BuildMode.cs` (catalogue), `Life/WorkbenchUI.cs` (onglet Construire).
+- **Pas vérifié** dans Unity : la mise en page, le tactile et la manette.
