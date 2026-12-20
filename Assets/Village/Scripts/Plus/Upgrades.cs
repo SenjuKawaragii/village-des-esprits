@@ -189,8 +189,16 @@ namespace Village.Plus
 
         public static void OpenWeapons()
         {
+            var entries = WeaponEntries();
+            if (entries.Count == 0) { P.Toast("Tu n'as pas encore d'arme à améliorer. Fabrique-en une d'abord !", 3.5f); return; }
+            entries.Add(new ShopUI.Entry { label = () => "Retour à l'établi", onClick = () => Workbench.Open(P.Player) });
+            ShopUI.Instance?.Open("Améliorer une arme", entries);
+        }
+
+        /// <summary>Les armes qu'on possède, à améliorer (vide si on n'en a pas).</summary>
+        public static List<ShopUI.Entry> WeaponEntries()
+        {
             var mine = Mine();
-            if (mine.Count == 0) { P.Toast("Tu n'as pas encore d'arme à améliorer. Fabrique-en une d'abord !", 3.5f); return; }
             var entries = new List<ShopUI.Entry>();
             foreach (var item in mine)
             {
@@ -210,8 +218,7 @@ namespace Village.Plus
                     onClick = () => Improve(id),
                 });
             }
-            entries.Add(new ShopUI.Entry { label = () => "Retour à l'établi", onClick = () => Workbench.Open(P.Player) });
-            ShopUI.Instance?.Open("Améliorer une arme", entries);
+            return entries;
         }
 
         static void Improve(ItemId id)
@@ -231,6 +238,15 @@ namespace Village.Plus
         }
 
         public static void OpenRunes()
+        {
+            var entries = RuneEntries();
+            if (entries.Count == 0) { P.Toast("Il te faut une arme, ou une pièce d'armure sur toi.", 3.5f); return; }
+            entries.Add(new ShopUI.Entry { label = () => "Retour à l'établi", onClick = () => Workbench.Open(P.Player) });
+            ShopUI.Instance?.Open("Poser une rune", entries);
+        }
+
+        /// <summary>Les armes et les pièces d'armure portées, où poser une rune (vide s'il n'y en a pas).</summary>
+        public static List<ShopUI.Entry> RuneEntries()
         {
             var entries = new List<ShopUI.Entry>();
             foreach (var item in Mine())
@@ -256,9 +272,7 @@ namespace Village.Plus
                     onClick = () => PickRune(a.name, OnArmour, () => OnArmor(a.Id), r => P.S.armorRune[a.Id] = (int)r),
                 });
             }
-            if (entries.Count == 0) { P.Toast("Il te faut une arme, ou une pièce d'armure sur toi.", 3.5f); return; }
-            entries.Add(new ShopUI.Entry { label = () => "Retour à l'établi", onClick = () => Workbench.Open(P.Player) });
-            ShopUI.Instance?.Open("Poser une rune", entries);
+            return entries;
         }
 
         static string Describe(Rune r, string[] texts) => r == Rune.Aucune ? "<color=#b8a8c4>pas de rune</color>" : $"<color=#{ColorUtility.ToHtmlStringRGB(Colors[(int)r])}>{NameOf(r)}</color> : {texts[(int)r]}";

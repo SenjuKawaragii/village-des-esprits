@@ -570,38 +570,37 @@ namespace Village.Story
                 HUD.Instance?.ShowDialogue("Genzo", "« Pas de minerai, pas de fer ! Il paraît que la roche, sous le temple de la forêt, en est pleine… »", 6f);
                 return;
             }
-            var inv = p.Inventory;
-            ShopUI.Instance?.Open("Forge de Genzo", new List<ShopUI.Entry>
-            {
-                new ShopUI.Entry
-                {
-                    label = () => $"Forger 1 lingot de fer : 2 minerai + 1 bois  (minerai : {inv.Count(ItemId.Minerai)})",
-                    onClick = () =>
-                    {
-                        if (!inv.Pay(LingotCost)) { HUD.Instance?.Toast("Il manque : " + inv.MissingText(LingotCost)); return; }
-                        inv.Add(ItemId.Lingot, 1);
-                        state.lingotsForged++;
-                        AudioManager.Play(Sfx.Build);
-                        Instance?.Recheck();
-                    },
-                },
-                ToolEntry(inv, "Hache de fer (arbres en 2 coups)", () => state.axeUpgrade, () => state.axeUpgrade = true),
-                ToolEntry(inv, "Pioche de fer (rochers en 2 coups + minerai)", () => state.pickUpgrade, () => state.pickUpgrade = true),
-                ToolEntry(inv, "Grand arrosoir (3 parcelles d'un coup)", () => Plus.P.S.ironCan, () => Plus.P.S.ironCan = true),
-                SpiritTool(inv, "Hache d'esprit (arbres en 1 coup)", () => state.axeUpgrade, () => Plus.P.S.spiritAxe, () => Plus.P.S.spiritAxe = true),
-                SpiritTool(inv, "Pioche d'esprit (rochers en 1 coup, plus de minerai)", () => state.pickUpgrade, () => Plus.P.S.spiritPick, () => Plus.P.S.spiritPick = true),
-                Combat.Blades.Entry(),
-                Plus.Tiers.Entry(),
-                new ShopUI.Entry { label = () => "Améliorer mes armes…", onClick = Plus.Upgrades.OpenWeapons },
-                new ShopUI.Entry { label = () => "Poser des runes…", onClick = Plus.Upgrades.OpenRunes },
-                new ShopUI.Entry { label = () => "Armes de l'arsenal…", onClick = Plus.Arsenal.OpenWeapons },
-                new ShopUI.Entry { label = () => "Armures…", onClick = Plus.Arsenal.OpenArmors },
-            });
+            Plus.ForgeUI.Open(p, GenzoEntries(p.Inventory));
         }
 
-        static ShopUI.Entry ToolEntry(Inventory inv, string name, Func<bool> owned, Action give) => new ShopUI.Entry
+        /// <summary>Ce que seul Genzo sait faire : le lingot au bois, et les outils de fer et d'esprit.</summary>
+        static List<ShopUI.Entry> GenzoEntries(Inventory inv) => new List<ShopUI.Entry>
         {
-            label = () => owned() ? $"{name} : déjà forgée ✔" : $"{name} : {ToolLingots} lingots + {ToolCoins} pièces",
+            new ShopUI.Entry
+            {
+                icon = ItemDatabase.Icon(ItemId.Lingot),
+                label = () => $"<b>Lingot de fer</b>   <size=18>(tu en as {inv.Count(ItemId.Lingot)})</size>\n<size=19>{Plus.Arsenal.CostLine(LingotCost)}</size>",
+                onClick = () =>
+                {
+                    if (!inv.Pay(LingotCost)) { HUD.Instance?.Toast("Il manque : " + inv.MissingText(LingotCost)); return; }
+                    inv.Add(ItemId.Lingot, 1);
+                    state.lingotsForged++;
+                    AudioManager.Play(Sfx.Build);
+                    Instance?.Recheck();
+                },
+            },
+            ToolEntry(inv, "Hache de fer", "arbres en 2 coups", ItemDatabase.Icon(ItemId.HacheFer), () => state.axeUpgrade, () => state.axeUpgrade = true),
+            ToolEntry(inv, "Pioche de fer", "rochers en 2 coups, et du minerai", Plus.ArsenalArt.PickIcon(2), () => state.pickUpgrade, () => state.pickUpgrade = true),
+            ToolEntry(inv, "Grand arrosoir", "3 parcelles d'un coup", ItemDatabase.Icon(ItemId.Planche), () => Plus.P.S.ironCan, () => Plus.P.S.ironCan = true),
+            SpiritTool(inv, "Hache d'esprit", "arbres en 1 coup", ItemDatabase.Icon(ItemId.HacheTonnerre), () => state.axeUpgrade, () => Plus.P.S.spiritAxe, () => Plus.P.S.spiritAxe = true),
+            SpiritTool(inv, "Pioche d'esprit", "rochers en 1 coup, plus de minerai", Plus.ArsenalArt.PickIcon(4), () => state.pickUpgrade, () => Plus.P.S.spiritPick, () => Plus.P.S.spiritPick = true),
+        };
+
+        static ShopUI.Entry ToolEntry(Inventory inv, string name, string what, Sprite icon, Func<bool> owned, Action give) => new ShopUI.Entry
+        {
+            icon = icon,
+            label = () => owned() ? $"✔ <b>{name}</b>\n<size=18><color=#ffd98a>{what}</color> · déjà forgée</size>"
+                : $"<b>{name}</b>  <size=18>{what}</size>\n<size=19><color={(inv.Has(ItemId.Lingot, ToolLingots) && inv.Coins >= ToolCoins ? "#a8e89a" : "#ffb09a")}>{ToolLingots} lingots de fer + {ToolCoins} pièces</color></size>",
             onClick = () =>
             {
                 if (owned()) return;
@@ -619,9 +618,12 @@ namespace Village.Story
         static readonly Cost[] SpiritCost = { new Cost(ItemId.Lingot, 3), new Cost(ItemId.Cristal, 2) };
 
         /// <summary>Les outils d'esprit : il faut déjà l'outil de fer.</summary>
-        static ShopUI.Entry SpiritTool(Inventory inv, string name, Func<bool> iron, Func<bool> owned, Action give) => new ShopUI.Entry
+        static ShopUI.Entry SpiritTool(Inventory inv, string name, string what, Sprite icon, Func<bool> iron, Func<bool> owned, Action give) => new ShopUI.Entry
         {
-            label = () => owned() ? $"{name} : déjà forgée ✔" : iron() ? $"{name} : {StoryWorld.CostText(SpiritCost)}" : $"{name} : forge d'abord l'outil de fer",
+            icon = icon,
+            label = () => owned() ? $"✔ <b>{name}</b>\n<size=18><color=#ffd98a>{what}</color> · déjà forgée</size>"
+                : iron() ? $"<b>{name}</b>  <size=18>{what}</size>\n<size=19>{Plus.Arsenal.CostLine(SpiritCost)}</size>"
+                : $"<color=#b8a8c4><b>{name}</b>  <size=18>{what}</size>\n<size=18>Forge d'abord l'outil de fer</size></color>",
             onClick = () =>
             {
                 if (owned()) return;

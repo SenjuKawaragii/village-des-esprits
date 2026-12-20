@@ -225,7 +225,10 @@ namespace Village.Combat
         /// <summary>L'entrée à ajouter au menu de l'établi et de Genzo.</summary>
         public static ShopUI.Entry Entry() => new ShopUI.Entry { label = () => "Les cinq épées…", onClick = Open };
 
-        public static void Open()
+        public static void Open() => ShopUI.Instance?.Open("Les cinq épées", Entries());
+
+        /// <summary>Les cinq épées, prêtes pour une fenêtre (ShopUI ou la forge).</summary>
+        public static List<ShopUI.Entry> Entries()
         {
             var entries = new List<ShopUI.Entry>();
             foreach (var blade in All)
@@ -253,7 +256,7 @@ namespace Village.Combat
                     },
                 });
             }
-            ShopUI.Instance?.Open("Les cinq épées", entries);
+            return entries;
         }
     }
 }

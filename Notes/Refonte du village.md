@@ -352,3 +352,13 @@ Pas encore testé en jeu : relu, et vérifié sans Unity (vérification partiell
 - Branchée dans `BuildArt.Building` et `BuildingFactory` (FrameLoop, fumée, lumière la nuit). L'ancienne image du pack n'est plus utilisée.
 - Le dessin (52 × 68 px) dépasse un peu les 2 × 2 cases de la forge : l'emplacement ne change pas.
 - **Pas vérifié** dans Unity : la taille à l'écran, la place de la fumée et de la lumière.
+
+## La fenêtre de la forge (craft)
+- Une seule grande fenêtre (`Plus/ForgeUI.cs`), chez Genzo et depuis l'onglet Forge de l'établi.
+- En haut : le niveau de forgeron, et ce qu'on a (minerai, charbon, lingots, or, cristaux, pierre de feu, pièces).
+- À gauche, les onglets : Genzo (lingot au bois, outils de fer et d'esprit, seulement chez lui), Four, Épées, Matières (pastilles Bois → Lave, avec x/10), Arsenal, Armures (Spéciales, Climat, Éléments), Améliorer, Runes, et un bouton vers l'établi.
+- Au milieu : des cartes par pages de 10 (molette, flèches ; L1/R1 à la manette pour changer d'onglet). Quand une forge réussit, la carte saute et des étincelles jaillissent.
+- À droite : la forge animée qui s'emballe quand on forge, un conseil de Genzo, et ce qu'on porte (arme en main, cœurs, défense, dégâts).
+- Les runes ouvrent toujours la petite fenêtre de choix par-dessus ; on revient ensuite à la forge.
+- Code : les listes viennent de `Blades.Entries`, `Tiers.TierEntries` / `FurnaceEntries`, `Arsenal.WeaponEntries` / `ArmorEntries`, `Upgrades.WeaponEntries` / `RuneEntries`. La forge ancienne du volcan n'a pas changé.
+- **Pas vérifié** dans Unity : la mise en page, la taille des textes dans les cartes, la manette et le tactile.

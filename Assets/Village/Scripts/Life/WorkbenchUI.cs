@@ -132,6 +132,15 @@ namespace Village.Life
 
         void Choose(int n)
         {
+            if (n == Forge)
+            {
+                // la forge a sa propre grande fenêtre
+                var who = player;
+                Close();
+                ForgeUI.Open(who);
+                if (tab == Forge) tab = 0;
+                return;
+            }
             tab = n;
             foreach (Transform c in body) Destroy(c.gameObject);
             tiles.Clear(); lines.Clear(); costs.Clear();

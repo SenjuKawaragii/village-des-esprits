@@ -426,6 +426,22 @@ namespace Village.Plus
             entries.Add(new ShopUI.Entry { icon = ArsenalArt.ArmorIcon(ElementSet, 1), label = () => "Armures des éléments…\n<size=18>Feu, eau, foudre, glace : cinq pièces donnent l'élément au sabre</size>", onClick = OpenElements });
         }
 
+        /// <summary>Les armes de l'arsenal, prêtes pour une fenêtre.</summary>
+        public static List<ShopUI.Entry> WeaponEntries()
+        {
+            var entries = new List<ShopUI.Entry>();
+            foreach (var g in Weapons) entries.Add(WeaponEntry(g));
+            return entries;
+        }
+
+        /// <summary>Les armures : 0 = spéciales, 1 = climat, 2 = éléments.</summary>
+        public static List<ShopUI.Entry> ArmorEntries(int kind)
+        {
+            var entries = new List<ShopUI.Entry>();
+            foreach (var a in kind == 1 ? Climate : kind == 2 ? Elemental : Rare) entries.Add(ArmorEntry(a));
+            return entries;
+        }
+
         public static void OpenElements()
         {
             var entries = new List<ShopUI.Entry>();

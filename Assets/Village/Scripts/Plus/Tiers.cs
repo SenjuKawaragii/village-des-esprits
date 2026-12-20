@@ -133,7 +133,7 @@ namespace Village.Plus
         // ------------------------------------------------------------------ Les menus
 
         /// <summary>Combien de pièces de cette matière on a déjà, sur dix.</summary>
-        static int Have(int t)
+        public static int Have(int t)
         {
             int n = Pick > t ? 1 : 0;
             for (int k = 0; k < 4; k++) if (Arsenal.Owned(Weapons[t * 4 + k])) n++;
@@ -160,11 +160,18 @@ namespace Village.Plus
             ShopUI.Instance?.Open("Équipement par matière", entries);
         }
 
-        static void OpenTier(int t)
+        /// <summary>Tout ce qui se forge dans une matière : la pioche, quatre armes, cinq pièces d'armure.</summary>
+        public static List<ShopUI.Entry> TierEntries(int t)
         {
             var entries = new List<ShopUI.Entry> { PickEntry(t + 1) };
             for (int k = 0; k < 4; k++) entries.Add(Arsenal.WeaponEntry(Weapons[t * 4 + k]));
             for (int s = 0; s < 5; s++) entries.Add(Arsenal.ArmorEntry(Armors[t * 5 + s]));
+            return entries;
+        }
+
+        static void OpenTier(int t)
+        {
+            var entries = TierEntries(t);
             entries.Add(new ShopUI.Entry { label = () => "Retour", onClick = Open });
             ShopUI.Instance?.Open($"Équipement {Of[t]}", entries);
         }
@@ -178,7 +185,10 @@ namespace Village.Plus
         /// <summary>La forge ancienne du volcan : la seule assez chaude pour l'acier de lave.</summary>
         public static void OpenAncientForge() => Furnace(true);
 
-        static void Furnace(bool ancient)
+        static void Furnace(bool ancient) => ShopUI.Instance?.Open(ancient ? "La forge ancienne" : "Le four", FurnaceEntries(ancient));
+
+        /// <summary>Les lingots à fondre (fer, or ; l'acier de lave seulement à la forge ancienne).</summary>
+        public static List<ShopUI.Entry> FurnaceEntries(bool ancient)
         {
             ShopUI.Entry Melt(ItemId result, Cost[] cost) => new ShopUI.Entry
             {
@@ -195,7 +205,7 @@ namespace Village.Plus
             var entries = new List<ShopUI.Entry> { Melt(ItemId.Lingot, IronCost), Melt(ItemId.LingotOr, GoldCost) };
             if (ancient) { entries.Insert(0, Melt(ItemId.AcierLave, LavaCost)); entries.Add(new ShopUI.Entry { icon = ArsenalArt.WeaponIcon(FirstGear + 20), label = () => "<b>Forger l'équipement de lave…</b>", onClick = () => OpenTier(5) }); }
             else entries.Add(new ShopUI.Entry { icon = ItemDatabase.Icon(ItemId.AcierLave), label = () => "<color=#b8a8c4><b>Acier de lave</b>\n<size=18>Ce four n'est pas assez chaud : il faut la forge ancienne du volcan</size></color>", onClick = () => P.Toast("L'acier de lave ne fond que dans la forge ancienne, au volcan.", 3.5f) });
-            ShopUI.Instance?.Open(ancient ? "La forge ancienne" : "Le four", entries);
+            return entries;
         }
     }
 }
