@@ -159,7 +159,7 @@ namespace Village.Decor
         {
             if (whole == null) return null;
             ruinSeed += 7;
-            return StoryWorld.Ruined(whole, "quartier_" + whole.GetInstanceID() + "_" + ruinSeed % 3, ruinSeed % 3 * 13 + 5) ?? whole;
+            return StoryWorld.Ruined(whole, "quartier_" + whole.name + "_" + (int)whole.rect.width + "x" + (int)whole.rect.height + "_" + ruinSeed % 3, ruinSeed % 3 * 13 + 5) ?? whole;
         }
 
         /// <summary>Une chose qu'on peut regarder : un petit texte, rien de plus.</summary>
