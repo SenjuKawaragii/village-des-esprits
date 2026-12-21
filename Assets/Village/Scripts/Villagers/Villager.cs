@@ -496,15 +496,17 @@ namespace Village.Villagers
         static readonly (int coins, Cost[] cost)[] Bags =
         {
             (60, new[] { new Cost(ItemId.Papier, 4) }), (150, new[] { new Cost(ItemId.Papier, 6), new Cost(ItemId.Lingot, 2) }),
+            (400, new[] { new Cost(ItemId.Papier, 8), new Cost(ItemId.Lingot, 4), new Cost(ItemId.LingotOr, 1) }),
+            (900, new[] { new Cost(ItemId.Papier, 10), new Cost(ItemId.LingotOr, 3), new Cost(ItemId.Cristal, 3) }),
         };
 
-        /// <summary>Un sac plus grand : 10 cases de plus à chaque fois.</summary>
+        /// <summary>Un sac de plus : une page de 40 cases de plus à chaque fois.</summary>
         static ShopUI.Entry BagEntry(Inventory inv) => new ShopUI.Entry
         {
             label = () =>
             {
                 int level = LifeManager.State.plus.bagLevel;
-                return level >= Bags.Length ? "Ton sac est aussi grand que possible ✔" : $"Un plus grand sac (+10 cases) : {Bags[level].coins} pièces + {Story.StoryWorld.CostText(Bags[level].cost)}";
+                return level >= Bags.Length ? "Ton sac est aussi grand que possible ✔" : $"Un sac de plus (page {level + 2}, +40 cases) : {Bags[level].coins} pièces + {Story.StoryWorld.CostText(Bags[level].cost)}";
             },
             onClick = () =>
             {
@@ -516,7 +518,7 @@ namespace Village.Villagers
                 inv.Pay(cost);
                 plus.bagLevel++;
                 AudioManager.Play(Sfx.Build);
-                HUD.Instance?.Toast($"Ton sac a maintenant {inv.Capacity} cases ! (touche I, ou bouton Sac)", 4f);
+                HUD.Instance?.Toast($"Ton sac a maintenant {inv.Capacity / Inventory.PageSlots} pages, {inv.Capacity} cases ! (touche I, ou bouton Sac)", 4f);
             },
         };
 

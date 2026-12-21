@@ -274,12 +274,17 @@ namespace Village.Plus
             Rebuild();
         }
 
+        /// <summary>Les flèches du bas : la page suivante, et au bout, la matière (ou la sorte d'armure) suivante.</summary>
         void Turn(int d)
         {
             int pages = Mathf.Max(1, (all.Count + PerPage - 1) / PerPage);
-            int was = page;
-            page = Mathf.Clamp(page + d, 0, pages - 1);
-            if (page != was) FillCards();
+            if (page + d >= 0 && page + d < pages) { page += d; FillCards(); return; }
+            var names = tabs[tab].chips?.Invoke();
+            if (names == null || names.Length < 2) return;
+            chip = (chip + d + names.Length) % names.Length;
+            page = 0;
+            Rebuild();
+            if (d < 0) { page = Mathf.Max(0, (all.Count - 1) / PerPage); FillCards(); }
         }
 
         /// <summary>Refait les pastilles et la liste de l'onglet.</summary>
@@ -317,7 +322,9 @@ namespace Village.Plus
             foreach (Transform child in grid) Destroy(child.gameObject);
             int pages = Mathf.Max(1, (all.Count + PerPage - 1) / PerPage);
             page = Mathf.Clamp(page, 0, pages - 1);
-            pageText.text = pages > 1 ? $"Page {page + 1} / {pages}" : "";
+            var chipNames = tabs[tab].chips?.Invoke();
+            string what = chipNames != null && chip < chipNames.Length ? tabs[tab].name == "Matières" ? Tiers.Names[chip] : chipNames[chip] : "";
+            pageText.text = what.Length > 0 ? (pages > 1 ? $"{what} {page + 1}/{pages}" : what) : pages > 1 ? $"Page {page + 1} / {pages}" : "";
             if (all.Count == 0)
             {
                 var none = UIFactory.Label(grid, tabs[tab].empty ?? "Rien ici pour l'instant.", 26);

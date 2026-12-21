@@ -701,41 +701,73 @@ namespace Village.Plus
 
     // ====================================================================== Le sac
 
-    /// <summary>Le sac (I) : toutes les cases. On clique une pile, puis la case où la mettre.</summary>
+    /// <summary>
+    /// Le sac (I) : des pages de 4 rangées de 10. La première rangée de la première page, c'est la barre (1 à 0).
+    /// Chaque sac acheté ajoute une page. On clique une pile, puis la case où la mettre (même sur une autre page).
+    /// </summary>
     public class BagUI : PlusWindow
     {
         public static BagUI Instance { get; private set; }
         void Awake() => Instance = this;
 
-        protected override Vector2 Size => new Vector2(1288f, 688f);
+        protected override Vector2 Size => new Vector2(1288f, 860f);
         protected override string Letter => "i";
 
-        RectTransform grid;
+        RectTransform grid, pages;
         Text info;
-        int picked = -1;
+        int picked = -1, page;
 
         protected override void Build()
         {
             title.text = "Ton sac";
+            pages = UIFactory.Rect("Pages", panel);
+            pages.Place(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -86f), new Vector2(1170f, 60f));
             grid = UIFactory.Rect("Cases", panel);
-            grid.Place(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -90f), new Vector2(1170f, 400f));
-            info = UIFactory.Label(panel, "", 25);
-            info.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 20f), new Vector2(1180f, 110f));
+            grid.Place(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -160f), new Vector2(1170f, 520f));
+            info = UIFactory.Label(panel, "", 24);
+            info.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 18f), new Vector2(1180f, 100f));
         }
 
-        public override void Open() { picked = -1; base.Open(); }
+        public override void Open() { picked = -1; page = 0; base.Open(); }
+
+        /// <summary>Les pages à montrer : celles qu'on a, et celles où il reste des objets.</summary>
+        static int PagesShown(Inventory inv)
+        {
+            int n = Mathf.Max(1, inv.Capacity / Inventory.PageSlots);
+            for (int i = n * Inventory.PageSlots; i < Inventory.TotalSlots; i++)
+                if (!inv.GetSlot(i).IsEmpty) n = i / Inventory.PageSlots + 1;
+            return n;
+        }
 
         protected override void Refresh()
         {
             Clear(grid);
+            Clear(pages);
             var inv = P.Inv;
-            for (int i = 0; i < Inventory.TotalSlots; i++)
+            int shown = PagesShown(inv);
+            page = Mathf.Clamp(page, 0, shown - 1);
+
+            // les onglets des pages (le suivant, grisé, montre qu'un sac de plus en ajoute une)
+            int tabs = Mathf.Min(Inventory.MaxPages, shown + (shown < Inventory.MaxPages ? 1 : 0));
+            for (int p = 0; p < tabs; p++)
             {
-                int index = i;
+                int n = p;
+                bool have = p < shown;
+                var b = UIFactory.MakeButton(pages, have ? (p == 0 ? "Sac" : $"Sac {p + 1}") : "+ Sac " + (p + 1), () => { if (have) { page = n; Refresh(); } else P.Toast("La marchande vend un sac de plus : une nouvelle page de 40 cases."); }, 24, "Page");
+                var img = b.GetComponent<Image>();
+                img.color = !have ? new Color(0.4f, 0.37f, 0.44f) : p == page ? UIFactory.AccentColor : UIFactory.ButtonColor;
+                img.rectTransform.Place(new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(p * 178f, 0f), new Vector2(168f, 56f));
+            }
+
+            int first = page * Inventory.PageSlots;
+            for (int k = 0; k < Inventory.PageSlots; k++)
+            {
+                int i = first + k, index = i;
                 bool open = i < inv.Capacity || !inv.GetSlot(i).IsEmpty;
+                bool bar = i < Inventory.SlotCount;
                 var b = UIFactory.MakeButton(grid, null, () => Click(index), 22, "Case");
-                b.GetComponent<RectTransform>().Place(new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2((i % 10) * 117f, -(i / 10) * 130f - (i >= 10 ? 14f : 0f)), new Vector2(110f, 110f));
-                b.GetComponent<Image>().Skin(UIArt.Slot(), !open ? new Color(0.45f, 0.42f, 0.5f, 0.5f) : i < 10 ? Color.white : new Color(0.86f, 0.82f, 0.9f));
+                b.GetComponent<RectTransform>().Place(new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2((k % 10) * 117f, -(k / 10) * 124f - (page == 0 && k >= 10 ? 14f : 0f)), new Vector2(110f, 110f));
+                b.GetComponent<Image>().Skin(UIArt.Slot(), !open ? new Color(0.45f, 0.42f, 0.5f, 0.5f) : bar ? Color.white : new Color(0.86f, 0.82f, 0.9f));
                 if (i == picked) UIFactory.Panel(b.transform, "Choisie", Color.white).Skin(UIArt.SlotSelected(), Color.white).rectTransform.Stretch(-4f);
                 var s = inv.GetSlot(i);
                 if (s.IsEmpty) continue;
@@ -743,8 +775,9 @@ namespace Village.Plus
                 icon.rectTransform.Stretch(16f);
                 UIFactory.Label(b.transform, s.count > 1 ? s.count.ToString() : "", 25, TextAnchor.LowerRight).rectTransform.Stretch(7f);
             }
-            string sel = picked >= 0 && !inv.GetSlot(picked).IsEmpty ? $"{ItemDatabase.Name(inv.GetSlot(picked).id)} : clique la case où le ranger." : "La première rangée, c'est ta barre (touches 1 à 0). Clique une pile, puis une autre case pour la déplacer.";
-            info.text = sel + (inv.Capacity < Inventory.TotalSlots ? "\nCases grises : la marchande vend un plus grand sac." : "");
+            string sel = picked >= 0 && !inv.GetSlot(picked).IsEmpty ? $"{ItemDatabase.Name(inv.GetSlot(picked).id)} : clique la case où le ranger (tu peux changer de page)."
+                : page == 0 ? "La première rangée, c'est ta barre (touches 1 à 0). Clique une pile, puis une autre case pour la déplacer." : "Clique une pile, puis une autre case pour la déplacer.";
+            info.text = sel + (inv.Capacity < Inventory.TotalSlots ? "\nUn sac de plus chez la marchande = une page de 40 cases en plus." : "");
         }
 
         void Click(int i)

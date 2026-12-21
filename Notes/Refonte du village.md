@@ -362,3 +362,10 @@ Pas encore testé en jeu : relu, et vérifié sans Unity (vérification partiell
 - Les runes ouvrent toujours la petite fenêtre de choix par-dessus ; on revient ensuite à la forge.
 - Code : les listes viennent de `Blades.Entries`, `Tiers.TierEntries` / `FurnaceEntries`, `Arsenal.WeaponEntries` / `ArmorEntries`, `Upgrades.WeaponEntries` / `RuneEntries`. La forge ancienne du volcan n'a pas changé.
 - **Pas vérifié** dans Unity : la mise en page, la taille des textes dans les cartes, la manette et le tactile.
+
+## Le sac en pages (21/12/2026)
+- Au départ : une page de 4 rangées de 10 (la première rangée = la barre 1 à 0).
+- Chaque sac acheté chez la marchande ajoute une page de 40 cases (4 sacs, 5 pages, 200 cases au plus). Les anciennes parties gardent leurs sacs, avec plus de place.
+- Fenêtre du sac (I) : des onglets Sac, Sac 2… ; on peut déplacer une pile d'une page à l'autre.
+- Forge, onglets Matières et Armures : les flèches du bas passent à la matière suivante quand il n'y a plus de page.
+- **Pas vérifié** dans Unity.

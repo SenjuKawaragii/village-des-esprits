@@ -77,6 +77,7 @@ namespace Village.Plus
             go.AddComponent<Decor.Nature>();
             go.AddComponent<Decor.Wildlife>();
             go.AddComponent<Decor.Hamlets>();
+            go.AddComponent<Decor.VillageQuarters>();
         }
 
         bool hooked, coop;

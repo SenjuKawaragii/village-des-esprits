@@ -22,10 +22,14 @@ namespace Village
     {
         /// <summary>La barre du bas (touches 1 à 0).</summary>
         public const int SlotCount = 10;
-        /// <summary>Toutes les cases possibles : la barre, puis deux rangées de sac à acheter.</summary>
-        public const int TotalSlots = 30;
-        /// <summary>Les cases ouvertes en ce moment.</summary>
-        public int Capacity => Mathf.Clamp(SlotCount * (1 + Life.LifeManager.State.plus.bagLevel), SlotCount, TotalSlots);
+        /// <summary>Une page du sac : 4 rangées de 10 (la première rangée de la première page, c'est la barre).</summary>
+        public const int PageSlots = 40;
+        /// <summary>Le nombre de pages au plus : celle du départ, puis une de plus par sac acheté.</summary>
+        public const int MaxPages = 5;
+        /// <summary>Toutes les cases possibles.</summary>
+        public const int TotalSlots = PageSlots * MaxPages;
+        /// <summary>Les cases ouvertes en ce moment : une page au départ, une de plus par sac.</summary>
+        public int Capacity => Mathf.Clamp(PageSlots * (1 + Life.LifeManager.State.plus.bagLevel), PageSlots, TotalSlots);
 
         [Tooltip("Objets donnés au début de la partie.")]
         public List<ItemStack> startItems = new List<ItemStack>
