@@ -22,15 +22,16 @@ Le premier livre finit avec Orochi vaincu et le repas sur la place (quêtes 1 à
 | IX. Kazeno, le village du vent | prairie | les moulins s'arrêtent, la gardienne Haru, le vent volé (**codé**) |
 | X. Takemura, les bambous qui écrivent | bambous | les calligraphes ne savent plus lire, le gardien Seijun (**codé**) |
 | XI. Sakurazaka, la ville qui danse | cerisiers | le théâtre et la fête oubliés, la gardienne Sakuya (la lettre de Rokuro) (**codé**) |
-| XII. Hirogaru, la caravane sans fin | savane | une caravane qui tourne en rond depuis mille ans, le gardien Tenma |
-| XIII. Negaki, les maisons sur l'eau | mangrove | les pêcheurs et la marée des souvenirs, la gardienne Nagisa |
-| XIV. Kōri-mura, la forêt qui hurle | taïga | les chiens de traîneau, le chasseur Kōga |
-| XV. Takane, le monastère des nuages | montagnes | les forgerons, le moine Tessai (la lettre de Rokuro) |
-| XVI. Akaiwa, la mémoire de la pierre | canyon | les fouilles, la tailleuse Akane, les ruines de Kazamori |
-| XVII. Le pont entre deux temps | Néo-Kaze | le futur s'éteint, la statue d'Akari, la famille de Tomo |
-| XVIII. Kazamori | le passé (dans un souvenir) | on revit le dernier jour de Kazamori, Hina vivante, sa maman |
-| XIX. Shirozora, le sanctuaire du renard | glacier | l'origine de Kurama, la neuvième lanterne |
-| XX. Les Mille Lanternes | tout le monde, la grande route en anneau | chaque village apporte sa lanterne, la dernière nuit contre Kagerō |
+| XII. Les tambours de fer | les quatre grandes cités | la guerre de Tetsugane, les sièges, le Colosse, le seigneur Gōtetsu (**codé**, voir [[La guerre des cités]]) |
+| XIII. Hirogaru, la caravane sans fin | savane | une caravane qui tourne en rond depuis mille ans, le gardien Tenma |
+| XIV. Negaki, les maisons sur l'eau | mangrove | les pêcheurs et la marée des souvenirs, la gardienne Nagisa |
+| XV. Kōri-mura, la forêt qui hurle | taïga | les chiens de traîneau, le chasseur Kōga |
+| XVI. Takane, le monastère des nuages | montagnes | les forgerons, le moine Tessai (la lettre de Rokuro) |
+| XVII. Akaiwa, la mémoire de la pierre | canyon | les fouilles, la tailleuse Akane, les ruines de Kazamori |
+| XVIII. Le pont entre deux temps | Néo-Kaze | le futur s'éteint, la statue d'Akari, la famille de Tomo |
+| XIX. Kazamori | le passé (dans un souvenir) | on revit le dernier jour de Kazamori, Hina vivante, sa maman |
+| XX. Shirozora, le sanctuaire du renard | glacier | l'origine de Kurama, la neuvième lanterne |
+| XXI. Les Mille Lanternes | tout le monde, la grande route en anneau | chaque village apporte sa lanterne, la dernière nuit contre Kagerō |
 
 Dans chaque village :
 - les gens ont oublié quelque chose ;

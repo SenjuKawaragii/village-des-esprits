@@ -54,16 +54,16 @@ Liste copiée le 17/12/2026. On les fait une par une, quand tu le dis. ✅ = cod
 40. ✅ Des armures complètes avec bonus d'ensemble (existaient déjà ; ajout des armures des quatre éléments) — codé le 20/12/2026, pas encore testé, voir [[Combat et yokai]]
 
 ## Les événements
-41. ⭐ Une invasion à repousser dans un biome, contre la montre
-42. Une éclipse rare, avec des yokai uniques
-43. Un tournoi de combat chaque mois
-44. Un voleur à poursuivre à travers la carte
-45. Une chasse au trésor en plusieurs étapes
-46. Un festival différent dans chaque biome
-47. Une étoile géante tombée, à miner ensemble
-48. Un marché de nuit secret
-49. Une créature dorée très rare
-50. Des événements qui s'enchaînent en petite histoire
+41. ✅ Une invasion à repousser dans un biome, contre la montre — codé le 21/12/2026, pas encore testé, voir [[La guerre des cités]]
+42. ✅ Une éclipse rare, avec des yokai uniques (et des yokai « chatoyants ») — codé le 21/12/2026, pas encore testé, voir [[La guerre des cités]]
+43. ❌ ~~Un tournoi de combat chaque mois~~ — abandonnée (21/12/2026)
+44. ✅ Un voleur à poursuivre à travers la carte — codé le 21/12/2026, pas encore testé, voir [[La guerre des cités]]
+45. ✅ Une chasse au trésor en plusieurs étapes — codé le 21/12/2026, pas encore testé, voir [[La guerre des cités]]
+46. ✅ Un festival différent dans chaque biome — codé le 21/12/2026, pas encore testé, voir [[La guerre des cités]]
+47. ✅ Une étoile géante tombée, à miner ensemble — codé le 21/12/2026, pas encore testé, voir [[La guerre des cités]]
+48. ✅ Un marché de nuit secret — codé le 21/12/2026, pas encore testé, voir [[La guerre des cités]]
+49. ✅ Une créature dorée très rare — codé le 21/12/2026, pas encore testé, voir [[La guerre des cités]]
+50. ✅ Des événements qui s'enchaînent en petite histoire — codé le 21/12/2026, pas encore testé, voir [[La guerre des cités]]
 
 ## Les créatures et Kurama
 51. ⭐ Des créatures propres à chaque biome

@@ -28,7 +28,8 @@ Coffre de notes du jeu. Ouvre ce dossier (`C:\Users\lerat\anime\Notes`) dans Obs
 - Code du jeu : `Assets/Village/Scripts`
 - Recréer la scène : menu **Village → Créer la scène Village**
 - [[Grande histoire]] : actes IV à VII, personnages
-- [[Les Mille Lanternes]] : la suite (actes VIII à XX), les cinématiques
+- [[Les Mille Lanternes]] : la suite (actes VIII à XXI), les cinématiques
+- [[La guerre des cités]] : quatre grandes villes, la guerre de Tetsugane, les grands événements, les festivals
 - [[Télécharger le jeu]]
 - [[Métiers]] : les huit métiers, leurs pouvoirs, les commandes du jour
 - [[Autres mondes]] : montagne, Néo-Kaze, mer, mine, volcan, tour, arène, donjons, créatures, quêtes secondaires
