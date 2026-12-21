@@ -93,9 +93,10 @@ namespace Village.Character
                     var px = texture.GetPixels32();
                     for (int i = 0; i < sprites.Length; i++)
                     {
-                        int d = i / CharacterArt.Frames;
+                        CharacterArt.SpriteInfo(i, out int d, out int f);
                         var r = sprites[i].rect;
-                        if (r.width == 16 && r.height == 16) Plus.ArsenalArt.Paint(px, texture.width, (int)r.x, (int)r.y, d < 4 ? d : d == 4 || d == 6 ? 2 : 3, 0, armor);
+                        int shift = CharacterArt.Bobbed(f) ? -1 : 0; // le corps descend d'un pixel : l'armure aussi
+                        if (r.width == 16 && r.height == 16) Plus.ArsenalArt.Paint(px, texture.width, (int)r.x, (int)r.y, d < 4 ? d : d == 4 || d == 6 ? 2 : 3, shift, armor);
                     }
                     texture.SetPixels32(px);
                     texture.Apply();
@@ -142,6 +143,46 @@ namespace Village.Character
             bool moving = external ? externalMoving : motor != null && motor.IsMoving;
             animTime = moving ? animTime + Time.deltaTime : 0f;
             UpdateSprite();
+            UpdateShadow();
+        }
+
+        // ------------------------------------------------------------------ La vie : l'ombre et la respiration
+
+        [Tooltip("Une petite ombre sous les pieds (seulement si le dessin est sur un enfant).")]
+        public bool shadow = true;
+        SpriteRenderer shadowSr;
+        float breath = -1f; // décalage : tout le monde ne respire pas en même temps
+
+        static Sprite shadowSprite;
+        static Sprite ShadowSprite()
+        {
+            if (shadowSprite != null) return shadowSprite;
+            var c = new PixelCanvas(14, 5);
+            c.Ellipse(7f, 2.5f, 7f, 2.5f, new Color32(16, 12, 34, 46)).Ellipse(7f, 2.5f, 5f, 1.6f, new Color32(16, 12, 34, 80));
+            return shadowSprite = c.ToSprite("Ombre du perso", new Vector2(0.5f, 0.5f));
+        }
+
+        void UpdateShadow()
+        {
+            if (!shadow || target == null || target.transform == transform) return;
+            if (shadowSr == null)
+            {
+                if (VillageGame.Instance == null) return;
+                shadowSr = VillageGame.Instance.CreateSprite("Ombre du perso", ShadowSprite(), transform.position + new Vector3(0f, 0.08f, 0f), transform, -58);
+            }
+            bool show = target.enabled && target.sprite != null && target.color.a > 0.2f;
+            if (shadowSr.enabled != show) shadowSr.enabled = show;
+        }
+
+        /// <summary>À l'arrêt, le perso respire : une image sur deux, toutes les 0,8 seconde (persos dessinés par le jeu).</summary>
+        bool Breathing
+        {
+            get
+            {
+                if (sprites == null || sprites.Length <= CharacterArt.DirCount * CharacterArt.Frames) return false;
+                if (breath < 0f) breath = UnityEngine.Random.value * 1.6f;
+                return Mathf.Repeat(Time.time + breath, 1.6f) > 0.8f;
+            }
         }
 
         void UpdateSprite()
@@ -152,7 +193,7 @@ namespace Village.Character
             Dir = DirOf(f);
 
             int frame = animTime > 0f ? Mathf.FloorToInt(animTime * walkFps) % CharacterArt.Frames : 0;
-            var s = Attacking ? AttackFrame(Dir) : WalkFrame(Dir, frame);
+            var s = Attacking ? AttackFrame(Dir) : animTime <= 0f && Breathing ? sprites[CharacterArt.SpriteIndex(Dir, CharacterArt.Idle)] : WalkFrame(Dir, frame);
             if (s != null) target.sprite = s;
             target.flipX = false; // la vue de gauche est déjà dessinée
         }
