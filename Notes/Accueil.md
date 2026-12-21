@@ -4,6 +4,7 @@ Coffre de notes du jeu. Ouvre ce dossier (`C:\Users\lerat\anime\Notes`) dans Obs
 
 ## Sommaire
 - [[Concept du jeu]]
+- [[Prochain but et guide]] : toujours savoir quoi faire, et le guide du journal
 - [[Personnage principal]]
 - [[Feuille de route]]
 - [[Esprits et villageois]]

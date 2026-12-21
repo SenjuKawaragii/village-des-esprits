@@ -5,12 +5,17 @@ Retour à l'[[Accueil]]
 ## Personnalisation (en place)
 - **Modèle** : 16 designs prêts à l'emploi (ci-dessous). On peut ensuite tout modifier.
 - **Formes** :
-  - coiffure (6) : court, long, hérissé, queue-de-cheval, chignon, rasé ;
+  - coiffure (8) : court, long, hérissé, queue-de-cheval, chignon, rasé, couettes, carré ;
   - couvre-chef (4) : aucun, chapeau de paille, bandeau, masque de renard ;
   - tenue (3) : kimono, hakama, happi ;
   - accessoire (3) : aucun, sabre, écharpe.
 - **Couleurs** : peau (6), cheveux (10), tenue (10), accent (8).
-- **Animation** : marche dans 8 directions (haut, bas, gauche, droite et les 4 diagonales), 4 images chacune. Les diagonales sont une vue de trois quarts : la tête tourne d'un pixel vers le côté où l'on va.
+- **Style** (redessiné le 21/12/2026, pas encore vu en jeu) : « chibi » comme le pack Ninja Adventure, grosse tête, yeux avec un reflet, joues roses, ombres (lumière en haut à gauche), contour teinté par la couleur qu'il entoure.
+- **Vues** : de face, de dos et de profil dessinées ; les diagonales sont une vue de trois quarts (la tête tourne d'un pixel, une main passe derrière).
+- **Animation** : marche dans 8 directions, 4 images : les pieds se lèvent, les bras se balancent, le corps descend d'un pixel à chaque pas (l'armure suit). À l'arrêt, le perso respire (une 5e image).
+- **Ombre** : une petite ombre sous les pieds de tous les persos (joueur, habitants, bande, passants).
+
+![Les 16 modèles, dans les 8 directions](Images/persos-chibi.png)
 - Les villageois utilisent le même système.
 
 ## Les 16 designs
