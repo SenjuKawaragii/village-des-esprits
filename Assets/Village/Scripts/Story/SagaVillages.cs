@@ -39,6 +39,7 @@ namespace Village.Story
         /// </summary>
         static CreatureInfo SagaFoe(string id)
         {
+            if (id != null && id.StartsWith("Guerre")) return WarFoe(id); // les machines de Tetsugane (SagaWar)
             if (id == null || !id.StartsWith("Ombre")) return CreatureDatabase.Get(id);
             if (shadows.TryGetValue(id, out var known)) return known;
             var real = System.Array.Find(Zones.BiomeBosses, b => b.id == id.Substring(5));
@@ -772,7 +773,7 @@ namespace Village.Story
                                 "Tomo|« Allez, une dernière ! Les trois gardiens ensemble ! Haru, Seijun, Sakuya, au milieu ! Sora, souris ! Non, un vrai sourire ! Voilà ! »",
                             },
                             cineAfter = Film(Photo("sakurazaka", "« Trois lanternes rallumées. Et une ombrelle sous le cerisier, qu'on voit à peine. » — Tomo", "Haru", "Seijun", "Sakuya", "Sora", "Kurama", "Toi")) },
-                    }, "Trois grandes lanternes brillent. Il en reste cinq. À suivre : Hirogaru, la caravane sans fin, dans la savane.", null, new Cost(ItemId.Cristal, 4)),
+                    }, "Trois grandes lanternes brillent. Il en reste cinq. Mais à l'est, depuis quelques nuits, des tambours se sont mis à battre.", null, new Cost(ItemId.Cristal, 4)),
             };
         }
     }

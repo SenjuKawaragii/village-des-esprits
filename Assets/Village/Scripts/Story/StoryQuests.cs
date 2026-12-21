@@ -280,11 +280,18 @@ namespace Village.Story
             // Puis les villages : Kazeno, Takemura, Sakurazaka (SagaVillages.cs)
             var villages = VillageActs();
             foreach (var q in villages) q.objectives = Steps(q.steps);
+            // Puis la guerre des cités : « Les tambours de fer » (SagaWar.cs)
+            var war = WarAct();
+            foreach (var q in war) q.objectives = Steps(q.steps);
             int first = quests.Length;
-            System.Array.Resize(ref quests, first + saga.Length + lanterns.Length + villages.Length);
+            System.Array.Resize(ref quests, first + saga.Length + lanterns.Length + villages.Length + war.Length);
             saga.CopyTo(quests, first);
             lanterns.CopyTo(quests, first + saga.Length);
             villages.CopyTo(quests, first + saga.Length + lanterns.Length);
+            int warFirst = first + saga.Length + lanterns.Length + villages.Length;
+            war.CopyTo(quests, warFirst);
+            Plus.War.First = warFirst;
+            Plus.War.End = warFirst + war.Length;
             CheckVillageNumbers();
         }
     }

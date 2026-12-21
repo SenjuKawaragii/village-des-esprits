@@ -242,7 +242,11 @@ namespace Village.Decor
             n.from = At(i, -12f + k * 3f, k % 2 == 0 ? 1f : -1f);
             n.to = At(i, 2f + k * 3f, k % 2 == 0 ? 0.5f : -0.5f);
             n.hint = () => $"Parler à {name}";
-            n.talk = () => P.Say($"{name}, de {Names[i]}", Chatter[Mathf.Abs(P.Hash(name + LifeManager.Day + k)) % Chatter.Length], 5f);
+            n.talk = () =>
+            {
+                int h = Mathf.Abs(P.Hash(name + LifeManager.Day + k));
+                P.Say($"{name}, de {Names[i]}", War.Stage >= 1 && h % 3 == 0 ? War.Rumor(h) : Chatter[h % Chatter.Length], 5f); // les rumeurs de la guerre arrivent jusqu'ici
+            };
             return n;
         }
 

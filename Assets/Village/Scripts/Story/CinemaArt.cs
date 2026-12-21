@@ -47,6 +47,9 @@ namespace Village.Story
                 case "danse": Dancer(p); break;
                 case "scene": Stage(p); break;
                 case "larme": KageroCries(p); break;
+                case "forteresse": IronFortress(p); break;
+                case "armee": IronArmy(p); break;
+                case "paix": FourCities(p); break;
                 case "duel": Duel(p); return p.px;          // teinté à l'écran par la couleur du boss
                 case "vitesse": SpeedLines(p); return p.px; // calque transparent
                 case "bords": Edges(p); return p.px;        // calque transparent
@@ -312,6 +315,66 @@ namespace Village.Story
             p.Hills(22f, 6f, 0.03f, 145, C("3a4a2a"));
             p.Grass(22f, C("4a5a30"), 147);
             for (int i = 0; i < 5; i++) p.Person(70f + i * 40f, 24f + (i % 2) * 3f, 18f, C("1a1420"));
+        }
+
+        /// <summary>Tetsugane, la forteresse de fer : un donjon noir sous un ciel rouge, des cheminées qui crachent, des étendards.</summary>
+        static void IronFortress(Painter p)
+        {
+            p.Sky3(C("2a1018"), C("8a2a1a"), C("e0602a"), 46f);
+            p.Glow(160f, 40f, 90f, C("ff7a2a"), 0.45f);
+            p.Hills(58f, 10f, 0.02f, 201, C("3a1c1c"));
+            p.Rect(70, 34, 180, 30, C("1e1418"));
+            for (int x = 70; x < 250; x += 12) p.Rect(x, 64, 7, 5, C("1e1418")); // les créneaux
+            p.Pagoda(160f, 64f, 4, 70f, C("140e12"));
+            foreach (int x in new[] { 96, 120, 200, 226 })
+            {
+                p.Rect(x, 64, 7, 34, C("140e12"));
+                p.Glow(x + 3.5f, 98f, 6f, C("ff8a3a"), 0.8f);
+                p.Mist(100f, 170f, C("4a3a3a"), 0.35f, 203 + x, 0.03f, px => Mathf.Clamp01(Mathf.Abs(px - (x + 3.5f)) / 26f)); // la fumée, seulement au-dessus de la cheminée
+            }
+            for (int i = 0; i < 9; i++) p.Lantern(84f + i * 19f, 46f + (i % 2) * 6f, 1.3f, C("ff6a2a"));
+            foreach (int x in new[] { 60, 262 }) { p.Rect(x, 22, 2, 56, C("140e12")); p.Rect(x + 2, 50, 12, 26, C("8a1e18")); p.Rect(x + 6, 60, 4, 8, C("140e12")); }
+            p.Hills(24f, 6f, 0.03f, 207, C("1a1014"));
+        }
+
+        /// <summary>L'armée de fer en marche : des rangées de soldats, des lances, des étendards rouges.</summary>
+        static void IronArmy(Painter p)
+        {
+            p.Sky3(C("1e1a2a"), C("6a3a3a"), C("c8743a"), 50f);
+            p.Glow(250f, 64f, 50f, C("ffb060"), 0.4f);
+            p.Disc(250f, 64f, 10f, C("ffd08a"));
+            p.Hills(60f, 14f, 0.02f, 211, C("4a3a3a"));
+            p.Hills(42f, 8f, 0.025f, 213, C("3a2a2e"));
+            for (int row = 0; row < 3; row++)
+                for (int i = 0; i < 16; i++)
+                {
+                    float x = 10f + i * 19f + row * 7f, y = 46f - row * 10f, h = 14f + row * 4f;
+                    p.Person(x, y, h, C("140e14"));
+                    p.Rect((int)x + 3, (int)y, 1, (int)(h * 1.6f), C("2a2228"));
+                    p.Rect((int)x + 2, (int)(y + h * 1.6f), 3, 2, C("b8b0b8"));
+                    if (i % 4 == row) { p.Rect((int)x - 2, (int)y, 1, (int)(h * 2f), C("140e14")); p.Rect((int)x - 1, (int)(y + h * 1.3f), 7, (int)(h * 0.6f), C("8a1e18")); }
+                }
+            p.Hills(14f, 4f, 0.03f, 215, C("1a1418"));
+        }
+
+        /// <summary>La paix : les quatre étendards des cités côte à côte, et des lanternes qui montent.</summary>
+        static void FourCities(Painter p)
+        {
+            p.Sky3(C("1a2050"), C("5a4a8a"), C("e8a0a0"), 40f);
+            p.Stars(60, 221, 90f);
+            p.Hills(50f, 12f, 0.02f, 223, C("3a3a5a"));
+            p.Pagoda(70f, 50f, 3, 40f, C("24203a"));
+            p.Pagoda(250f, 50f, 4, 46f, C("24203a"));
+            string[] cloth = { "8a1e18", "3a8ad0", "4a9a4a", "eef2f6" };
+            for (int i = 0; i < 4; i++)
+            {
+                int x = 118 + i * 26;
+                p.Rect(x, 26, 2, 60, C("1a1420"));
+                p.Rect(x + 2, 58, 14, 26, C(cloth[i]));
+            }
+            for (int i = 0; i < 14; i++) p.Lantern(30f + i * 20f, 100f + (i * 37 % 50), 1.2f, C("ffb060"));
+            p.Hills(22f, 6f, 0.03f, 225, C("1e1a2a"));
+            for (int i = 0; i < 7; i++) p.Person(60f + i * 32f, 22f, 16f, C("141020"));
         }
 
         /// <summary>La limite de l'ancien monde : une vieille borne, et le brouillard qui se retire.</summary>
