@@ -254,6 +254,7 @@ namespace Village.Decor
             foreach (var c in Centers) if (Vector2.Distance(p, c) < 12f + extra) return true;
             foreach (var c in Villages) if (Vector2.Distance(p, c) < 20f + extra) return true;
             foreach (var c in Hamlets.Centers) if (Vector2.Distance(p, c) < 23f + extra) return true; // les villages de la grande route
+            foreach (var c in Plus.BiomeFestivals.Grounds) if (Vector2.Distance(p, c) < 11f + extra) return true; // les terrains de fête
             foreach (var c in Cities.Centers) if (Mathf.Abs(p.x - c.x) < 40f + extra && Mathf.Abs(p.y - c.y) < 31f + extra) return true; // les grandes cités et leurs camps
             foreach (var c in Chests) if (Vector2.Distance(p, c) < 4f + extra) return true;
             foreach (var c in Dungeons) if (Vector2.Distance(p, c) < 4.5f + extra) return true;

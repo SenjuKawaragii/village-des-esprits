@@ -60,6 +60,7 @@ namespace Village.Plus
             go.AddComponent<Landmarks>();
             go.AddComponent<WorldEvents>();
             go.AddComponent<GreatEvents>();
+            go.AddComponent<BiomeFestivals>();
             go.AddComponent<VillageLife>();
             go.AddComponent<RimuruStory>();
             go.AddComponent<FestivalStands>();
