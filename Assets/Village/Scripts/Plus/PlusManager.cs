@@ -59,6 +59,7 @@ namespace Village.Plus
             go.AddComponent<Bottles>();
             go.AddComponent<Landmarks>();
             go.AddComponent<WorldEvents>();
+            go.AddComponent<GreatEvents>();
             go.AddComponent<VillageLife>();
             go.AddComponent<RimuruStory>();
             go.AddComponent<FestivalStands>();
@@ -137,6 +138,7 @@ namespace Village.Plus
             VillageLife.Refresh();
             Surprises.Refresh();
             WorldEvents.Refresh();
+            GreatEvents.Refresh();
             Decor.Biomes.Refresh();
             Decor.Boat.Refresh();
             Decor.BiomeLife.ResetAll();

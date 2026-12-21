@@ -43,7 +43,7 @@ namespace Village.Decor
         static readonly int[] Skittish = { 0, 1, 3, 5, 8, 13 };
         static readonly int[] Nocturnal = { 2, 6, 11, 12 };
 
-        static int[] Who(Paysage l)
+        public static int[] Who(Paysage l)
         {
             switch (l)
             {
@@ -103,7 +103,15 @@ namespace Village.Decor
 
         public static void OpenCarnet()
         {
-            var e = new List<ShopUI.Entry>();
+            var e = new List<ShopUI.Entry>
+            {
+                new ShopUI.Entry
+                {
+                    icon = GreatArt.EclipseIcon(),
+                    label = () => "<b>L'album des merveilles</b>\n<size=18>Yokai chatoyants, animaux dorés, chasse au trésor, chroniques…</size>",
+                    onClick = () => { ShopUI.Instance?.Close(); GreatEvents.OpenAlbum(); },
+                },
+            };
             for (int i = 0; i < WildlifeArt.Count; i++)
             {
                 int k = i;

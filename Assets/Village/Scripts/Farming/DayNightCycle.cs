@@ -66,6 +66,9 @@ namespace Village.Farming
         /// <summary>Teinte de la nuit (rouge pendant la nuit rouge).</summary>
         public static Color NightTint = Color.white;
 
+        /// <summary>Éclipse (de 0 à 1, voir Plus/GreatEvents) : le soleil s'éteint en plein jour, le ciel devient violet.</summary>
+        public static float Eclipse;
+
         /// <summary>Lumière imposée pendant que le temps est arrêté.</summary>
         public void SetFrozenLight(Color color, float intensity)
         {
@@ -161,9 +164,15 @@ namespace Village.Farming
 
                 float t = Mathf.InverseLerp(a.hour, b.hour, Hour);
                 float intensity = Mathf.Lerp(a.intensity, b.intensity, t);
+                Color sky = Color.Lerp(a.color, b.color, t);
+                if (Eclipse > 0f && !Indoors)
+                {
+                    intensity = Mathf.Lerp(intensity, Mathf.Min(intensity, 0.3f), Eclipse);
+                    sky = Color.Lerp(sky, new Color(0.62f, 0.5f, 0.92f), Eclipse * 0.85f);
+                }
                 if (globalLight != null)
                 {
-                    globalLight.color = Color.Lerp(a.color, b.color, t);
+                    globalLight.color = sky;
                     globalLight.intensity = intensity;
                 }
                 Darkness = 1f - Mathf.InverseLerp(0.35f, 1f, intensity);
