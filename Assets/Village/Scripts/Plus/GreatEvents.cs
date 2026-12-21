@@ -52,6 +52,40 @@ namespace Village.Plus
         /// <summary>Pour la carte (null = rien, ou un secret).</summary>
         public static Vector2? Target => instance != null && instance.running && instance.kind != Kind.Marche ? (Vector2?)instance.spot : null;
 
+        /// <summary>L'événement en cours, en une ligne, pour le « prochain but » (null = rien).</summary>
+        public static string Now
+        {
+            get
+            {
+                var i = instance;
+                if (i == null || !i.running) return null;
+                int left = Mathf.Max(0, Mathf.CeilToInt(i.until - Time.time));
+                string time = $"  <color=#ffd98a>{left / 60}:{left % 60:00}</color>";
+                string count = i.goal > 0 ? $" ({i.got}/{i.goal})" : "";
+                switch (i.kind)
+                {
+                    case Kind.Invasion: return (i.arrived ? $"Repousse les soldats de fer devant {i.raidName} (vague {Mathf.Min(3, i.wave + 1)}/3)" : $"{i.raidName} est attaqué : cours-y !") + time;
+                    case Kind.Eclipse: return "Éclipse : apaise des yokai chatoyants" + count + time;
+                    case Kind.Voleur: return "Attrape le tanuki voleur quand il souffle" + count + time;
+                    case Kind.Tresor: return "Ramasse la vieille carte dans la bouteille" + time;
+                    case Kind.Etoile: return "Mine l'étoile tombée" + count + time;
+                    case Kind.Marche: return "Un marché secret s'est ouvert cette nuit… suis les lanternes bleues.";
+                    case Kind.Doree: return "Approche l'animal doré sans l'effrayer" + time;
+                }
+                return null;
+            }
+        }
+
+        /// <summary>La chronique en cours, en une ligne (null = aucune).</summary>
+        public static string ChronicleNow
+        {
+            get
+            {
+                var c = Chronicle;
+                return c == null ? null : $"Chronique « {c.title} » : étape {Mathf.Min(S.chronicleStep + 1, c.steps.Length)}/{c.steps.Length}. Le prochain événement en fait partie.";
+            }
+        }
+
         /// <summary>Après un chargement ou une nouvelle partie.</summary>
         public static void Refresh()
         {

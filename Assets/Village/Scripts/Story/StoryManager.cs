@@ -805,9 +805,13 @@ namespace Village.Story
         // ------------------------------------------------------------------ Suivi des quêtes (en haut à droite) et flèche
 
         GameObject tracker;
-        Text trackerTitle, trackerBody;
+        Text trackerTitle, trackerBody, trackerWay;
         Image trackerBg;
         SpriteRenderer arrow;
+        // « En ce moment » : les buts du moment, sous l'histoire (voir Plus/Goals.cs)
+        Image nowBg;
+        Text nowBody;
+        float trackerHeight;
 
         void BuildTracker()
         {
@@ -823,6 +827,22 @@ namespace Village.Story
             trackerBody = UIFactory.Label(trackerBg.transform, "", 22, TextAnchor.UpperLeft);
             trackerBody.raycastTarget = false;
             trackerBody.rectTransform.Place(new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -58f), new Vector2(555f, 300f));
+            trackerWay = UIFactory.Label(trackerBg.transform, "", 22, TextAnchor.LowerLeft);
+            trackerWay.raycastTarget = false;
+            trackerWay.color = new Color(0.62f, 0.86f, 1f);
+            trackerWay.rectTransform.Place(new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(24f, 14f), new Vector2(555f, 30f));
+
+            nowBg = UIFactory.Plate(canvas.transform, "En ce moment");
+            nowBg.raycastTarget = false;
+            nowBg.color = new Color(0.86f, 0.92f, 1f, 0.9f);
+            var nowTitle = UIFactory.Label(nowBg.transform, "En ce moment", 22, TextAnchor.UpperLeft);
+            nowTitle.color = new Color(0.62f, 0.86f, 1f);
+            nowTitle.raycastTarget = false;
+            nowTitle.rectTransform.Place(new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -14f), new Vector2(555f, 30f));
+            nowBody = UIFactory.Label(nowBg.transform, "", 20, TextAnchor.UpperLeft);
+            nowBody.raycastTarget = false;
+            nowBody.rectTransform.Place(new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -46f), new Vector2(555f, 140f));
+            nowBg.gameObject.SetActive(false);
         }
 
         void RefreshTracker()
@@ -841,8 +861,37 @@ namespace Village.Story
                 trackerTitle.text = q.title;
                 trackerBody.text = ObjectivesText(q, out lines);
             }
-            trackerBg.rectTransform.Place(new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-20f, -208f), new Vector2(600f, 78f + lines * 30f));
+            // Où aller : la distance et la direction, sous les objectifs
+            string way = "";
+            var p = Player;
+            var target = ArrowTarget();
+            if (p != null && target.HasValue) way = "➜ " + Plus.Goals.Way((Vector2)p.transform.position, target.Value);
+            trackerWay.text = way;
+            trackerHeight = 78f + lines * 30f + (way.Length > 0 ? 32f : 0f);
+            trackerBg.rectTransform.Place(new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-20f, -208f), new Vector2(600f, trackerHeight));
+            RefreshNow();
         }
+
+        /// <summary>Le cadre « En ce moment » : les deux buts du moment les plus pressés.</summary>
+        void RefreshNow()
+        {
+            if (nowBg == null) return;
+            var goals = Plus.Goals.Now;
+            if (goals.Count == 0) { nowBg.gameObject.SetActive(false); return; }
+            var sb = new System.Text.StringBuilder();
+            int lines = 0;
+            for (int i = 0; i < goals.Count && i < 2; i++)
+            {
+                string line = goals[i].text;
+                sb.Append("• ").Append(line).Append('\n');
+                lines += 1 + StripTags(line).Length / 50;
+            }
+            nowBody.text = sb.ToString().TrimEnd();
+            nowBg.rectTransform.Place(new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-20f, -208f - trackerHeight - 8f), new Vector2(600f, 62f + lines * 27f));
+            nowBg.gameObject.SetActive(tracker != null && tracker.activeSelf);
+        }
+
+        static string StripTags(string s) => System.Text.RegularExpressions.Regex.Replace(s, "<[^>]*>", "");
 
         string ObjectivesText(QuestDef q, out int lines)
         {
@@ -883,16 +932,31 @@ namespace Village.Story
             return null;
         }
 
-        void UpdateArrow(bool visible)
+        /// <summary>Où mène la flèche de l'histoire (grotte comprise), ou null.</summary>
+        Vector2? ArrowTarget()
         {
             var p = Player;
             bool away = Realms.RealmManager.InRealm && (quests == null || state.quest >= quests.Length || quests[state.quest].steps == null); // une quête du village
-            Vector2? target = visible && p != null && !Plus.Zones.InZone && !away ? CurrentTarget() : null;
+            Vector2? target = p != null && !Plus.Zones.InZone && !away ? CurrentTarget() : null;
             if (target.HasValue)
             {
                 bool targetInCave = target.Value.x > 4000f;
                 if (targetInCave && !CaveDungeon.InCave) target = StoryWorld.ForestStairs; // il faut d'abord descendre
                 else if (!targetInCave && CaveDungeon.InCave) target = CaveDungeon.World(new Vector2(4f, 0.5f)); // il faut d'abord remonter
+            }
+            return target;
+        }
+
+        void UpdateArrow(bool visible)
+        {
+            var p = Player;
+            Vector2? target = visible ? ArrowTarget() : null;
+            // Rien à faire pour l'histoire ici : la flèche (bleue) mène au premier but du moment
+            bool side = false;
+            if (!target.HasValue && visible && p != null && Plus.P.Outside)
+            {
+                target = Plus.Goals.FirstPlace;
+                side = target.HasValue;
             }
             if (!target.HasValue) { arrow.enabled = false; return; }
             Vector2 from = (Vector2)p.transform.position + new Vector2(0f, 0.6f);
@@ -902,7 +966,8 @@ namespace Village.Story
             arrow.enabled = true;
             arrow.transform.position = from + d * 1.5f;
             arrow.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
-            arrow.color = new Color(1f, 1f, 1f, 0.75f + 0.25f * Mathf.Sin(Time.time * 4f));
+            float a = 0.75f + 0.25f * Mathf.Sin(Time.time * 4f);
+            arrow.color = side ? new Color(0.55f, 0.82f, 1f, a) : new Color(1f, 1f, 1f, a);
         }
 
         void Update()
@@ -942,6 +1007,7 @@ namespace Village.Story
 
             bool show = started && state.introDone && !introPlaying && !VillageGame.UIBlocking && !client;
             if (tracker != null) tracker.SetActive(show);
+            if (nowBg != null && !show && nowBg.gameObject.activeSelf) nowBg.gameObject.SetActive(false);
             if (arrow != null) UpdateArrow(show);
 
             if (started && !client) TickSaga();

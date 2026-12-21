@@ -72,6 +72,12 @@ namespace Village.Plus
             return b >= 0 && Open;
         }
 
+        /// <summary>Le jeu de la fête d'aujourd'hui est-il déjà gagné ?</summary>
+        public static bool WonToday => Today >= 0 && S != null && S.festDay == LifeManager.Day && (S.festMask & (1 << Today)) != 0;
+
+        /// <summary>Le nom de la fête d'aujourd'hui (null = aucune).</summary>
+        public static string TodayName => Today >= 0 ? Names[Today] : null;
+
         /// <summary>Un terrain de fête (rien n'y pousse).</summary>
         public static bool Near(Vector2 p, float r)
         {

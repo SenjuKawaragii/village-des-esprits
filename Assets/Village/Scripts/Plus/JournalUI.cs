@@ -99,7 +99,7 @@ namespace Village.Plus
         protected override Vector2 Size => new Vector2(1608f, 968f);
         protected override string Letter => "j";
 
-        static readonly string[] Tabs = { "Quêtes", "Compétences", "Recettes", "Yokai", "Collection", "Calendrier", "Coop", "Équipement", "Autres mondes", "Métiers", "Renommée" };
+        static readonly string[] Tabs = { "Quêtes", "Compétences", "Recettes", "Yokai", "Collection", "Calendrier", "Coop", "Équipement", "Autres mondes", "Métiers", "Renommée", "Guide" };
         const float W = 1260f, HPage = 810f;
         static readonly Vector2 TopLeft = new Vector2(0f, 1f);
         static readonly Color Paper = new Color(0.2f, 0.17f, 0.27f), Shade = new Color(0.14f, 0.12f, 0.2f);
@@ -124,6 +124,7 @@ namespace Village.Plus
                 case 8: return CreatureDatabase.Portrait("Boulotte");
                 case 9: return ItemDatabase.Icon(ItemId.LingotOr);
                 case 10: return MemoryArt.Stone();
+                case 11: return MapArt.Icon("direction");
                 default: return UIArt.Icon("perso");
             }
         }
@@ -134,8 +135,8 @@ namespace Village.Plus
             {
                 int index = i;
                 var b = UIFactory.MakeButton(panel, null, () => { tab = index; fade.alpha = 0f; Refresh(); }, 26, Tabs[i]);
-                b.GetComponent<RectTransform>().Place(TopLeft, TopLeft, new Vector2(20f, -90f - i * 70f), new Vector2(240f, 64f)); // onze onglets : un peu plus serrés
-                UIFactory.Icon(b.transform, "Icône", TabIcon(i)).rectTransform.Place(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(12f, 2f), new Vector2(44f, 44f));
+                b.GetComponent<RectTransform>().Place(TopLeft, TopLeft, new Vector2(20f, -90f - i * 60f), new Vector2(240f, 56f)); // douze onglets : serrés, pour laisser la place aux boutons du bas
+                UIFactory.Icon(b.transform, "Icône", TabIcon(i)).rectTransform.Place(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(12f, 2f), new Vector2(40f, 40f));
                 var t = UIFactory.Label(b.transform, Tabs[i], 25, TextAnchor.MiddleLeft);
                 t.rectTransform.Stretch(6f);
                 t.rectTransform.offsetMin = new Vector2(70f, 8f);
@@ -170,6 +171,7 @@ namespace Village.Plus
                 case 8: OtherWorlds(); break;
                 case 9: JobsTab(); break;
                 case 10: FameTab(); break;
+                case 11: GuideTab(); break;
                 default: Coop(); break;
             }
         }
@@ -298,16 +300,31 @@ namespace Village.Plus
                 deep.Append(Zones.BiomeDone(i) ? "<color=#8fe08f>✔ " : "• ").Append(Zones.BiomeDungeonNames[i]).Append(Zones.BiomeDone(i) ? "</color>" : "").Append(i % 2 == 0 ? "   " : "\n");
             cards.Add((ItemDatabase.Icon(ItemId.TropheePince), new Color(1f, 0.6f, 0.45f), $"Les donjons des biomes ({Zones.BiomeDoneCount}/8)", deep.ToString().TrimEnd()));
 
-            const float story = 300f, h = 176f;
+            const float story = 300f, h = 176f, gh = 74f;
             float half = (W - 28f - 14f) / 2f;
-            var page = Scroll(story + 66f + (cards.Count + 1) / 2 * (h + 12f));
+            var goals = Goals.Now;
+            float top = goals.Count > 0 ? 66f + goals.Count * (gh + 8f) : 0f; // la place des buts du moment
+            var page = Scroll(story + top + 66f + (cards.Count + 1) / 2 * (h + 12f));
             var (done, total) = StoryManager.QuestCount;
             var main = Sheet(page, 0f, 0f, W - 32f, story, gold, MapArt.Icon("quete"), "L'histoire du village", StoryManager.QuestText, 24, 120f);
             Bar(main.transform, 154f, story - 34f, W - 220f, 22f, total > 0 ? done / (float)total : 0f, gold);
             main.transform.GetChild(3).GetComponent<RectTransform>().sizeDelta = new Vector2(W - 200f, story - 84f); // place pour la jauge
-            Section(page, "Autour du village", story + 10f);
+            if (goals.Count > 0)
+            {
+                Section(page, "En ce moment (sous l'histoire, en haut à droite de l'écran)", story + 10f);
+                for (int i = 0; i < goals.Count; i++)
+                {
+                    var row = UIFactory.Card(page, "But", Color.Lerp(Paper, blue, 0.1f));
+                    row.rectTransform.Place(TopLeft, TopLeft, new Vector2(0f, -(story + 66f + i * (gh + 8f))), new Vector2(W - 32f, gh));
+                    var edge = UIFactory.Card(row.transform, "Liseré", i == 0 ? gold : blue);
+                    edge.rectTransform.Place(TopLeft, TopLeft, Vector2.zero, new Vector2(10f, gh));
+                    if (goals[i].icon != null) UIFactory.Icon(row.transform, "Image", goals[i].icon).rectTransform.Place(TopLeft, TopLeft, new Vector2(22f, -(gh - 54f) / 2f), new Vector2(54f, 54f));
+                    Write(row.transform, goals[i].text + (goals[i].where.HasValue ? "  <color=#9fd8ff>(flèche bleue)</color>" : ""), 21, 92f, 6f, W - 140f, gh - 12f, TextAnchor.MiddleLeft);
+                }
+            }
+            Section(page, "Autour du village", story + top + 10f);
             for (int i = 0; i < cards.Count; i++)
-                Sheet(page, i % 2 * (half + 12f), story + 66f + i / 2 * (h + 12f), half, h, cards[i].tint, cards[i].icon, cards[i].head, cards[i].text);
+                Sheet(page, i % 2 * (half + 12f), story + top + 66f + i / 2 * (h + 12f), half, h, cards[i].tint, cards[i].icon, cards[i].head, cards[i].text);
         }
 
         // ------------------------------------------------------------------ L'arbre de compétences
@@ -677,6 +694,25 @@ namespace Village.Plus
             }
             var book = UIFactory.MakeButton(page, $"Ouvrir le carnet des créatures (C)\n{CreatureCollection.CapturedSpecies}/{CreatureDatabase.All.Length} espèces capturées", () => { Close(); CreatureCollection.Instance?.Open(); }, 24);
             book.GetComponent<RectTransform>().Place(TopLeft, TopLeft, new Vector2(0f, -y - 5 * (h + gap)), new Vector2(W - 32f, 76f));
+        }
+
+        // ------------------------------------------------------------------ Le guide
+
+        void GuideTab()
+        {
+            var pages = Guide.Pages;
+            const float h = 200f, gap = 12f;
+            float half = (W - 28f - 14f) / 2f;
+            var page = Scroll(70f + (pages.Length + 1) / 2 * (h + gap));
+            Write(page, $"<color=#ffd98a><b>Fiches découvertes : {Guide.KnownCount}/{pages.Length}</b></color>   <size=19>Une nouvelle fiche s'ouvre quand tu découvres quelque chose.</size>", 24, 4f, 6f, W - 40f, 50f, TextAnchor.MiddleLeft);
+            for (int i = 0; i < pages.Length; i++)
+            {
+                bool known = Guide.Known(i) || i < 3; // les trois premières, toujours
+                Sprite icon = null;
+                try { icon = pages[i].icon(); } catch { }
+                Sheet(page, i % 2 * (half + 12f), 70f + i / 2 * (h + gap), half, h, pages[i].tint, icon, known ? pages[i].title : "???",
+                    known ? pages[i].text : "<color=#8a8298>Pas encore découvert… continue l'histoire et explore !</color>", 19, 84f, known);
+            }
         }
 
         // ------------------------------------------------------------------ La coop

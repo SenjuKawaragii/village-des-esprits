@@ -176,6 +176,8 @@ namespace Village.Plus
         public int chronicle = -1, chronicleStep, chroniclesDone;
         public List<int> festSeen = new List<int>();
         public int festDay = -1, festMask;
+        // Le guide du journal (voir Guide) : les fiches découvertes, un bit chacune (-1 = pas encore regardé)
+        public int guideKnown = -1;
 
         /// <summary>Les 12 premières compétences sont des talents, les suivantes des techniques.</summary>
         public const int PassiveCount = 12, SkillCount = 24;
