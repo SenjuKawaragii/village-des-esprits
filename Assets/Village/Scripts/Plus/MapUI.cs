@@ -241,6 +241,7 @@ namespace Village.Plus
                 if (zoom > 3) Plate(LifeManager.PondRect.center + new Vector2(0f, -3f), "Étang");
                 for (int i = 0; i < Decor.BiomeMap.Villages.Length; i++) if (Story.StoryVillages.Known(i)) Plate(Decor.BiomeMap.Villages[i] + new Vector2(0f, 6f), Decor.BiomeMap.VillageNames[i]);
                 for (int i = 0; i < Decor.Hamlets.Centers.Length; i++) if (Decor.Hamlets.Found(i)) Plate(Decor.Hamlets.Centers[i] + new Vector2(0f, 14f), Decor.Hamlets.Names[i]);
+                for (int i = 0; i < Decor.Cities.Centers.Length; i++) if (Decor.Cities.Found(i)) Plate(Decor.Cities.Centers[i] + new Vector2(0f, 26f), Decor.Cities.Names[i]);
             }
 
             int searched = 0, lands = 0;

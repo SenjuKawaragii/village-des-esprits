@@ -164,6 +164,19 @@ namespace Village.Plus
         public List<int> animalsSeen = new List<int>();
         public int hamletsFound, hamletDay = -1, hamletDone;
 
+        // Les grandes cités et la guerre (voir Decor/Cities, War, GreatEvents)
+        public int citiesFound, cityDay = -1, cityDone;
+        public int warWon, invasionsWon, warMedals;
+        // Les grands événements (voir GreatEvents) : éclipse et yokai chatoyants, voleur, chasse au trésor, étoile tombée,
+        // marché de nuit, créature dorée, chroniques ; et les fêtes des biomes (BiomeFestivals)
+        public List<int> shinies = new List<int>();
+        public int shinyCount, eclipses, thievesCaught, starsMined, marketVisits;
+        public int trailStep = -1, trailSeed, trailsDone;
+        public List<int> goldenSeen = new List<int>();
+        public int chronicle = -1, chronicleStep, chroniclesDone;
+        public List<int> festSeen = new List<int>();
+        public int festDay = -1, festMask;
+
         /// <summary>Les 12 premières compétences sont des talents, les suivantes des techniques.</summary>
         public const int PassiveCount = 12, SkillCount = 24;
 
@@ -212,6 +225,9 @@ namespace Village.Plus
             if (buildSeen == null) buildSeen = new List<int>();
             if (curioDone == null) curioDone = new List<int>();
             if (animalsSeen == null) animalsSeen = new List<int>();
+            if (shinies == null) shinies = new List<int>();
+            if (goldenSeen == null) goldenSeen = new List<int>();
+            if (festSeen == null) festSeen = new List<int>();
         }
     }
 
