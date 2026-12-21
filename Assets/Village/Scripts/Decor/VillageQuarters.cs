@@ -7,17 +7,18 @@ using Village.Farming;
 using Village.Life;
 using Village.Plus;
 using Village.Realms;
+using Village.Story;
 using Village.UI;
 
 namespace Village.Decor
 {
     /// <summary>
-    /// Les quartiers du village de départ : ce qui tient encore debout autour des ruines, et les familles restées malgré la tempête.
-    /// - À l'ouest, la rue des artisans : six maisons, un puits, un potager, du linge, un moulin, des carpes de tissu.
-    /// - Au sud, passé la grande porte, le marché : quatre étals, une échoppe, des lampions, des bannières.
-    /// - Au nord-est, les rizières : deux champs, une ferme, un épouvantail, des poules.
-    /// Des habitants s'y promènent le jour, on frappe aux portes, les fenêtres s'allument le soir et les cheminées fument.
-    /// Tout cela s'efface tout seul là où le joueur construit (comme le décor de VillageDecor). Rien n'est sauvegardé.
+    /// Les quartiers abandonnés du village de départ : autour des ruines du centre, ce qui reste des rues d'avant la tempête.
+    /// - À l'ouest, la rue des artisans : six maisons vides et abîmées, un puits sec, un potager envahi d'herbes.
+    /// - Au sud, passé la grande porte, l'ancien marché : des étals renversés, une échoppe fermée, des bannières déchirées.
+    /// - Au nord-est, les anciennes rizières : des champs en friche, deux fermes vides, un moulin qui ne tourne plus.
+    /// Personne n'y vit : pas de lumière, pas de fumée. On peut regarder chaque maison (un petit souvenir de ceux qui y vivaient).
+    /// Tout s'efface tout seul là où le joueur construit (comme le décor de VillageDecor). Rien n'est sauvegardé.
     /// </summary>
     public class VillageQuarters : MonoBehaviour
     {
@@ -31,51 +32,37 @@ namespace Village.Decor
             new RectInt(13, 11, 21, 2),   // le chemin des rizières, au nord-est
         };
 
-        static readonly Color Warm = new Color(1f, 0.78f, 0.45f), Paper = new Color(1f, 0.62f, 0.36f);
+        static readonly Color Faded = new Color(0.72f, 0.74f, 0.66f), FallowTint = new Color(0.55f, 0.62f, 0.42f);
 
         readonly List<Piece> pieces = new List<Piece>();
         readonly List<(Vector2 at, float radius)> clear = new List<(Vector2, float)>();
-        readonly List<RealmNpc> walkers = new List<RealmNpc>();
         Transform root;
         float next;
+        int ruinSeed = 40;
 
-        // ------------------------------------------------------------------ Les habitants
+        // ------------------------------------------------------------------ Ceux qui vivaient là (on ne les voit pas : on lit ce qu'ils ont laissé)
 
-        static readonly (string name, string job)[] People =
+        static readonly (string name, string text)[] Homes =
         {
-            ("Sora", "la potière"), ("Kenji", "le charpentier"), ("Obaa Fumi", "la doyenne"), ("Riku", "le petit"),
-            ("Natsu", "la teinturière"), ("Goro", "le tonnelier"), ("Emi", "la marchande de fruits"), ("Taro", "le vendeur de graines"),
-            ("Hiro", "le cuisinier"), ("Yae", "la marchande de tissus"), ("Ume", "la fermière"), ("Jirō", "le fermier"),
-        };
-
-        static readonly string[] Chatter =
-        {
-            "« La tempête a tout cassé au centre. Nous, on a eu de la chance… enfin, sauf le toit de Goro. »",
-            "« Si tu répares le village, je te fais un bol. Un vrai, pas un bol qui fuit. »",
-            "« Le marché revit un peu chaque jour. Les gens reviennent, tu sais. Grâce à toi. »",
-            "« Le soir, on allume les lanternes. Comme ça, les esprits savent qu'on est encore là. »",
-            "« Les rizières, c'est du travail. Mais le riz nouveau, c'est la meilleure chose au monde. »",
-            "« Tu as vu le renard près du sanctuaire ? Ma grand-mère dit qu'il porte bonheur. Mon chat n'est pas d'accord. »",
-            "« Construis où tu veux ! Le village, c'est à nous tous. Évite juste mes navets. »",
-            "« Le moulin tourne depuis cent ans. Il grince depuis quatre-vingt-dix-neuf. »",
-            "« Une boutique de plus, et on aura une vraie rue commerçante. Je le sens ! »",
-            "« Mon fils veut partir à la capitale. Je lui dis : construis-la ici, la capitale. »",
-        };
-
-        static readonly string[] Knocks =
-        {
-            "{0} ouvre la porte : « Oh, bonjour ! Entre pas, c'est le bazar. Mais merci de passer ! »",
-            "{0} : « Une minute ! » … puis te tend un gâteau de riz encore chaud. Gentil.",
-            "Personne ne répond. Par la fenêtre, un chat te regarde avec beaucoup de jugement.",
-            "{0} : « Si tu vas au marché, dis à Emi que ses pêches sont trop chères. Non, ne lui dis pas. »",
-            "{0} : « Tu répares les maisons du centre ? Quand tu auras fini, la mienne a un volet qui pleure. »",
+            ("la potière", "Sur l'étagère, des bols cassés. Un seul est intact, avec un petit renard peint au fond."),
+            ("le charpentier", "Des outils rouillés pendent encore au mur. Un rabot attend une planche qui ne viendra pas."),
+            ("la doyenne", "Une tasse de thé froide sur la table basse, comme si quelqu'un allait revenir la finir."),
+            ("une famille", "Des traits au crayon sur le montant de la porte : la taille d'un enfant, année après année. Puis plus rien."),
+            ("la teinturière", "Des tissus indigo, délavés par la pluie, flottent encore à la fenêtre."),
+            ("le tonnelier", "Des cercles de fer, des douelles, un tonneau à moitié monté. Le travail s'est arrêté net."),
+            ("le marchand de fruits", "Une odeur de pêche, très faible, flotte encore. Ou alors c'est l'imagination."),
+            ("le vendeur de graines", "Des sachets de graines vides, soigneusement rangés par couleur."),
+            ("le cuisinier", "Le comptoir est couvert de poussière. Une marmite renversée, un tablier accroché à un clou."),
+            ("la marchande de tissus", "Des rouleaux de soie, rongés par les souris. Un seul, tout au fond, brille encore."),
+            ("la fermière", "Un chapeau de paille sur le banc. Dehors, les rizières sont redevenues une prairie."),
+            ("le fermier", "Un calendrier des semis, arrêté au mois de la tempête."),
         };
 
         // ------------------------------------------------------------------ Construire les quartiers
 
         void Start()
         {
-            root = new GameObject("Quartiers du village").transform;
+            root = new GameObject("Quartiers abandonnés").transform;
             root.SetParent(transform, false);
             foreach (var lane in Lanes) Lane(lane);
             Artisans();
@@ -104,61 +91,53 @@ namespace Village.Decor
             House(BuildingId.MaisonPierre, -26.5f, -8.6f, 4);
             House(BuildingId.MaisonOrange, -33f, -8.6f, 5);
 
-            Thing("Puits du quartier", GameArt.Building(BuildingId.Puits), -22.3f, 0.3f, 1, 1, 0.8f);
-            Thing("Linge", GameArt.Building(BuildingId.Linge), -28.8f, 0.4f, 2, 1, 1.4f);
-            Thing("Carpes de tissu", GameArt.Building(BuildingId.Koinobori), -22.5f, 4.4f, 1, 1, 0.4f);
-            Thing("Moulin", GameArt.Building(BuildingId.Moulin), -38.8f, 0.8f, 2, 2, 1.6f);
-            Thing("Arbre taillé", GameArt.Building(BuildingId.Niwaki), -37.2f, -6.2f, 2, 1, 1f);
-            Thing("Tonneau", GameArt.Building(BuildingId.Tonneau), -17.2f, -5.6f, 1, 1, 0.6f);
-            Thing("Caisses", VillageArt.Crates(), -23.3f, -8.4f, 2, 1, 1.4f);
-            Thing("Bois empilé", VillageArt.WoodPile(), -29.8f, -8.4f, 2, 1, 1.4f);
-            Thing("Charrette", GameArt.Building(BuildingId.Charrette), -36.2f, -9.4f, 2, 1, 1.4f);
-            for (int i = 0; i < 4; i++) Thing("Massif de fleurs", VillageArt.FlowerBed(i % 3), -18.6f - i * 6.5f, -4.4f, 2, 1, 0f);
-            foreach (float x in new[] { -15.6f, -22.4f, -29.2f, -35.8f }) Lamp(x, -0.4f);
+            Look("Vieux puits", Broken(GameArt.Building(BuildingId.Puits)), -22.3f, 0.3f, 1, 1, 0.8f, "Le puits est sec. Tout au fond, quelque chose brille : une pièce, jetée pour un vœu.");
+            Look("Moulin", Broken(GameArt.Building(BuildingId.Moulin)), -38.8f, 0.8f, 2, 2, 1.6f, "Les ailes du moulin sont cassées. Le vent passe à travers en sifflant.");
+            Thing("Tonneau", Broken(GameArt.Building(BuildingId.Tonneau)), -17.2f, -5.6f, 1, 1, 0.6f);
+            Thing("Caisses", Broken(VillageArt.Crates()), -23.3f, -8.4f, 2, 1, 1.4f);
+            Thing("Charrette", Broken(GameArt.Building(BuildingId.Charrette)), -36.2f, -9.4f, 2, 1, 1.4f);
+            foreach (var (x, y, v) in new[] { (-16.4f, -1.2f, 0), (-28.6f, -4.4f, 1), (-34.2f, -0.6f, 2), (-23f, -2.6f, 3) }) Debris(x, y, v);
+            foreach (float x in new[] { -15.6f, -29.2f }) Thing("Lanterne éteinte", VillageArt.StoneLantern(), x, -0.4f, 1, 1, 0.6f);
+            Toppled(-22.4f, -0.6f);
 
-            // le potager derrière les maisons, avec son épouvantail
-            for (int x = 0; x < 5; x++) for (int y = 0; y < 2; y++) Thing("Potager", GameArt.Building(BuildingId.Parcelle), -27.5f + x, 5f + y, 1, 1, 0f, -80);
-            Thing("Épouvantail", GameArt.Building(BuildingId.Epouvantail), -21.4f, 5.4f, 1, 1, 0.4f);
-            for (int i = 0; i < 4; i++) Thing("Hortensias", GameArt.Building(BuildingId.Hortensia), -29.6f + i * 1.1f, 4.6f, 1, 1, 0f);
-
-            Animal("ChatRoux", new Vector2(-24f, -4.2f), "Caresser le chat", "Mrrr…");
+            // le potager envahi derrière les maisons
+            for (int x = 0; x < 5; x++) for (int y = 0; y < 2; y++) Fallow(-27.5f + x, 5f + y);
+            Thing("Épouvantail", Broken(GameArt.Building(BuildingId.Epouvantail)), -21.4f, 5.4f, 1, 1, 0.4f);
+            Weeds(new Vector2(-27f, 2f), 11f, 6f, 26, 1);
         }
 
-        /// <summary>Le marché, juste au sud de la grande porte.</summary>
+        /// <summary>L'ancien marché, juste au sud de la grande porte.</summary>
         void Market()
         {
-            Stall(-3.6f, -18.8f, "Étal des fruits", 6, Fruits);
-            Stall(3.6f, -18.8f, "Étal des graines", 7, Seeds);
-            Stall(-3.6f, -23f, "Étal des tissus", 9, null);
-            Stall(3.6f, -23f, "Étal du poisson", 8, Fish);
+            Look("Étal renversé", Broken(GameArt.Building(BuildingId.Etal)), -3.6f, -18.8f, 3, 1, 0f, "Des cageots de fruits vides. On lit encore « pêches » sur une planche.", 2.6f);
+            Look("Étal renversé", Broken(GameArt.Building(BuildingId.Etal)), 3.6f, -18.8f, 3, 1, 0f, "Des sachets de graines déchirés. Quelques graines ont germé entre les planches.", 2.6f);
+            Look("Étal renversé", Broken(GameArt.Building(BuildingId.Etal)), -3.6f, -23f, 3, 1, 0f, "Un rouleau de tissu, trempé et oublié. Il était bleu, il y a longtemps.", 2.6f);
+            Look("Étal renversé", Broken(GameArt.Building(BuildingId.Etal)), 3.6f, -23f, 3, 1, 0f, "Une balance rouillée, une enseigne en forme de poisson qui pend d'un seul clou.", 2.6f);
             House(BuildingId.Echoppe, -8f, -26.6f, 8);
 
-            foreach (float x in new[] { -1.8f, 1.8f }) Thing("Bannière", GameArt.Building(BuildingId.Banniere), x, -27.6f, 1, 1, 0.3f);
-            foreach (var (x, y) in new[] { (-1.9f, -16.6f), (1.9f, -16.6f), (-1.9f, -21f), (1.9f, -21f), (-1.9f, -25.2f), (1.9f, -25.2f) })
-            {
-                var p = Thing("Lampion", GameArt.Building(BuildingId.LanternePapier), x, y, 1, 1, 0.3f);
-                if (p != null) NightLight.Create(p.transform, new Vector3(0f, 1f, 0f), Paper, 2.6f, 0.95f);
-            }
-            Thing("Banc et ombrelle", VillageArt.TeaBench(), 8.2f, -21.6f, 3, 1, 2.2f);
-            Thing("Tonneau", GameArt.Building(BuildingId.Tonneau), -6.6f, -19.4f, 1, 1, 0.6f);
-            Thing("Caisses", VillageArt.Crates(), 6.8f, -17.6f, 2, 1, 1.4f);
-            Thing("Charrette fleurie", PackArt.Load("Decor/CharretteFleurs"), 7.6f, -25.4f, 2, 1, 1.2f);
-            Thing("Arbre taillé", GameArt.Building(BuildingId.Niwaki), -8.4f, -17.4f, 2, 1, 1f);
+            foreach (float x in new[] { -1.8f, 1.8f }) Thing("Bannière déchirée", Broken(GameArt.Building(BuildingId.Banniere)), x, -27.6f, 1, 1, 0.3f);
+            Toppled(-1.9f, -21f);
+            Toppled(1.9f, -25.2f);
+            Thing("Tonneau", Broken(GameArt.Building(BuildingId.Tonneau)), -6.6f, -19.4f, 1, 1, 0.6f);
+            Thing("Caisses", Broken(VillageArt.Crates()), 6.8f, -17.6f, 2, 1, 1.4f);
+            Thing("Charrette", Broken(PackArt.Load("Decor/CharretteFleurs")), 7.6f, -25.4f, 2, 1, 1.2f);
+            foreach (var (x, y, v) in new[] { (2.4f, -16.4f, 1), (-6.2f, -22.6f, 2), (6f, -21.4f, 0) }) Debris(x, y, v);
+            Weeds(new Vector2(0f, -22f), 8f, 6f, 18, 2);
         }
 
-        /// <summary>Les rizières du nord-est, au bout du chemin.</summary>
+        /// <summary>Les anciennes rizières du nord-est : des champs en friche.</summary>
         void Paddies()
         {
-            for (int x = 0; x < 8; x++) for (int y = 0; y < 4; y++) Thing("Rizière", GameArt.Building(BuildingId.Parcelle), 14.5f + x, 14.5f + y, 1, 1, 0f, -80);
-            for (int x = 0; x < 6; x++) for (int y = 0; y < 4; y++) Thing("Rizière", GameArt.Building(BuildingId.Parcelle), 25.5f + x, 14.5f + y, 1, 1, 0f, -80);
+            for (int x = 0; x < 8; x++) for (int y = 0; y < 4; y++) Fallow(14.5f + x, 14.5f + y);
+            for (int x = 0; x < 6; x++) for (int y = 0; y < 4; y++) Fallow(25.5f + x, 14.5f + y);
             House(BuildingId.MaisonBois, 19f, 19.6f, 10);
             House(BuildingId.MaisonPierre, 29f, 19.6f, 11);
-            Thing("Épouvantail", GameArt.Building(BuildingId.Epouvantail), 23.4f, 16.6f, 1, 1, 0.4f);
-            Thing("Moulin", GameArt.Building(BuildingId.Moulin), 34.6f, 15.2f, 2, 2, 1.6f);
-            Thing("Bois empilé", VillageArt.WoodPile(), 23.8f, 20.2f, 2, 1, 1.4f);
-            foreach (float x in new[] { 15.2f, 24f, 32.6f }) Lamp(x, 10.2f);
-            Animal("PouleBlanche", new Vector2(22f, 12.2f), "Caresser la poule", "Cot cot !");
-            Animal("PouleBrune", new Vector2(27f, 12.4f), "Caresser la poule", "Cot cot !");
+            Thing("Épouvantail", Broken(GameArt.Building(BuildingId.Epouvantail)), 23.4f, 16.6f, 1, 1, 0.4f);
+            Look("Moulin", Broken(GameArt.Building(BuildingId.Moulin)), 34.6f, 15.2f, 2, 2, 1.6f, "Le moulin de la rizière. Une famille d'hirondelles a fait son nid dans la roue.");
+            Debris(23.8f, 20.2f, 3);
+            Weeds(new Vector2(23f, 16.5f), 11f, 3.5f, 34, 3);
+            foreach (var (x, y, v) in new[] { (13.6f, 14.2f, 0), (22.6f, 14f, 1), (32.4f, 17.8f, 2), (24.2f, 18.4f, 3) }) Thing("Roseaux", VillageArt.Reeds(v), x, y, 1, 1, 0f);
+            Animal("ChatRoux", new Vector2(21f, 12.2f), "Caresser le chat errant", "Mrrr… (il vit ici tout seul, on dirait)");
         }
 
         // ------------------------------------------------------------------ Les morceaux
@@ -175,46 +154,79 @@ namespace Village.Decor
             return go;
         }
 
-        void Lamp(float x, float y)
+        /// <summary>La version abîmée d'une image (toit effondré, trous, mousse) ; si elle n'est pas lisible, l'image ternie.</summary>
+        Sprite Broken(Sprite whole)
         {
-            var p = Thing("Lanterne de pierre", VillageArt.StoneLantern(), x, y, 1, 1, 0.6f);
-            if (p != null) NightLight.Create(p.transform, new Vector3(0f, 1.15f, 0f), Warm, 3.2f, 0.95f);
+            if (whole == null) return null;
+            ruinSeed += 7;
+            return StoryWorld.Ruined(whole, "quartier_" + whole.GetInstanceID() + "_" + ruinSeed % 3, ruinSeed % 3 * 13 + 5) ?? whole;
         }
 
+        /// <summary>Une chose qu'on peut regarder : un petit texte, rien de plus.</summary>
+        void Look(string name, Sprite sprite, float x, float y, int w, int h, float solid, string text, float wide = 0f)
+        {
+            var go = Thing(name, sprite, x, y, w, h, solid);
+            if (go == null) return;
+            if (wide > 0f) P.Solid(go, wide, 0.6f);
+            Tint(go);
+            P.Prop(go, p => $"Regarder : {name.ToLower()}", p => { P.Say(name, text, 5f); return true; });
+        }
+
+        static void Tint(GameObject go)
+        {
+            var sr = go.GetComponent<SpriteRenderer>();
+            if (sr != null) sr.color = Faded;
+        }
+
+        /// <summary>Une maison vide : abîmée, sans lumière ni fumée. On y lit un souvenir de ceux qui y vivaient.</summary>
         void House(BuildingId id, float x, float y, int who)
         {
             var info = BuildingDatabase.Get(id);
             if (info == null) return;
-            var (name, job) = People[who];
+            var (owner, text) = Homes[who];
             clear.Add((new Vector2(x, y + 1f), 3.2f));
-            var go = Thing($"Maison de {name}", BuildingFactory.SpriteFor(info, 0), x, y, info.size.x, info.size.y, 0f);
+            var go = Thing($"Maison abandonnée ({owner})", Broken(BuildingFactory.SpriteFor(info, 0)), x, y, info.size.x, info.size.y, 0f);
             if (go == null) return;
             var sr = go.GetComponent<SpriteRenderer>();
+            sr.flipX = who % 2 == 1;
+            sr.color = Faded;
             P.Solid(go, info.size.x - 0.25f, Mathf.Max(0.5f, info.size.y - 0.4f));
             VillageDecor.AddShadow(go.transform, info.size.x, 0.2f);
-            NightLight.Create(go.transform, new Vector3(-0.8f, 0.9f, 0f), Warm, 1.8f, 0.8f);
-            NightLight.Create(go.transform, new Vector3(0.8f, 0.9f, 0f), Warm, 1.8f, 0.8f);
-            go.AddComponent<ChimneySmoke>().from = new Vector2(info.size.x * 0.22f, sr.sprite != null ? sr.sprite.bounds.max.y - 0.7f : 2.5f);
-            P.Prop(go, p => $"Frapper chez {name} ({job})", p =>
-            {
-                string line = Knocks[Mathf.Abs(P.Hash(name + LifeManager.Day)) % Knocks.Length];
-                P.Say($"Maison de {name}", string.Format(line, name), 5f);
-                return true;
-            });
+            P.Prop(go, p => $"Regarder la maison abandonnée ({owner})", p => { P.Say($"Maison de {owner}", "La porte ne tient plus qu'à un gond. " + text, 6f); return true; });
         }
 
-        void Stall(float x, float y, string label, int who, System.Action open)
+        /// <summary>Un tas de décombres.</summary>
+        void Debris(float x, float y, int v) => Thing("Décombres", StoryWorld.DebrisSprite(v, 18 + v * 3), x, y, 1, 1, 0.8f);
+
+        /// <summary>Une lanterne de pierre tombée par terre.</summary>
+        void Toppled(float x, float y)
         {
-            var go = Thing(label, GameArt.Building(BuildingId.Etal), x, y, 3, 1, 0f);
+            var go = Thing("Lanterne renversée", VillageArt.StoneLantern(), x, y, 1, 1, 0.5f);
             if (go == null) return;
-            P.Solid(go, 2.6f, 0.6f);
-            var (name, job) = People[who];
-            P.Prop(go, p => open != null ? $"{label} : acheter" : $"{label} : regarder", p =>
+            go.transform.rotation = Quaternion.Euler(0f, 0f, x > 0 ? -82f : 82f);
+            Tint(go);
+        }
+
+        /// <summary>Une case de champ retournée à la friche (assombrie, de l'herbe dessus).</summary>
+        void Fallow(float x, float y)
+        {
+            var go = Thing("Champ en friche", GameArt.Building(BuildingId.Parcelle), x, y, 1, 1, 0f, -80);
+            if (go != null) go.GetComponent<SpriteRenderer>().color = FallowTint;
+        }
+
+        /// <summary>Des herbes folles et des fleurs sauvages, partout où personne ne passe plus.</summary>
+        void Weeds(Vector2 c, float rx, float ry, int n, int seed)
+        {
+            var rnd = new System.Random(seed * 97 + 3);
+            for (int i = 0; i < n; i++)
             {
-                if (open != null) open();
-                else P.Say($"{name}, {job}", "« Rien à vendre aujourd'hui : tout part en coussins pour l'auberge. Reviens quand le village sera plus grand ! »", 5f);
-                return true;
-            });
+                float a = (float)rnd.NextDouble() * 6.283f, k = Mathf.Sqrt((float)rnd.NextDouble());
+                var at = c + new Vector2(Mathf.Cos(a) * k * rx, Mathf.Sin(a) * k * ry);
+                bool reeds = rnd.Next(3) == 0;
+                var sprite = reeds ? VillageArt.Reeds(rnd.Next(6)) : VillageArt.Wildflowers(rnd.Next(6));
+                var go = P.Game.CreateSprite(reeds ? "Herbes folles" : "Fleurs sauvages", sprite, at, root, 0).gameObject;
+                pieces.Add(new Piece { go = go, cells = new RectInt(Mathf.FloorToInt(at.x), Mathf.FloorToInt(at.y), 1, 1) });
+            }
         }
 
         void Animal(string sheet, Vector2 home, string hint, string sound)
@@ -228,24 +240,6 @@ namespace Village.Decor
             c.Setup(image.texture, home, 2.4f, sheet.StartsWith("Poule") ? 0.9f : 1.4f);
             P.Prop(go, p => hint, p => { c.Pet(sound); return true; }, 0.4f);
         }
-
-        // ------------------------------------------------------------------ Les étals (petits achats)
-
-        static ShopUI.Entry Buy(ItemId item, int n, int price) => new ShopUI.Entry
-        {
-            icon = ItemDatabase.Icon(item),
-            label = () => $"<b>{ItemDatabase.Name(item)}</b> x{n}   <size=19><color={(P.Inv != null && P.Inv.Coins >= price ? "#a8e89a" : "#ffb09a")}>{price} pièces</color></size>",
-            onClick = () =>
-            {
-                if (P.Inv == null || !P.Inv.SpendCoins(price)) { P.Toast($"Il faut {price} pièces."); return; }
-                P.Give(item, n);
-                AudioManager.Play(Sfx.Coin);
-            },
-        };
-
-        static void Fruits() => ShopUI.Instance?.Open("Étal des fruits d'Emi", new List<ShopUI.Entry> { Buy(ItemId.Radis, 2, 8), Buy(ItemId.Onigiri, 1, 12) });
-        static void Seeds() => ShopUI.Instance?.Open("Étal des graines de Taro", new List<ShopUI.Entry> { Buy(ItemId.GraineRadis, 4, 10), Buy(ItemId.GraineLune, 1, 15) });
-        static void Fish() => ShopUI.Instance?.Open("Étal du poisson", new List<ShopUI.Entry> { Buy(ItemId.Poisson, 1, 14), Buy(ItemId.Sushi, 1, 30) });
 
         // ------------------------------------------------------------------ Les ruelles
 
@@ -276,6 +270,12 @@ namespace Village.Decor
                     int k = Hash(x / 3 + r.x * 7, y / 3 + r.y * 7) % 100;
                     c.Set(x, y, d > 0f ? rim : k < 8 ? sandL : k < 16 ? sandD : sand);
                 }
+            // l'herbe repousse au milieu : plus personne ne passe
+            Color32 grass = PixelCanvas.Hex("6f8f45"), grassL = PixelCanvas.Hex("8fae58");
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                    if (c.Get(x, y).a > 0 && Wobble(x * 2 + 91, y * 2 + r.x) + (Hash(x, y + r.y) % 100) / 160f > 0.62f)
+                        c.Set(x, y, Hash(x + 5, y) % 3 == 0 ? grassL : grass);
             for (int i = 0; i < w * h / 300; i++)
             {
                 int x = 18 + Hash(i, r.x) % Mathf.Max(1, w - 36), y = 18 + Hash(r.y, i) % Mathf.Max(1, h - 36);
@@ -312,16 +312,6 @@ namespace Village.Decor
                     bool on = Free(bm, p.cells);
                     if (p.go.activeSelf != on) p.go.SetActive(on);
                 }
-
-            // les habitants sortent le jour, quand on est au village
-            bool live = P.Started && P.Player != null && P.Outside && PackArt.Has && LifeManager.Hour >= 6f && LifeManager.Hour < 21f
-                && ((Vector2)P.Player.transform.position).magnitude < 70f;
-            if (live && walkers.Count == 0) for (int k = 0; k < Walks.Length; k++) walkers.Add(Walker(k));
-            else if (!live && walkers.Count > 0)
-            {
-                foreach (var n in walkers) if (n != null) Destroy(n.gameObject);
-                walkers.Clear();
-            }
         }
 
         static bool Free(BuildMode bm, RectInt r)
@@ -330,35 +320,6 @@ namespace Village.Decor
                 for (int y = r.yMin; y < r.yMax; y++)
                     if (!bm.IsFree(BuildingId.Cloture, new Vector2Int(x, y))) return false;
             return true;
-        }
-
-        // qui marche, et entre quels points
-        static readonly (int who, Vector2 from, Vector2 to)[] Walks =
-        {
-            (0, new Vector2(-34f, -2f), new Vector2(-16f, -2f)),
-            (1, new Vector2(-18f, -1.6f), new Vector2(-30f, -2.4f)),
-            (2, new Vector2(-23f, -1.8f), new Vector2(-27f, -2.2f)),
-            (3, new Vector2(-14f, -2.2f), new Vector2(-36f, -1.8f)),
-            (4, new Vector2(-30f, -1.7f), new Vector2(-20f, -2.3f)),
-            (5, new Vector2(-26f, -2f), new Vector2(-33f, -2f)),
-            (6, new Vector2(-2.2f, -19.6f), new Vector2(-2.2f, -19.6f)),
-            (7, new Vector2(2.2f, -19.6f), new Vector2(2.2f, -19.6f)),
-            (8, new Vector2(0f, -16f), new Vector2(0f, -26.6f)),
-            (9, new Vector2(-2.2f, -23.8f), new Vector2(-2.2f, -23.8f)),
-            (10, new Vector2(15f, 12f), new Vector2(32f, 12f)),
-            (11, new Vector2(30f, 12f), new Vector2(18f, 12f)),
-        };
-
-        RealmNpc Walker(int k)
-        {
-            var (who, from, to) = Walks[k];
-            var (name, job) = People[who];
-            var n = RealmNpc.Create(name, SideQuests.Sheet(name), Color.white, from, root, 0f);
-            n.from = from;
-            n.to = to;
-            n.hint = () => $"Parler à {name} ({job})";
-            n.talk = () => P.Say($"{name}, {job}", Chatter[Mathf.Abs(P.Hash(name + LifeManager.Day + k)) % Chatter.Length], 5f);
-            return n;
         }
     }
 }

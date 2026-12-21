@@ -55,11 +55,11 @@ Ajouté le 20 décembre 2026. **Rien n'a été testé dans Unity** : à vérifie
 - Les performances près des prairies.
 - Que la quête du début trouve toujours assez d'arbres.
 
-## Les quartiers du village de départ (21/12/2026)
-- Autour des ruines du centre, ce qui tient encore debout (`Decor/VillageQuarters.cs`), avec des ruelles de terre :
-  - **La rue des artisans** (ouest, prolonge le chemin est-ouest) : 6 maisons, un puits, un potager et son épouvantail, du linge, des carpes de tissu, un moulin, des lanternes.
-  - **Le marché** (sud, passé la grande porte) : 4 étals (fruits, graines et poisson s'achètent ; les tissus pas encore), une échoppe, des lampions, des bannières.
-  - **Les rizières** (nord-est) : deux champs, deux fermes, un moulin, des poules.
-- 12 habitants avec un nom et un métier : ils se promènent de 6 h à 21 h, on leur parle, on frappe aux portes. Fenêtres allumées le soir, cheminées qui fument.
+## Les quartiers abandonnés du village de départ (21/12/2026)
+- Le village est abandonné : autour des ruines du centre, les rues d'avant la tempête (`Decor/VillageQuarters.cs`), avec des ruelles de terre où l'herbe repousse.
+  - **La rue des artisans** (ouest) : 6 maisons vides et abîmées, un puits sec, un moulin cassé, un potager en friche, des décombres, des lanternes éteintes ou renversées.
+  - **L'ancien marché** (sud, passé la grande porte) : 4 étals renversés, une échoppe fermée, des bannières déchirées.
+  - **Les anciennes rizières** (nord-est) : des champs en friche, deux fermes vides, un moulin, un chat errant.
+- Personne n'y vit : pas de lumière, pas de fumée, pas d'habitants. On peut regarder chaque maison : un petit souvenir de ceux qui y vivaient.
 - Les arbres et rochers à ces endroits sont retirés. Tout s'efface là où le joueur construit (et revient s'il démolit). Rien n'est sauvegardé.
-- **Pas vérifié** dans Unity : les positions exactes (chevauchements avec la scène), les ruelles, les habitants.
+- **Pas vérifié** dans Unity : les positions exactes (chevauchements avec la scène), l'aspect des maisons abîmées.
